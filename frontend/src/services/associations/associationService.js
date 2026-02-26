@@ -17,11 +17,22 @@ export async function fetchAssociations(token) {
   return data.associations
 }
 
-export async function createAssociation(token, { name, slug }) {
+export async function createAssociation(token, { name, slug, location, phone, email, logo }) {
+  const formData = new FormData()
+  formData.append('name', name)
+  if (slug) formData.append('slug', slug)
+  if (location) formData.append('location', location)
+  if (phone) formData.append('phone', phone)
+  if (email) formData.append('email', email)
+  if (logo instanceof File) formData.append('logo', logo)
+
   const res = await fetch(`${API_URL}/associations`, {
     method: 'POST',
-    headers: getHeaders(token),
-    body: JSON.stringify({ name, slug: slug || undefined }),
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
   })
   const data = await res.json()
   if (!res.ok) {
@@ -46,6 +57,32 @@ export async function fetchAssociation(token, idOrSlug) {
   })
   const data = await res.json()
   if (!res.ok) throw new Error(data.message || 'Asociación no encontrada')
+  return data.association
+}
+
+export async function updateAssociation(token, idOrSlug, { name, slug, location, phone, email, logo }) {
+  const formData = new FormData()
+  formData.append('_method', 'PUT')
+  if (name !== undefined) formData.append('name', name)
+  if (slug !== undefined) formData.append('slug', slug)
+  if (location !== undefined) formData.append('location', location)
+  if (phone !== undefined) formData.append('phone', phone)
+  if (email !== undefined) formData.append('email', email)
+  if (logo instanceof File) formData.append('logo', logo)
+
+  const res = await fetch(`${API_URL}/associations/${idOrSlug}`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  })
+  const data = await res.json()
+  if (!res.ok) {
+    const msg = data.message || data.errors?.name?.[0] || data.errors?.slug?.[0] || 'Error al actualizar'
+    throw new Error(typeof msg === 'string' ? msg : msg[0])
+  }
   return data.association
 }
 

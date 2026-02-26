@@ -33,6 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/associations', [AssociationController::class, 'store']);
     Route::post('/associations/join-request', [AssociationController::class, 'joinRequest']);
     Route::get('/associations/{idOrSlug}', [AssociationController::class, 'show']);
+    Route::match(['put', 'post'], '/associations/{idOrSlug}', [AssociationController::class, 'update']);
     Route::get('/associations/{idOrSlug}/members', [AssociationController::class, 'members']);
     Route::get('/associations/{idOrSlug}/join-requests', [AssociationController::class, 'joinRequests']);
     Route::post('/associations/{idOrSlug}/join-requests/{requestId}/accept', [AssociationController::class, 'acceptJoinRequest']);

@@ -62,9 +62,7 @@ export default function AdminLayout() {
       <div className="admin-main">
         <header className="admin-header">
           <div className="admin-header-left">
-            <h2 className="admin-title">
-              {currentAssociation ? currentAssociation.name : 'Panel de administración'}
-            </h2>
+            <h2 className="admin-title">Panel de administración</h2>
             {adminAssociations.length > 1 && (
               <div className="admin-association-select">
                 <button

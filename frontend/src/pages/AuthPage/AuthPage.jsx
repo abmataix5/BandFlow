@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { HiLogin, HiUserAdd, HiUserGroup, HiArrowLeft, HiArrowRight, HiCheck, HiBadgeCheck, HiShieldCheck } from 'react-icons/hi'
+import { HiLogin, HiUserAdd, HiUserGroup, HiArrowLeft, HiArrowRight, HiCheck, HiBadgeCheck, HiShieldCheck, HiPhotograph } from 'react-icons/hi'
 import { useAuth } from '../../contexts/AuthContext'
+import { useAssociation } from '../../contexts/AssociationContext'
 import { createJoinRequest } from '../../services/associations/associationService'
 import authHero from '../../assets/auth.jpeg'
 import './AuthPage.scss'
 
 const STEP = { choice: 'choice', form: 'form' }
+const FORM_STEP = { user: 'user', association: 'association' }
 const AUTH_CHOICE = {
   login: 'login',
   registerCreate: 'register-create',
@@ -55,8 +57,11 @@ const CHOICES = [
 
 export default function AuthPage() {
   const { login, register } = useAuth()
+  const { createAssociation } = useAssociation()
   const navigate = useNavigate()
+  const logoInputRef = useRef(null)
   const [step, setStep] = useState(STEP.choice)
+  const [formStep, setFormStep] = useState(FORM_STEP.user)
   const [authChoice, setAuthChoice] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -68,18 +73,81 @@ export default function AuthPage() {
     password: '',
     password_confirmation: '',
   })
+  const [associationForm, setAssociationForm] = useState({
+    name: '',
+    slug: '',
+    location: '',
+    phone: '',
+    email: '',
+    logo: null,
+    logoPreview: null,
+  })
 
   const handleChoice = (choice) => {
     setAuthChoice(choice)
     setStep(STEP.form)
+    setFormStep(FORM_STEP.user)
     setError('')
   }
 
   const handleBack = () => {
-    setStep(STEP.choice)
-    setAuthChoice(null)
+    if (authChoice === AUTH_CHOICE.registerCreate && formStep === FORM_STEP.association) {
+      setFormStep(FORM_STEP.user)
+      setError('')
+    } else {
+      setStep(STEP.choice)
+      setAuthChoice(null)
+      setFormStep(FORM_STEP.user)
+      setError('')
+      setAssociationSlug('')
+      setAssociationForm({ name: '', slug: '', location: '', phone: '', email: '', logo: null, logoPreview: null })
+      if (logoInputRef.current) logoInputRef.current.value = ''
+    }
+  }
+
+  const handleNextToAssociation = () => {
+    if (form.password !== form.password_confirmation) {
+      setError('Las contraseñas deben coincidir')
+      return
+    }
+    if (form.password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres')
+      return
+    }
     setError('')
-    setAssociationSlug('')
+    setFormStep(FORM_STEP.association)
+  }
+
+  const slugify = (s) =>
+    s.replace(/\s+/g, '-').replace(/[^a-z0-9\-]/gi, '').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase()
+
+  const handleAssociationNameChange = (e) => {
+    const v = e.target.value
+    setAssociationForm((prev) => {
+      const shouldUpdateSlug = !prev.slug || prev.slug === slugify(prev.name)
+      const slug = shouldUpdateSlug ? slugify(v) : prev.slug
+      return { ...prev, name: v, slug }
+    })
+  }
+
+  const handleLogoChange = (e) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        setError('El logo debe ser una imagen (JPG, PNG, etc.)')
+        return
+      }
+      const reader = new FileReader()
+      reader.onload = () => setAssociationForm((prev) => ({ ...prev, logo: file, logoPreview: reader.result }))
+      reader.readAsDataURL(file)
+    } else {
+      setAssociationForm((prev) => ({ ...prev, logo: null, logoPreview: null }))
+    }
+  }
+
+  const removeLogo = () => {
+    setAssociationForm((prev) => ({ ...prev, logo: null, logoPreview: null }))
+    if (logoInputRef.current) logoInputRef.current.value = ''
   }
 
   const handleChange = (e) => {
@@ -114,6 +182,19 @@ export default function AuthPage() {
           navigate('/', { state: { message: 'Solicitud enviada. El administrador la revisará y te notificará.' } })
           return
         }
+
+        if (authChoice === AUTH_CHOICE.registerCreate && data.token) {
+          await createAssociation({
+            name: associationForm.name.trim(),
+            slug: associationForm.slug.trim() || undefined,
+            location: associationForm.location.trim() || undefined,
+            phone: associationForm.phone.trim() || undefined,
+            email: associationForm.email.trim() || undefined,
+            logo: associationForm.logo || undefined,
+          }, data.token)
+          navigate('/admin')
+          return
+        }
       }
       navigate(userData?.is_admin ? '/admin' : '/')
     } catch (err) {
@@ -126,6 +207,9 @@ export default function AuthPage() {
   const isLogin = authChoice === AUTH_CHOICE.login
   const isRegister = authChoice === AUTH_CHOICE.registerCreate || authChoice === AUTH_CHOICE.registerJoin
   const needsAssociationSlug = authChoice === AUTH_CHOICE.registerJoin
+  const needsAssociationData = authChoice === AUTH_CHOICE.registerCreate
+  const isUserStep = formStep === FORM_STEP.user
+  const isAssociationStep = formStep === FORM_STEP.association
 
   const [testimonialIndex, setTestimonialIndex] = useState(0)
 
@@ -234,13 +318,16 @@ export default function AuthPage() {
         </div>
         <div className="auth-card">
           <div className="auth-header">
-            <h1 className="auth-title">FlowBand</h1>
             <p className="auth-subtitle">
               {step === STEP.choice
                 ? 'Elige una opción para continuar'
                 : isLogin
                   ? 'Introduce tu email y contraseña'
-                  : 'Completa tus datos para registrarte'}
+                  : needsAssociationData && isAssociationStep
+                    ? 'Paso 2 de 2 — Datos de tu asociación'
+                    : needsAssociationData
+                      ? 'Paso 1 de 2 — Tus datos para crear la cuenta'
+                      : 'Completa tus datos para registrarte'}
             </p>
           </div>
 
@@ -276,21 +363,24 @@ export default function AuthPage() {
                 </div>
               )}
 
-              {isRegister && (
+              {/* Paso 1: datos de usuario (login, registerJoin, o registerCreate paso 1) */}
+              {(isLogin || isUserStep || needsAssociationSlug) && (
                 <>
-                  <div className="auth-field">
-                    <label htmlFor="name">Nombre</label>
-                    <input
-                      id="name"
-                      name="name"
-                      type="text"
-                      value={form.name}
-                      onChange={handleChange}
-                      placeholder="Tu nombre"
-                      required
-                      autoComplete="name"
-                    />
-                  </div>
+                  {isRegister && (
+                    <div className="auth-field">
+                      <label htmlFor="name">Tu nombre</label>
+                      <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        value={form.name}
+                        onChange={handleChange}
+                        placeholder="Tu nombre"
+                        required
+                        autoComplete="name"
+                      />
+                    </div>
+                  )}
 
                   {needsAssociationSlug && (
                     <div className="auth-field">
@@ -309,76 +399,171 @@ export default function AuthPage() {
                       <span className="auth-hint">Pídelo al administrador de la asociación</span>
                     </div>
                   )}
+
+                  <div className="auth-field">
+                    <label htmlFor="email">Email</label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={form.email}
+                      onChange={handleChange}
+                      placeholder="tu@email.com"
+                      required
+                      autoComplete="email"
+                    />
+                  </div>
+
+                  {isRegister && (
+                    <div className="auth-field">
+                      <label htmlFor="phone">Teléfono (opcional)</label>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        value={form.phone}
+                        onChange={handleChange}
+                        placeholder="+34 600 000 000"
+                        autoComplete="tel"
+                      />
+                    </div>
+                  )}
+
+                  <div className="auth-field">
+                    <label htmlFor="password">Contraseña</label>
+                    <input
+                      id="password"
+                      name="password"
+                      type="password"
+                      value={form.password}
+                      onChange={handleChange}
+                      placeholder="••••••••"
+                      required
+                      autoComplete={isLogin ? 'current-password' : 'new-password'}
+                      minLength={8}
+                    />
+                  </div>
+
+                  {isRegister && (
+                    <div className="auth-field">
+                      <label htmlFor="password_confirmation">Confirmar contraseña</label>
+                      <input
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        type="password"
+                        value={form.password_confirmation}
+                        onChange={handleChange}
+                        placeholder="••••••••"
+                        required
+                        autoComplete="new-password"
+                      />
+                    </div>
+                  )}
+
+                  {needsAssociationData && isUserStep ? (
+                    <button type="button" className="auth-submit" onClick={handleNextToAssociation}>
+                      Siguiente
+                    </button>
+                  ) : !needsAssociationData && (
+                    <button type="submit" className="auth-submit" disabled={loading}>
+                      {loading ? 'Procesando...' : isLogin ? 'Entrar' : 'Crear cuenta'}
+                    </button>
+                  )}
                 </>
               )}
 
-              <div className="auth-field">
-                <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="tu@email.com"
-                  required
-                  autoComplete="email"
-                />
-              </div>
+              {/* Paso 2: datos de asociación (solo registerCreate) */}
+              {needsAssociationData && isAssociationStep && (
+                <>
+                  <div className="auth-field auth-field--logo">
+                    <label>Logo (opcional)</label>
+                    <div className="auth-logo-upload">
+                      <input
+                        ref={logoInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleLogoChange}
+                        className="auth-logo-input"
+                        id="auth-logo"
+                      />
+                      {associationForm.logoPreview ? (
+                        <div className="auth-logo-preview">
+                          <img src={associationForm.logoPreview} alt="Vista previa" />
+                          <button type="button" className="auth-logo-remove" onClick={removeLogo}>
+                            Quitar
+                          </button>
+                        </div>
+                      ) : (
+                        <label htmlFor="auth-logo" className="auth-logo-placeholder">
+                          <HiPhotograph />
+                          <span>Subir logo</span>
+                        </label>
+                      )}
+                    </div>
+                  </div>
 
-              {isRegister && (
-                <div className="auth-field">
-                  <label htmlFor="phone">Teléfono (opcional)</label>
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    value={form.phone}
-                    onChange={handleChange}
-                    placeholder="+34 600 000 000"
-                    autoComplete="tel"
-                  />
-                </div>
+                  <div className="auth-field">
+                    <label htmlFor="associationName">Nombre de la asociación</label>
+                    <input
+                      id="associationName"
+                      type="text"
+                      value={associationForm.name}
+                      onChange={handleAssociationNameChange}
+                      placeholder="Ej: Banda Municipal de Valencia"
+                      required
+                    />
+                  </div>
+
+                  <div className="auth-field">
+                    <label htmlFor="associationSlugCreate">Código de la asociación</label>
+                    <input
+                      id="associationSlugCreate"
+                      type="text"
+                      value={associationForm.slug}
+                      onChange={(e) => setAssociationForm((p) => ({ ...p, slug: e.target.value.toLowerCase().replace(/\s/g, '-') }))}
+                      placeholder="ej: banda-municipal-valencia"
+                    />
+                    <span className="auth-hint">Solo minúsculas, números y guiones</span>
+                  </div>
+
+                  <div className="auth-field">
+                    <label htmlFor="associationLocation">Ubicación</label>
+                    <input
+                      id="associationLocation"
+                      type="text"
+                      value={associationForm.location}
+                      onChange={(e) => setAssociationForm((p) => ({ ...p, location: e.target.value }))}
+                      placeholder="Ej: Valencia, España"
+                    />
+                  </div>
+
+                  <div className="auth-field">
+                    <label htmlFor="associationPhone">Teléfono de la asociación</label>
+                    <input
+                      id="associationPhone"
+                      type="tel"
+                      value={associationForm.phone}
+                      onChange={(e) => setAssociationForm((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="+34 600 000 000"
+                    />
+                  </div>
+
+                  <div className="auth-field">
+                    <label htmlFor="associationEmail">Email de contacto</label>
+                    <input
+                      id="associationEmail"
+                      type="email"
+                      value={associationForm.email}
+                      onChange={(e) => setAssociationForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="contacto@asociacion.com"
+                    />
+                  </div>
+
+                  <button type="submit" className="auth-submit" disabled={loading}>
+                    {loading ? 'Procesando...' : 'Crear cuenta y asociación'}
+                  </button>
+                </>
               )}
-
-              <div className="auth-field">
-                <label htmlFor="password">Contraseña</label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  required
-                  autoComplete={isLogin ? 'current-password' : 'new-password'}
-                  minLength={8}
-                />
-              </div>
-
-              {isRegister && (
-                <div className="auth-field">
-                  <label htmlFor="password_confirmation">Confirmar contraseña</label>
-                  <input
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    type="password"
-                    value={form.password_confirmation}
-                    onChange={handleChange}
-                    placeholder="••••••••"
-                    required
-                    autoComplete="new-password"
-                  />
-                </div>
-              )}
-
-              <button type="submit" className="auth-submit" disabled={loading}>
-                {loading
-                  ? 'Procesando...'
-                  : isLogin
-                    ? 'Entrar'
-                    : 'Crear cuenta'}
-              </button>
             </form>
           )}
         </div>

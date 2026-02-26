@@ -33,14 +33,27 @@ class AssociationController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:associations,slug', 'regex:/^[a-z0-9\-]+$/'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'logo' => ['nullable', 'image', 'max:2048'],
         ]);
 
         $slug = $validated['slug'] ?? Str::slug($validated['name']);
         $slug = $this->ensureUniqueSlug($slug);
 
+        $logoPath = null;
+        if ($request->hasFile('logo')) {
+            $logoPath = $request->file('logo')->store('associations/logos', 'public');
+        }
+
         $association = Association::create([
             'name' => $validated['name'],
             'slug' => $slug,
+            'logo' => $logoPath,
+            'location' => $validated['location'] ?? null,
+            'phone' => $validated['phone'] ?? null,
+            'email' => $validated['email'] ?? null,
             'invite_code' => $this->generateInviteCode(),
         ]);
 
@@ -49,6 +62,59 @@ class AssociationController extends Controller
         return response()->json([
             'association' => $this->formatAssociation($association, 'admin'),
         ], 201);
+    }
+
+    /**
+     * Actualizar asociación (solo admin).
+     */
+    public function update(Request $request, string $idOrSlug): JsonResponse
+    {
+        $association = $this->findAssociationForUser($request->user(), $idOrSlug);
+
+        if (! $association) {
+            return response()->json(['message' => __('Association not found.')], 404);
+        }
+
+        $isAdmin = $association->users()->where('user_id', $request->user()->id)->wherePivot('role', 'admin')->exists();
+
+        if (! $isAdmin) {
+            return response()->json(['message' => __('No tienes permiso para editar esta asociación.')], 403);
+        }
+
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'slug' => ['sometimes', 'nullable', 'string', 'max:255', 'unique:associations,slug,'.$association->id, 'regex:/^[a-z0-9\-]+$/'],
+            'location' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'email' => ['sometimes', 'nullable', 'email', 'max:255'],
+            'logo' => ['sometimes', 'nullable', 'image', 'max:2048'],
+        ]);
+
+        if (isset($validated['name'])) {
+            $association->name = $validated['name'];
+        }
+        if (array_key_exists('slug', $validated)) {
+            $association->slug = $validated['slug'] ?? Str::slug($association->name);
+            $association->slug = $this->ensureUniqueSlugForUpdate($association->slug, $association->id);
+        }
+        if (array_key_exists('location', $validated)) {
+            $association->location = $validated['location'];
+        }
+        if (array_key_exists('phone', $validated)) {
+            $association->phone = $validated['phone'];
+        }
+        if (array_key_exists('email', $validated)) {
+            $association->email = $validated['email'];
+        }
+        if ($request->hasFile('logo')) {
+            $association->logo = $request->file('logo')->store('associations/logos', 'public');
+        }
+
+        $association->save();
+
+        return response()->json([
+            'association' => $this->formatAssociation($association->fresh(), 'admin'),
+        ]);
     }
 
     /**
@@ -288,13 +354,31 @@ class AssociationController extends Controller
         return $slug;
     }
 
+    private function ensureUniqueSlugForUpdate(string $slug, int $excludeId): string
+    {
+        $base = $slug;
+        $counter = 1;
+
+        while (Association::where('slug', $slug)->where('id', '!=', $excludeId)->exists()) {
+            $slug = $base.'-'.$counter;
+            $counter++;
+        }
+
+        return $slug;
+    }
+
     private function formatAssociation(Association $association, string $role = 'member'): array
     {
+        $logoPath = $association->logo ? '/storage/'.$association->logo : null;
+
         $data = [
             'id' => $association->id,
             'name' => $association->name,
             'slug' => $association->slug,
-            'logo' => $association->logo,
+            'logo' => $logoPath,
+            'location' => $association->location,
+            'phone' => $association->phone,
+            'email' => $association->email,
             'role' => $role,
         ];
 

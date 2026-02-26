@@ -54,3 +54,171 @@
     letter-spacing: 0.05em;
   }
 }
+
+.configuracion-edit {
+  margin-bottom: 2rem;
+  padding: 1.5rem 1.75rem;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+
+  h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: v.$admin-text;
+    margin: 0 0 1.25rem;
+  }
+}
+
+.configuracion-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.configuracion-error {
+  padding: 0.75rem 1rem;
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  border-radius: v.$admin-radius-sm;
+  color: #dc2626;
+  font-size: 0.875rem;
+}
+
+.configuracion-success {
+  padding: 0.75rem 1rem;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: v.$admin-radius-sm;
+  color: #16a34a;
+  font-size: 0.875rem;
+}
+
+.configuracion-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: v.$admin-text;
+  }
+
+  input {
+    padding: 0.75rem 1rem;
+    background: v.$admin-bg;
+    border: 1px solid v.$admin-border;
+    border-radius: v.$admin-radius-sm;
+    color: v.$admin-text;
+    font-size: 0.9375rem;
+
+    &::placeholder {
+      color: v.$admin-text-muted;
+      opacity: 0.6;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: v.$admin-accent;
+    }
+  }
+}
+
+.configuracion-hint {
+  font-size: 0.75rem;
+  color: v.$admin-text-muted;
+  margin-top: 0.125rem;
+}
+
+.configuracion-logo-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.configuracion-logo-upload {
+  position: relative;
+}
+
+.configuracion-logo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 2px dashed v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    border-color: v.$admin-accent;
+    background: v.$admin-accent-muted;
+  }
+
+  svg {
+    width: 2rem;
+    height: 2rem;
+    color: v.$admin-text-muted;
+  }
+
+  span {
+    font-size: 0.8125rem;
+    color: v.$admin-text-muted;
+  }
+}
+
+.configuracion-logo-preview {
+  position: relative;
+  display: inline-block;
+
+  img {
+    display: block;
+    max-width: 120px;
+    max-height: 120px;
+    border-radius: v.$admin-radius-sm;
+    object-fit: contain;
+  }
+
+  .configuracion-logo-remove {
+    display: block;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: none;
+    border: none;
+    color: v.$admin-accent;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.configuracion-submit {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1.25rem;
+  background: v.$admin-accent;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  color: white;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: v.$admin-accent-hover;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

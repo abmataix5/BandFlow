@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../AuthContext'
-import { fetchAssociations, createAssociation as apiCreateAssociation } from '../../services/associations'
+import { fetchAssociations, createAssociation as apiCreateAssociation, updateAssociation as apiUpdateAssociation } from '../../services/associations'
 
 const AssociationContext = createContext(null)
 const CURRENT_ASSOCIATION_KEY = 'flowband_current_association'
@@ -65,8 +65,10 @@ export function AssociationProvider({ children }) {
   const { refreshUser } = useAuth()
 
   const createAndSelect = useCallback(
-    async (name, slug) => {
-      const assoc = await apiCreateAssociation(token, { name, slug })
+    async (data, tokenOverride = null) => {
+      const t = tokenOverride ?? token
+      if (!t) throw new Error('No hay sesión')
+      const assoc = await apiCreateAssociation(t, data)
       const newList = [...associations, assoc]
       setAssociations(newList)
       setCurrentAssociation(assoc)
@@ -74,6 +76,17 @@ export function AssociationProvider({ children }) {
       return assoc
     },
     [token, associations, setCurrentAssociation, refreshUser]
+  )
+
+  const updateAndRefresh = useCallback(
+    async (idOrSlug, data) => {
+      if (!token) throw new Error('No hay sesión')
+      const assoc = await apiUpdateAssociation(token, idOrSlug, data)
+      setAssociations((prev) => prev.map((a) => (a.id === assoc.id || a.slug === assoc.slug ? assoc : a)))
+      setCurrentAssociationState((prev) => (prev && (prev.id === assoc.id || prev.slug === assoc.slug) ? assoc : prev))
+      return assoc
+    },
+    [token]
   )
 
   const value = {
@@ -84,6 +97,7 @@ export function AssociationProvider({ children }) {
     loading,
     loadAssociations,
     createAssociation: createAndSelect,
+    updateAssociation: updateAndRefresh,
     hasAdminAssociation: adminAssociations.length > 0,
   }
 

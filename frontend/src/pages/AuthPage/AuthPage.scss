@@ -332,7 +332,7 @@ $breakpoint-split: 900px;
 
 .auth-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   padding: 2rem;
   background: c.$color-bg-elevated;
   border: 1px solid c.$color-border;
@@ -341,7 +341,7 @@ $breakpoint-split: 900px;
 
   @media (min-width: $breakpoint-split) {
     padding: 2.5rem;
-    max-width: 400px;
+    max-width: 420px;
   }
 }
 
@@ -436,6 +436,91 @@ $breakpoint-split: 900px;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+.auth-association-section {
+  padding-top: 1rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid c.$color-border;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-section-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: c.$color-text;
+  margin: 0 0 0.25rem;
+}
+
+.auth-logo-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.auth-logo-upload {
+  position: relative;
+}
+
+.auth-logo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.625rem;
+  border: 2px dashed c.$color-border;
+  border-radius: $radius-sm;
+  background: c.$color-bg-surface;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    border-color: c.$color-primary;
+    background: c.$color-primary-subtle;
+  }
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: c.$color-text-muted;
+  }
+
+  span {
+    font-size: 0.75rem;
+    color: c.$color-text-muted;
+  }
+}
+
+.auth-logo-preview {
+  display: inline-block;
+
+  img {
+    display: block;
+    max-width: 80px;
+    max-height: 80px;
+    border-radius: $radius-sm;
+    object-fit: contain;
+  }
+
+  .auth-logo-remove {
+    display: block;
+    margin-top: 0.375rem;
+    padding: 0;
+    background: none;
+    border: none;
+    color: c.$color-error;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
 .auth-back {

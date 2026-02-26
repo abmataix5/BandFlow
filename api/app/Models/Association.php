@@ -12,6 +12,9 @@ class Association extends Model
         'name',
         'slug',
         'logo',
+        'location',
+        'phone',
+        'email',
         'invite_code',
     ];
 

@@ -14,7 +14,7 @@ $font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 
 
 .onboarding-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   padding: 2rem;
   background: c.$color-bg-elevated;
   border: 1px solid c.$color-border;
@@ -61,8 +61,8 @@ $font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 
 
   label {
     font-size: 0.8125rem;
-    font-weight: 500;
-    color: c.$color-text-muted;
+    font-weight: 600;
+    color: c.$color-text;
   }
 
   input {
@@ -88,7 +88,77 @@ $font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 
 .onboarding-hint {
   font-size: 0.75rem;
   color: c.$color-text-muted;
-  opacity: 0.8;
+  margin-top: 0.125rem;
+}
+
+.onboarding-logo-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.onboarding-logo-upload {
+  position: relative;
+}
+
+.onboarding-logo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 2px dashed c.$color-border;
+  border-radius: 8px;
+  background: c.$color-bg-surface;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    border-color: c.$color-primary;
+    background: c.$color-primary-subtle;
+  }
+
+  svg {
+    width: 2rem;
+    height: 2rem;
+    color: c.$color-text-muted;
+  }
+
+  span {
+    font-size: 0.8125rem;
+    color: c.$color-text-muted;
+  }
+}
+
+.onboarding-logo-preview {
+  position: relative;
+  display: inline-block;
+
+  img {
+    display: block;
+    max-width: 120px;
+    max-height: 120px;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+
+  .onboarding-logo-remove {
+    display: block;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: none;
+    border: none;
+    color: c.$color-error;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
 .onboarding-submit {
