@@ -1,0 +1,57 @@
+$color-text: #fafafa;
+$color-text-muted: #a1a1aa;
+$color-border: #27272a;
+$color-accent: #3b82f6;
+
+.configuracion-page {
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: $color-text;
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    color: $color-text-muted;
+    font-size: 0.9375rem;
+    margin: 0;
+  }
+}
+
+.configuracion-desc {
+  margin-bottom: 2rem;
+}
+
+.configuracion-invite {
+  max-width: 400px;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid $color-border;
+  border-radius: 8px;
+
+  h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: $color-text;
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    font-size: 0.875rem;
+    margin: 0 0 1rem;
+  }
+}
+
+.configuracion-invite-code {
+  padding: 1rem 1.25rem;
+  background: rgba($color-accent, 0.1);
+  border: 1px solid rgba($color-accent, 0.3);
+  border-radius: 8px;
+
+  code {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: $color-accent;
+  }
+}

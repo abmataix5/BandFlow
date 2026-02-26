@@ -98,12 +98,25 @@ class AuthController extends Controller
      */
     private function formatUser(User $user): array
     {
+        $associations = $user->associations()
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($a) => [
+                'id' => $a->id,
+                'name' => $a->name,
+                'slug' => $a->slug,
+                'logo' => $a->logo,
+                'role' => $a->pivot->role,
+            ]);
+
         return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,
             'role' => $user->role,
+            'associations' => $associations,
+            'is_admin' => $user->isAdmin(),
         ];
     }
 }

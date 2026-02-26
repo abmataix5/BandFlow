@@ -1,41 +1,79 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
-import { AuthPage, HomePage } from '../pages'
+import { useAssociation } from '../contexts/AssociationContext'
+import AdminLayout from '../layouts/AdminLayout'
+import {
+  AuthPage,
+  HomePage,
+  DashboardPage,
+  OnboardingPage,
+  MiembrosPage,
+  EventosPage,
+  CuentasPage,
+  InventarioPage,
+  ConfiguracionPage,
+} from '../pages'
 
-function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth()
-  if (loading) return <div className="app-loading">Cargando...</div>
-  if (!user) return <Navigate to="/auth" replace />
-  return children
-}
+function AdminGate({ children }) {
+  const { hasAdminAssociation, loading } = useAssociation()
 
-function PublicRoute({ children }) {
-  const { user, loading } = useAuth()
   if (loading) return <div className="app-loading">Cargando...</div>
-  if (user) return <Navigate to="/" replace />
+  if (!hasAdminAssociation) return <OnboardingPage />
+
   return children
 }
 
 export function AppRoutes() {
+  const { user, loading, isAdmin } = useAuth()
+
+  if (loading) return <div className="app-loading">Cargando...</div>
+
   return (
     <Routes>
+      {/* Sin sesión → /auth */}
       <Route
         path="/auth"
         element={
-          <PublicRoute>
-            <AuthPage />
-          </PublicRoute>
+          !user
+            ? <AuthPage />
+            : <Navigate to={isAdmin ? '/admin' : '/'} replace />
         }
       />
+
+      {/* Usuario normal */}
       <Route
         path="/"
         element={
-          <ProtectedRoute>
-            <HomePage />
-          </ProtectedRoute>
+          !user
+            ? <Navigate to="/auth" replace />
+            : isAdmin
+              ? <Navigate to="/admin" replace />
+              : <HomePage />
         }
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
+
+      {/* Panel admin: cualquier usuario puede acceder; sin asociaciones se muestra onboarding */}
+      <Route
+        path="/admin"
+        element={
+          !user
+            ? <Navigate to="/auth" replace />
+            : (
+                <AdminGate>
+                  <AdminLayout />
+                </AdminGate>
+              )
+        }
+      >
+        <Route index element={<DashboardPage />} />
+        <Route path="miembros" element={<MiembrosPage />} />
+        <Route path="eventos" element={<EventosPage />} />
+        <Route path="cuentas" element={<CuentasPage />} />
+        <Route path="inventario" element={<InventarioPage />} />
+        <Route path="configuracion" element={<ConfiguracionPage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to={user ? (isAdmin ? '/admin' : '/') : '/auth'} replace />} />
     </Routes>
   )
 }

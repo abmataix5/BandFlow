@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\AssociationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -26,11 +27,16 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+
+    // Asociaciones
+    Route::get('/associations', [AssociationController::class, 'index']);
+    Route::post('/associations', [AssociationController::class, 'store']);
+    Route::post('/associations/join', [AssociationController::class, 'join']);
+    Route::get('/associations/{idOrSlug}', [AssociationController::class, 'show']);
 });
 
 // Rutas solo para administradores
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
-    // Aquí irán las rutas de administración
     Route::get('/dashboard', function (Request $request) {
         return response()->json([
             'message' => 'Admin dashboard',

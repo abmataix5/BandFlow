@@ -1,0 +1,7 @@
+export { default as DashboardPage } from './DashboardPage/DashboardPage'
+export { default as OnboardingPage } from './OnboardingPage/OnboardingPage'
+export { default as MiembrosPage } from './MiembrosPage/MiembrosPage'
+export { default as EventosPage } from './EventosPage/EventosPage'
+export { default as CuentasPage } from './CuentasPage/CuentasPage'
+export { default as InventarioPage } from './InventarioPage/InventarioPage'
+export { default as ConfiguracionPage } from './ConfiguracionPage/ConfiguracionPage'

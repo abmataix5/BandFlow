@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -49,11 +50,30 @@ class User extends Authenticatable
         ];
     }
 
+    public function associations(): BelongsToMany
+    {
+        return $this->belongsToMany(Association::class, 'association_user')
+            ->withPivot('role')
+            ->withTimestamps();
+    }
+
     /**
-     * Check if the user is an admin.
+     * Check if the user is admin of at least one association (panel admin access).
      */
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        if ($this->role === 'admin') {
+            return true;
+        }
+
+        return $this->associations()->wherePivot('role', 'admin')->exists();
+    }
+
+    /**
+     * Associations where the user is admin.
+     */
+    public function adminAssociations(): BelongsToMany
+    {
+        return $this->associations()->wherePivot('role', 'admin');
     }
 }

@@ -1,0 +1,123 @@
+import { useState, useEffect } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
+import { HiMenu, HiX, HiChevronDown } from 'react-icons/hi'
+import { useAuth } from '../../contexts/AuthContext'
+import { useAssociation } from '../../contexts/AssociationContext'
+import Sidebar from '../../components/Sidebar'
+import './AdminLayout.scss'
+
+export default function AdminLayout() {
+  const { user, logout } = useAuth()
+  const { currentAssociation, adminAssociations, setCurrentAssociation } = useAssociation()
+  const navigate = useNavigate()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [associationDropdownOpen, setAssociationDropdownOpen] = useState(false)
+
+  const handleLogout = () => {
+    logout()
+    navigate('/auth')
+  }
+
+  const toggleSidebar = () => setSidebarOpen((prev) => !prev)
+  const closeSidebar = () => setSidebarOpen(false)
+
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') closeSidebar()
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [])
+
+  useEffect(() => {
+    if (sidebarOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [sidebarOpen])
+
+  return (
+    <div className="admin-layout">
+      <button
+        type="button"
+        className="admin-menu-btn"
+        onClick={toggleSidebar}
+        aria-label="Abrir menú"
+      >
+        {sidebarOpen ? <HiX /> : <HiMenu />}
+      </button>
+      <div
+        className={`admin-overlay ${sidebarOpen ? 'admin-overlay--visible' : ''}`}
+        onClick={closeSidebar}
+        role="button"
+        tabIndex={-1}
+        aria-label="Cerrar menú"
+      />
+      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+      <div className="admin-main">
+        <header className="admin-header">
+          <div className="admin-header-left">
+            <h2 className="admin-title">
+              {currentAssociation ? currentAssociation.name : 'Panel de administración'}
+            </h2>
+            {adminAssociations.length > 1 && (
+              <div className="admin-association-select">
+                <button
+                  type="button"
+                  className="admin-association-btn"
+                  onClick={() => setAssociationDropdownOpen((o) => !o)}
+                  aria-expanded={associationDropdownOpen}
+                  aria-haspopup="listbox"
+                >
+                  <HiChevronDown />
+                </button>
+                {associationDropdownOpen && (
+                  <>
+                    <div
+                      className="admin-association-backdrop"
+                      onClick={() => setAssociationDropdownOpen(false)}
+                      aria-hidden
+                    />
+                    <ul
+                      className="admin-association-list"
+                      role="listbox"
+                      aria-label="Cambiar asociación"
+                    >
+                      {adminAssociations.map((a) => (
+                        <li key={a.id} role="option">
+                          <button
+                            type="button"
+                            className={`admin-association-item ${currentAssociation?.id === a.id ? 'admin-association-item--active' : ''}`}
+                            onClick={() => {
+                              setCurrentAssociation(a)
+                              setAssociationDropdownOpen(false)
+                            }}
+                          >
+                            {a.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="admin-user">
+            <span className="admin-email">{user?.email}</span>
+            <button onClick={handleLogout} className="admin-logout">
+              Cerrar sesión
+            </button>
+          </div>
+        </header>
+        <main className="admin-content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}

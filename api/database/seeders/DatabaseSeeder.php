@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Association;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -16,8 +17,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Usuario administrador por defecto
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@flowband.com'],
             [
                 'name' => 'Administrador',
@@ -26,5 +26,15 @@ class DatabaseSeeder extends Seeder
                 'role' => 'admin',
             ]
         );
+
+        // Asociación de ejemplo para el admin
+        $association = Association::firstOrCreate(
+            ['slug' => 'flowband-demo'],
+            ['name' => 'FlowBand Demo']
+        );
+
+        if (! $admin->associations()->where('association_id', $association->id)->exists()) {
+            $admin->associations()->attach($association->id, ['role' => 'admin']);
+        }
     }
 }

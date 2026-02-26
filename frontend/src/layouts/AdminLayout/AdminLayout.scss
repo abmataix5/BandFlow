@@ -1,0 +1,231 @@
+$color-bg: #0a0a0b;
+$color-surface: #141416;
+$color-border: #27272a;
+$color-text: #fafafa;
+$color-text-muted: #a1a1aa;
+$breakpoint-sidebar: 1024px;
+$breakpoint-mobile: 640px;
+$font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: $color-bg;
+  font-family: $font-sans;
+  position: relative;
+}
+
+.admin-menu-btn {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 150;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: 8px;
+  color: $color-text;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: lighten($color-surface, 4%);
+    border-color: $color-text-muted;
+  }
+
+  @media (max-width: #{$breakpoint-sidebar - 1px}) {
+    display: flex;
+  }
+}
+
+.admin-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 150;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+
+  @media (max-width: #{$breakpoint-sidebar - 1px}) {
+    display: block;
+
+    &.admin-overlay--visible {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+
+.admin-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  padding-left: 1rem;
+
+  @media (max-width: #{$breakpoint-sidebar - 1px}) {
+    padding-left: 4rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  @media (max-width: $breakpoint-mobile) {
+    padding: 0.75rem 1rem;
+    padding-left: 3.5rem;
+  }
+
+  border-bottom: 1px solid $color-border;
+  background: $color-surface;
+}
+
+.admin-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: $color-text;
+  margin: 0;
+
+  @media (max-width: $breakpoint-mobile) {
+    font-size: 0.9375rem;
+  }
+}
+
+.admin-association-select {
+  position: relative;
+}
+
+.admin-association-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  background: transparent;
+  border: 1px solid $color-border;
+  border-radius: 6px;
+  color: $color-text-muted;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: $color-text;
+  }
+}
+
+.admin-association-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.admin-association-list {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  min-width: 180px;
+  z-index: 2;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.admin-association-item {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: $color-text-muted;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: $color-text;
+  }
+
+  &--active {
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+  }
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.admin-email {
+  font-size: 0.875rem;
+  color: $color-text-muted;
+
+  @media (max-width: $breakpoint-mobile) {
+    display: none;
+  }
+}
+
+.admin-logout {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid $color-border;
+  border-radius: 6px;
+  color: $color-text-muted;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: $color-text-muted;
+    color: $color-text;
+  }
+
+  @media (max-width: $breakpoint-mobile) {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+.admin-content {
+  flex: 1;
+  padding: 1.5rem;
+  overflow: auto;
+
+  @media (max-width: $breakpoint-mobile) {
+    padding: 1rem;
+  }
+}
