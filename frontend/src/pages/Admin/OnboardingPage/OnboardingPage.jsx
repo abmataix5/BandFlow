@@ -16,7 +16,7 @@ export default function OnboardingPage() {
     try {
       await createAssociation(name.trim(), slug.trim() || undefined)
     } catch (err) {
-      setError(err.message || 'Error al crear la asociación')
+      setError(err.message || 'No se pudo crear la asociación. Inténtalo de nuevo.')
     } finally {
       setLoading(false)
     }
@@ -40,8 +40,8 @@ export default function OnboardingPage() {
     <div className="onboarding-page">
       <div className="onboarding-card">
         <div className="onboarding-header">
-          <h1>Crear tu asociación musical</h1>
-          <p>Crea tu primera asociación para empezar a gestionar miembros, eventos y más.</p>
+          <h1>Crear tu asociación</h1>
+          <p>Así podrás gestionar miembros, eventos, finanzas y más.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="onboarding-form">
@@ -61,15 +61,15 @@ export default function OnboardingPage() {
           </div>
 
           <div className="onboarding-field">
-            <label htmlFor="slug">Slug (para la URL)</label>
+            <label htmlFor="slug">Código de la asociación</label>
             <input
               id="slug"
               type="text"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              placeholder="banda-municipal-valencia"
+              placeholder="ej: banda-municipal-valencia"
             />
-            <span className="onboarding-hint">Solo letras minúsculas, números y guiones</span>
+            <span className="onboarding-hint">Solo minúsculas, números y guiones. Compártelo para que otros puedan unirse.</span>
           </div>
 
           <button type="submit" className="onboarding-submit" disabled={loading || !name.trim()}>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Association extends Model
 {
@@ -13,6 +14,16 @@ class Association extends Model
         'logo',
         'invite_code',
     ];
+
+    public function joinRequests(): HasMany
+    {
+        return $this->hasMany(AssociationJoinRequest::class);
+    }
+
+    public function pendingJoinRequests(): HasMany
+    {
+        return $this->hasMany(AssociationJoinRequest::class)->where('status', 'pending');
+    }
 
     public function users(): BelongsToMany
     {

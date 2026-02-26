@@ -4,6 +4,7 @@ import { HiMenu, HiX, HiChevronDown } from 'react-icons/hi'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAssociation } from '../../contexts/AssociationContext'
 import Sidebar from '../../components/Sidebar'
+import Notifications from '../../components/Notifications'
 import './AdminLayout.scss'
 
 export default function AdminLayout() {
@@ -108,6 +109,7 @@ export default function AdminLayout() {
             )}
           </div>
           <div className="admin-user">
+            <Notifications />
             <span className="admin-email">{user?.email}</span>
             <button onClick={handleLogout} className="admin-logout">
               Cerrar sesión

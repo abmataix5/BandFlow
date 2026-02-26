@@ -5,6 +5,7 @@ export {
   OnboardingPage,
   MiembrosPage,
   EventosPage,
+  SolicitudesPage,
   CuentasPage,
   InventarioPage,
   ConfiguracionPage,

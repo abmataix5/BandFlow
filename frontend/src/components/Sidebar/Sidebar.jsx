@@ -5,13 +5,15 @@ import {
   HiCurrencyDollar,
   HiCube,
   HiCog,
+  HiClipboardList,
 } from 'react-icons/hi'
 import './Sidebar.scss'
 
 const menuItems = [
   { path: '/admin/miembros', label: 'Miembros', icon: HiUserGroup },
   { path: '/admin/eventos', label: 'Eventos', icon: HiCalendar },
-  { path: '/admin/cuentas', label: 'Cuentas', icon: HiCurrencyDollar },
+  { path: '/admin/solicitudes', label: 'Solicitudes de entrada', icon: HiClipboardList },
+  { path: '/admin/cuentas', label: 'Finanzas', icon: HiCurrencyDollar },
   { path: '/admin/inventario', label: 'Inventario', icon: HiCube },
   { path: '/admin/configuracion', label: 'Configuración', icon: HiCog },
 ]

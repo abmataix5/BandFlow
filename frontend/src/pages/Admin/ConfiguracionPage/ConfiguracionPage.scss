@@ -1,18 +1,18 @@
-$color-text: #fafafa;
-$color-text-muted: #a1a1aa;
-$color-border: #27272a;
-$color-accent: #3b82f6;
+@use '../../../styles/admin-vars' as v;
 
 .configuracion-page {
+  max-width: 560px;
+
   h1 {
     font-size: 1.5rem;
-    font-weight: 600;
-    color: $color-text;
+    font-weight: 700;
+    color: v.$admin-text;
+    letter-spacing: -0.02em;
     margin: 0 0 0.5rem;
   }
 
   p {
-    color: $color-text-muted;
+    color: v.$admin-text-muted;
     font-size: 0.9375rem;
     margin: 0;
   }
@@ -23,35 +23,34 @@ $color-accent: #3b82f6;
 }
 
 .configuracion-invite {
-  max-width: 400px;
-  padding: 1.5rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid $color-border;
-  border-radius: 8px;
+  padding: 1.5rem 1.75rem;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
 
   h2 {
     font-size: 1rem;
     font-weight: 600;
-    color: $color-text;
+    color: v.$admin-text;
     margin: 0 0 0.5rem;
   }
 
   p {
     font-size: 0.875rem;
-    margin: 0 0 1rem;
+    margin: 0 0 1.25rem;
   }
 }
 
 .configuracion-invite-code {
-  padding: 1rem 1.25rem;
-  background: rgba($color-accent, 0.1);
-  border: 1px solid rgba($color-accent, 0.3);
-  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  background: v.$admin-accent-muted;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: v.$admin-radius-sm;
 
   code {
     font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    color: $color-accent;
+    font-weight: 700;
+    color: v.$admin-accent;
+    letter-spacing: 0.05em;
   }
 }

@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../AuthContext'
-import { fetchAssociations, createAssociation as apiCreateAssociation, joinAssociation as apiJoinAssociation } from '../../services/associations'
+import { fetchAssociations, createAssociation as apiCreateAssociation } from '../../services/associations'
 
 const AssociationContext = createContext(null)
 const CURRENT_ASSOCIATION_KEY = 'flowband_current_association'
@@ -76,18 +76,6 @@ export function AssociationProvider({ children }) {
     [token, associations, setCurrentAssociation, refreshUser]
   )
 
-  const joinWithCode = useCallback(
-    async (code) => {
-      const assoc = await apiJoinAssociation(token, code)
-      const newList = [...associations, assoc]
-      setAssociations(newList)
-      setCurrentAssociation(assoc)
-      await refreshUser()
-      return assoc
-    },
-    [token, associations, setCurrentAssociation, refreshUser]
-  )
-
   const value = {
     associations,
     adminAssociations,
@@ -96,7 +84,6 @@ export function AssociationProvider({ children }) {
     loading,
     loadAssociations,
     createAssociation: createAndSelect,
-    joinAssociation: joinWithCode,
     hasAdminAssociation: adminAssociations.length > 0,
   }
 

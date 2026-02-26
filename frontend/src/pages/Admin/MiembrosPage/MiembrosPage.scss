@@ -1,17 +1,121 @@
-$color-text: #fafafa;
-$color-text-muted: #a1a1aa;
+@use '../../../styles/admin-vars' as v;
 
 .miembros-page {
+  max-width: 1200px;
+
   h1 {
     font-size: 1.5rem;
-    font-weight: 600;
-    color: $color-text;
+    font-weight: 700;
+    color: v.$admin-text;
+    letter-spacing: -0.02em;
     margin: 0 0 0.5rem;
   }
+}
 
-  p {
-    color: $color-text-muted;
-    font-size: 0.9375rem;
-    margin: 0;
+.miembros-desc {
+  font-size: 0.9375rem;
+  color: v.$admin-text-muted;
+  margin: 0 0 1.5rem;
+}
+
+.miembros-error {
+  padding: 0.875rem 1rem;
+  background: v.$admin-error-muted;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: v.$admin-radius-sm;
+  color: v.$admin-error;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.miembros-muted {
+  font-size: 0.9375rem;
+  color: v.$admin-text-muted;
+  margin: 0;
+}
+
+.miembros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.miembros-card {
+  display: flex;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: v.$admin-border-strong;
+  }
+}
+
+.miembros-card-avatar {
+  width: 3.25rem;
+  height: 3.25rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: v.$admin-accent-muted;
+  border-radius: 12px;
+  color: v.$admin-accent;
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+.miembros-card-info {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: v.$admin-text;
+    margin: 0 0 0.35rem;
+  }
+}
+
+.miembros-role {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  &--admin {
+    background: v.$admin-accent-muted;
+    color: v.$admin-accent;
+  }
+
+  &--member {
+    background: rgba(255, 255, 255, 0.06);
+    color: v.$admin-text-muted;
+  }
+}
+
+.miembros-card-detail {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: v.$admin-text-muted;
+  margin-top: 0.25rem;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    opacity: 0.6;
   }
 }

@@ -1,0 +1,50 @@
+// FlowBand - Paleta de colores global
+// Tema claro: orden, accesibilidad, tonos grises suaves
+// Usar en TODA la app: @use 'styles/colors' as c;
+
+// ─── Primarios / Acento (azul profesional, confianza, accesibilidad) ───
+$color-primary: #0284c7;
+$color-primary-hover: #0ea5e9;
+$color-primary-muted: rgba(2, 132, 199, 0.12);
+$color-primary-subtle: rgba(2, 132, 199, 0.06);
+
+// ─── Fondos (grises suaves, no negro) ─────────────────────────────────
+$color-bg: #f1f5f9;
+$color-bg-elevated: #ffffff;
+$color-bg-surface: #f8fafc;
+$color-bg-surface-hover: #e2e8f0;
+$color-bg-overlay: rgba(15, 23, 42, 0.4);
+
+// ─── Texto (contraste accesible) ───────────────────────────────────────
+$color-text: #0f172a;
+$color-text-muted: #64748b;
+$color-text-subtle: #94a3b8;
+$color-text-inverse: #f8fafc;
+
+// ─── Bordes ───────────────────────────────────────────────────────────
+$color-border: #e2e8f0;
+$color-border-strong: #cbd5e1;
+$color-border-focus: rgba(2, 132, 199, 0.5);
+
+// ─── Estados semánticos ───────────────────────────────────────────────
+$color-success: #059669;
+$color-success-muted: rgba(5, 150, 105, 0.12);
+$color-warning: #d97706;
+$color-warning-muted: rgba(217, 119, 6, 0.12);
+$color-error: #dc2626;
+$color-error-muted: rgba(220, 38, 38, 0.12);
+$color-info: #0284c7;
+$color-info-muted: rgba(2, 132, 199, 0.12);
+
+// ─── Neutros (grises slate) ───────────────────────────────────────────
+$color-neutral-50: #f8fafc;
+$color-neutral-100: #f1f5f9;
+$color-neutral-200: #e2e8f0;
+$color-neutral-300: #cbd5e1;
+$color-neutral-400: #94a3b8;
+$color-neutral-500: #64748b;
+$color-neutral-600: #475569;
+$color-neutral-700: #334155;
+$color-neutral-800: #1e293b;
+$color-neutral-900: #0f172a;
+$color-neutral-950: #020617;

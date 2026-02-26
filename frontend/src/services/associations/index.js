@@ -1,1 +1,9 @@
-export { fetchAssociations, createAssociation, fetchAssociation, joinAssociation } from './associationService'
+export {
+  fetchAssociations,
+  createAssociation,
+  fetchAssociation,
+  createJoinRequest,
+  fetchJoinRequests,
+  acceptJoinRequest,
+  rejectJoinRequest,
+} from './associationService'

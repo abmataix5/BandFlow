@@ -1,0 +1,133 @@
+@use '../../styles/admin-vars' as v;
+
+.notifications {
+  position: relative;
+}
+
+.notifications-bell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: v.$admin-radius-sm;
+  color: v.$admin-text-muted;
+  text-decoration: none;
+  position: relative;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: v.$admin-text;
+    background: v.$admin-surface-hover;
+  }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.notifications-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 0.25rem;
+  background: v.$admin-error;
+  color: white;
+  font-size: 0.625rem;
+  font-weight: 700;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notifications-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 300px;
+  max-width: 380px;
+  background: v.$admin-surface;
+  border: 1px solid v.$admin-border-strong;
+  border-radius: v.$admin-radius-sm;
+  box-shadow: v.$admin-shadow-lg;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.notifications-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid v.$admin-border;
+
+  span {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: v.$admin-text;
+  }
+}
+
+.notifications-all {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: v.$admin-accent;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.notifications-empty {
+  padding: 1.75rem 1.25rem;
+  font-size: 0.875rem;
+  color: v.$admin-text-muted;
+  text-align: center;
+  margin: 0;
+}
+
+.notifications-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.notifications-item {
+  border-bottom: 1px solid v.$admin-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.notifications-item-link {
+  display: block;
+  padding: 0.875rem 1.25rem;
+  text-decoration: none;
+  color: v.$admin-text-muted;
+  font-size: 0.8125rem;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: v.$admin-surface-hover;
+  }
+
+  strong {
+    color: v.$admin-text;
+    font-weight: 600;
+  }
+}
+
+.notifications-item-time {
+  display: block;
+  font-size: 0.6875rem;
+  opacity: 0.7;
+  margin-top: 0.25rem;
+}

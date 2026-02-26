@@ -1,16 +1,12 @@
-$color-bg: #0a0a0b;
-$color-surface: #141416;
-$color-border: #27272a;
-$color-text: #fafafa;
-$color-text-muted: #a1a1aa;
-$color-accent: #3b82f6;
+@use '../../styles/colors' as c;
+
 $breakpoint-mobile: 640px;
-$font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
 .home-page {
   min-height: 100vh;
   min-height: 100dvh;
-  background: $color-bg;
+  background: c.$color-bg;
   font-family: $font-sans;
 }
 
@@ -21,7 +17,7 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   flex-wrap: wrap;
   gap: 0.75rem;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid $color-border;
+  border-bottom: 1px solid c.$color-border;
 
   @media (min-width: $breakpoint-mobile) {
     padding: 1.5rem 2rem;
@@ -30,7 +26,7 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   h1 {
     font-size: 1.125rem;
     font-weight: 600;
-    color: $color-text;
+    color: c.$color-text;
     margin: 0;
 
     @media (min-width: $breakpoint-mobile) {
@@ -52,8 +48,8 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
 .home-admin-link {
   padding: 0.4rem 0.75rem;
-  background: rgba(59, 130, 246, 0.2);
-  color: #3b82f6;
+  background: c.$color-primary-muted;
+  color: c.$color-primary;
   border-radius: 6px;
   font-size: 0.8125rem;
   text-decoration: none;
@@ -65,15 +61,15 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
   &:hover {
-    background: rgba(59, 130, 246, 0.3);
+    background: c.$color-primary-subtle;
   }
 }
 
 .home-role {
   font-size: 0.6875rem;
   padding: 0.2rem 0.4rem;
-  background: rgba($color-accent, 0.15);
-  color: $color-accent;
+  background: c.$color-primary-muted;
+  color: c.$color-primary;
   border-radius: 4px;
   font-weight: 500;
 
@@ -85,7 +81,7 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
 .home-email {
   font-size: 0.8125rem;
-  color: $color-text-muted;
+  color: c.$color-text-muted;
 
   @media (max-width: $breakpoint-mobile) {
     display: none;
@@ -95,9 +91,9 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 .home-logout {
   padding: 0.4rem 0.75rem;
   background: transparent;
-  border: 1px solid $color-border;
+  border: 1px solid c.$color-border;
   border-radius: 6px;
-  color: $color-text-muted;
+  color: c.$color-text-muted;
   font-size: 0.75rem;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -108,9 +104,19 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
   &:hover {
-    border-color: $color-text-muted;
-    color: $color-text;
+    border-color: c.$color-text-muted;
+    color: c.$color-text;
   }
+}
+
+.home-message {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: c.$color-primary-muted;
+  border: 1px solid c.$color-border;
+  border-radius: 8px;
+  color: c.$color-primary;
+  font-size: 0.9375rem;
 }
 
 .home-main {
@@ -123,7 +129,7 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
 .home-welcome {
   font-size: 1rem;
-  color: $color-text;
+  color: c.$color-text;
   margin: 0 0 0.5rem;
 
   @media (min-width: $breakpoint-mobile) {
@@ -137,10 +143,78 @@ $font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
 .home-phone {
   font-size: 0.875rem;
-  color: $color-text-muted;
+  color: c.$color-text-muted;
   margin: 0;
 
   @media (min-width: $breakpoint-mobile) {
     font-size: 0.9375rem;
   }
+}
+
+.home-join-section {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: c.$color-bg-elevated;
+  border: 1px solid c.$color-border;
+  border-radius: 8px;
+  max-width: 400px;
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: c.$color-text;
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: c.$color-text-muted;
+    margin: 0 0 1rem;
+  }
+}
+
+.home-join-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.home-join-input {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  background: c.$color-bg-surface;
+  border: 1px solid c.$color-border;
+  border-radius: 6px;
+  color: c.$color-text;
+  font-size: 0.875rem;
+
+  &:focus {
+    outline: none;
+    border-color: c.$color-primary;
+  }
+}
+
+.home-join-btn {
+  padding: 0.5rem 1rem;
+  background: c.$color-primary;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: c.$color-primary-hover;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.home-join-error {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: c.$color-error;
 }
