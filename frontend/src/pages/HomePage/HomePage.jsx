@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAssociation } from '../../contexts/AssociationContext'
 import { createJoinRequest } from '../../services/associations/associationService'
+import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
 import './HomePage.scss'
 
 export default function HomePage() {
+  const { t } = useTranslation()
   const { user, logout, isAdmin, token } = useAuth()
   const { hasAdminAssociation, associations } = useAssociation()
   const navigate = useNavigate()
@@ -29,7 +32,7 @@ export default function HomePage() {
     try {
       await createJoinRequest(token, joinSlug)
       setJoinSlug('')
-      navigate('/', { state: { message: 'Solicitud enviada. El administrador la revisará y te notificará.' }, replace: true })
+      navigate('/', { state: { message: t('home.joinSuccess') }, replace: true })
     } catch (err) {
       setJoinError(err.message)
     } finally {
@@ -42,13 +45,14 @@ export default function HomePage() {
       <header className="home-header">
         <h1>FlowBand</h1>
         <div className="home-user">
+          <LanguageSelector />
           <Link to="/admin" className="home-admin-link">
-            {hasAdminAssociation ? 'Panel de administración' : 'Crear mi asociación'}
+            {hasAdminAssociation ? t('nav.adminPanel') : t('nav.createAssociation')}
           </Link>
-          <span className="home-role">{isAdmin ? 'Admin' : 'Usuario'}</span>
+          <span className="home-role">{isAdmin ? t('home.roleAdmin') : t('home.roleUser')}</span>
           <span className="home-email">{user?.email}</span>
           <button onClick={handleLogout} className="home-logout">
-            Cerrar sesión
+            {t('nav.logout')}
           </button>
         </div>
       </header>
@@ -59,26 +63,26 @@ export default function HomePage() {
           </div>
         )}
         <p className="home-welcome">
-          Hola, <strong>{user?.name}</strong>
+          {t('home.welcome')}, <strong>{user?.name}</strong>
         </p>
         {user?.phone && (
-          <p className="home-phone">Teléfono: {user.phone}</p>
+          <p className="home-phone">{t('home.phone')}: {user.phone}</p>
         )}
 
         {associations?.length === 0 && (
           <div className="home-join-section">
-            <h3>¿Quieres unirte a una asociación?</h3>
-            <p>Introduce el código que te haya dado el administrador para solicitar el acceso.</p>
+            <h3>{t('home.joinTitle')}</h3>
+            <p>{t('home.joinDesc')}</p>
             <form onSubmit={handleJoinRequest} className="home-join-form">
               <input
                 type="text"
                 value={joinSlug}
                 onChange={(e) => setJoinSlug(e.target.value.toLowerCase().replace(/\s/g, '-'))}
-                placeholder="ej: banda-municipal-valencia"
+                placeholder={t('home.joinPlaceholder')}
                 className="home-join-input"
               />
               <button type="submit" disabled={joinLoading} className="home-join-btn">
-                {joinLoading ? 'Enviando...' : 'Solicitar unirme'}
+                {joinLoading ? t('home.joinSending') : t('home.joinSubmit')}
               </button>
             </form>
             {joinError && <p className="home-join-error">{joinError}</p>}

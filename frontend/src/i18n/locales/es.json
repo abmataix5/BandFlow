@@ -1,0 +1,118 @@
+{
+  "common": {
+    "loading": "Cargando...",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "error": "Error",
+    "success": "Éxito"
+  },
+  "nav": {
+    "adminPanel": "Panel de administración",
+    "members": "Miembros",
+    "events": "Eventos",
+    "requests": "Solicitudes de entrada",
+    "finances": "Finanzas",
+    "inventory": "Inventario",
+    "settings": "Configuración",
+    "createAssociation": "Crear mi asociación",
+    "logout": "Cerrar sesión",
+    "changeAssociation": "Cambiar asociación"
+  },
+  "auth": {
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "loginSubtitle": "Entra con tu email y contraseña",
+    "createAssociationSubtitle": "Regístrate y crea tu primera asociación como administrador",
+    "joinAssociation": "Unirme a una asociación",
+    "joinAssociationSubtitle": "Regístrate e introduce el código que te haya dado el administrador",
+    "email": "Email",
+    "password": "Contraseña",
+    "confirmPassword": "Repetir contraseña",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "submitLogin": "Entrar",
+    "submitRegister": "Crear cuenta",
+    "passwordMismatch": "Las contraseñas deben coincidir",
+    "passwordMinLength": "La contraseña debe tener al menos 8 caracteres",
+    "genericError": "Algo ha fallado. Inténtalo de nuevo."
+  },
+  "authBrand": {
+    "tagline": "Gestiona tu banda o asociación musical de forma sencilla",
+    "benefit1": "Miembros, eventos y finanzas en un solo sitio",
+    "benefit2": "Solicitudes de entrada sin papeleos",
+    "benefit3": "Gratis para empezar"
+  },
+  "association": {
+    "name": "Nombre",
+    "code": "Código (slug)",
+    "location": "Ubicación",
+    "contactEmail": "Email de contacto",
+    "logo": "Logo",
+    "uploadLogo": "Subir logo",
+    "remove": "Quitar",
+    "change": "Cambiar",
+    "codeHint": "Solo minúsculas, números y guiones. Compártelo para unirse.",
+    "editData": "Editar datos de la asociación",
+    "inviteCode": "Código para compartir",
+    "inviteCodeDesc": "Comparte este código con las personas que quieran unirse. Revisa las solicitudes en el menú Solicitudes de entrada.",
+    "saveChanges": "Guardar cambios",
+    "saving": "Guardando...",
+    "updateSuccess": "Datos actualizados correctamente.",
+    "updateError": "No se pudo actualizar. Inténtalo de nuevo.",
+    "logoMustBeImage": "El logo debe ser una imagen (JPG, PNG, etc.)",
+    "createAssociation": "Crear asociación",
+    "creating": "Creando..."
+  },
+  "placeholders": {
+    "associationName": "Ej: Banda Municipal de Valencia",
+    "associationSlug": "ej: banda-municipal-valencia",
+    "location": "Ej: Valencia, España",
+    "phone": "+34 600 000 000",
+    "email": "contacto@asociacion.com"
+  },
+  "home": {
+    "welcome": "Hola",
+    "phone": "Teléfono",
+    "roleAdmin": "Admin",
+    "roleUser": "Usuario",
+    "joinTitle": "¿Quieres unirte a una asociación?",
+    "joinDesc": "Introduce el código que te haya dado el administrador para solicitar el acceso.",
+    "joinPlaceholder": "ej: banda-municipal-valencia",
+    "joinSubmit": "Solicitar unirme",
+    "joinSending": "Enviando...",
+    "joinSuccess": "Solicitud enviada. El administrador la revisará y te notificará."
+  },
+  "dashboard": {
+    "goodMorning": "Buenos días",
+    "goodAfternoon": "Buenas tardes",
+    "goodEvening": "Buenas noches",
+    "adminOf": "Panel de administración de {{name}}",
+    "adminOfFlowBand": "Panel de administración de FlowBand",
+    "members": "Miembros",
+    "requests": "Solicitudes de entrada",
+    "events": "Eventos",
+    "finances": "Finanzas",
+    "quickActions": "Acciones rápidas",
+    "viewMembers": "Ver miembros"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "viewAll": "Ver todas las solicitudes",
+    "empty": "No hay nuevas solicitudes de entrada",
+    "requestJoin": "solicita unirse a la asociación",
+    "now": "Ahora",
+    "minutesAgo": "Hace {{count}} min",
+    "hoursAgo": "Hace {{count}} h"
+  },
+  "settings": {
+    "title": "Configuración",
+    "desc": "Ajustes generales de la asociación."
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Castellano",
+    "ca": "Català",
+    "en": "English"
+  }
+}

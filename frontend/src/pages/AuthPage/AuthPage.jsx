@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { HiLogin, HiUserAdd, HiUserGroup, HiArrowLeft, HiArrowRight, HiCheck, HiBadgeCheck, HiShieldCheck, HiPhotograph } from 'react-icons/hi'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAssociation } from '../../contexts/AssociationContext'
 import { createJoinRequest } from '../../services/associations/associationService'
+import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
 import authHero from '../../assets/auth.jpeg'
 import './AuthPage.scss'
 
@@ -34,28 +36,29 @@ const TESTIMONIALS = [
   },
 ]
 
-const CHOICES = [
+const getChoices = (t) => [
   {
     id: AUTH_CHOICE.login,
     icon: HiLogin,
-    title: 'Iniciar sesión',
-    subtitle: 'Entra con tu email y contraseña',
+    title: t('auth.login'),
+    subtitle: t('auth.loginSubtitle'),
   },
   {
     id: AUTH_CHOICE.registerCreate,
     icon: HiUserAdd,
-    title: 'Crear asociación',
-    subtitle: 'Regístrate y crea tu primera asociación como administrador',
+    title: t('association.createAssociation'),
+    subtitle: t('auth.createAssociationSubtitle'),
   },
   {
     id: AUTH_CHOICE.registerJoin,
     icon: HiUserGroup,
-    title: 'Unirme a una asociación',
-    subtitle: 'Regístrate e introduce el código que te haya dado el administrador',
+    title: t('auth.joinAssociation'),
+    subtitle: t('auth.joinAssociationSubtitle'),
   },
 ]
 
 export default function AuthPage() {
+  const { t } = useTranslation()
   const { login, register } = useAuth()
   const { createAssociation } = useAssociation()
   const navigate = useNavigate()
@@ -222,6 +225,9 @@ export default function AuthPage() {
 
   return (
     <div className="auth-page">
+      <div className="auth-language-selector">
+        <LanguageSelector />
+      </div>
       <div className="auth-panel auth-panel--brand">
         <div className="auth-brand-hero" aria-hidden>
           <img src={authHero} alt="" />
@@ -333,7 +339,7 @@ export default function AuthPage() {
 
           {step === STEP.choice ? (
             <div className="auth-choices">
-              {CHOICES.map(({ id, icon: Icon, title, subtitle }) => (
+              {getChoices(t).map(({ id, icon: Icon, title, subtitle }) => (
                 <button
                   key={id}
                   type="button"

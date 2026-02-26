@@ -10,9 +10,12 @@
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
+  padding: 0;
+  border: none;
+  background: transparent;
   border-radius: v.$admin-radius-sm;
   color: v.$admin-text-muted;
-  text-decoration: none;
+  cursor: pointer;
   position: relative;
   transition: all 0.2s ease;
 

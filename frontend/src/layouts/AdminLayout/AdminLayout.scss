@@ -73,21 +73,20 @@ $breakpoint-mobile: 640px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding: 1rem 1.75rem;
-  padding-left: 1.25rem;
+  gap: 1.25rem;
+  padding: 0.875rem 1.5rem;
+  padding-left: 1.5rem;
   border-bottom: 1px solid v.$admin-border;
-  background: v.$admin-bg-elevated;
+  background: transparent;
 
   @media (max-width: #{$breakpoint-sidebar - 1px}) {
     padding-left: 4rem;
-    padding-top: 0.875rem;
-    padding-bottom: 0.875rem;
+    padding: 0.75rem 1.25rem;
+    padding-left: 4rem;
   }
 
   @media (max-width: $breakpoint-mobile) {
-    padding: 0.75rem 1rem;
+    padding: 0.625rem 1rem;
     padding-left: 3.5rem;
   }
 }
@@ -95,20 +94,21 @@ $breakpoint-mobile: 640px;
 .admin-header-left {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
   flex: 1;
   min-width: 0;
 }
 
 .admin-title {
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 600;
   color: v.$admin-text;
   margin: 0;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 
   @media (max-width: $breakpoint-mobile) {
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
 }
 
@@ -120,9 +120,11 @@ $breakpoint-mobile: 640px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.4rem;
-  background: v.$admin-surface;
-  border: 1px solid v.$admin-border-strong;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: v.$admin-bg;
+  border: 1px solid v.$admin-border;
   border-radius: v.$admin-radius-sm;
   color: v.$admin-text-muted;
   cursor: pointer;
@@ -132,6 +134,7 @@ $breakpoint-mobile: 640px;
   &:hover {
     background: v.$admin-surface-hover;
     color: v.$admin-text;
+    border-color: v.$admin-border-strong;
   }
 }
 
@@ -181,16 +184,31 @@ $breakpoint-mobile: 640px;
   }
 }
 
+.admin-header-divider {
+  width: 1px;
+  height: 1.75rem;
+  background: v.$admin-border;
+  flex-shrink: 0;
+
+  @media (max-width: $breakpoint-mobile) {
+    display: none;
+  }
+}
+
 .admin-user {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 
 .admin-email {
   font-size: 0.8125rem;
-  color: v.$admin-text-subtle;
+  color: v.$admin-text-muted;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 
   @media (max-width: $breakpoint-mobile) {
     display: none;
@@ -198,25 +216,27 @@ $breakpoint-mobile: 640px;
 }
 
 .admin-logout {
-  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
   background: transparent;
-  border: 1px solid v.$admin-border-strong;
+  border: none;
   border-radius: v.$admin-radius-sm;
   color: v.$admin-text-muted;
-  font-size: 0.8125rem;
-  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
 
-  &:hover {
-    border-color: v.$admin-text-muted;
-    color: v.$admin-text;
-    background: v.$admin-surface-hover;
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
   }
 
-  @media (max-width: $breakpoint-mobile) {
-    padding: 0.4rem 0.75rem;
-    font-size: 0.75rem;
+  &:hover {
+    color: v.$admin-text;
+    background: v.$admin-surface-hover;
   }
 }
 

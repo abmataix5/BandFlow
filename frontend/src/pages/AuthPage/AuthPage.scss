@@ -12,9 +12,28 @@ $breakpoint-split: 900px;
   flex-direction: column;
   font-family: $font-sans;
   background: c.$color-bg;
+  position: relative;
 
   @media (min-width: $breakpoint-split) {
     flex-direction: row;
+  }
+}
+
+.auth-language-selector {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+
+  .language-selector-btn {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: c.$color-border;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+    &:hover {
+      background: white;
+      border-color: c.$color-border-strong;
+    }
   }
 }
 

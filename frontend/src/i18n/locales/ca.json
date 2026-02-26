@@ -1,0 +1,118 @@
+{
+  "common": {
+    "loading": "Carregant...",
+    "save": "Desar",
+    "cancel": "Cancel·lar",
+    "close": "Tancar",
+    "error": "Error",
+    "success": "Èxit"
+  },
+  "nav": {
+    "adminPanel": "Panell d'administració",
+    "members": "Membres",
+    "events": "Esdeveniments",
+    "requests": "Sol·licituds d'entrada",
+    "finances": "Finances",
+    "inventory": "Inventari",
+    "settings": "Configuració",
+    "createAssociation": "Crear la meva associació",
+    "logout": "Tancar sessió",
+    "changeAssociation": "Canviar associació"
+  },
+  "auth": {
+    "login": "Iniciar sessió",
+    "register": "Registrar-se",
+    "loginSubtitle": "Entra amb el teu email i contrasenya",
+    "createAssociationSubtitle": "Registra't i crea la teva primera associació com a administrador",
+    "joinAssociation": "Unir-me a una associació",
+    "joinAssociationSubtitle": "Registra't i introdueix el codi que t'hagi donat l'administrador",
+    "email": "Email",
+    "password": "Contrasenya",
+    "confirmPassword": "Repetir contrasenya",
+    "name": "Nom",
+    "phone": "Telèfon",
+    "submitLogin": "Entrar",
+    "submitRegister": "Crear compte",
+    "passwordMismatch": "Les contrasenyes han de coincidir",
+    "passwordMinLength": "La contrasenya ha de tenir almenys 8 caràcters",
+    "genericError": "Alguna cosa ha fallat. Torna-ho a provar."
+  },
+  "authBrand": {
+    "tagline": "Gestiona la teva banda o associació musical de forma senzilla",
+    "benefit1": "Membres, esdeveniments i finances en un sol lloc",
+    "benefit2": "Sol·licituds d'entrada sense paperassa",
+    "benefit3": "Gratis per començar"
+  },
+  "association": {
+    "name": "Nom",
+    "code": "Codi (slug)",
+    "location": "Ubicació",
+    "contactEmail": "Email de contacte",
+    "logo": "Logo",
+    "uploadLogo": "Pujar logo",
+    "remove": "Treure",
+    "change": "Canviar",
+    "codeHint": "Només minúscules, números i guions. Comparteix-lo per unir-se.",
+    "editData": "Editar dades de l'associació",
+    "inviteCode": "Codi per compartir",
+    "inviteCodeDesc": "Comparteix aquest codi amb les persones que vulguin unir-se. Revisa les sol·licituds al menú Sol·licituds d'entrada.",
+    "saveChanges": "Desar canvis",
+    "saving": "Desant...",
+    "updateSuccess": "Dades actualitzades correctament.",
+    "updateError": "No s'ha pogut actualitzar. Torna-ho a provar.",
+    "logoMustBeImage": "El logo ha de ser una imatge (JPG, PNG, etc.)",
+    "createAssociation": "Crear associació",
+    "creating": "Creant..."
+  },
+  "placeholders": {
+    "associationName": "Ex: Banda Municipal de València",
+    "associationSlug": "ex: banda-municipal-valencia",
+    "location": "Ex: València, Espanya",
+    "phone": "+34 600 000 000",
+    "email": "contacte@associacio.com"
+  },
+  "home": {
+    "welcome": "Hola",
+    "phone": "Telèfon",
+    "roleAdmin": "Admin",
+    "roleUser": "Usuari",
+    "joinTitle": "Vols unir-te a una associació?",
+    "joinDesc": "Introdueix el codi que t'hagi donat l'administrador per sol·licitar l'accés.",
+    "joinPlaceholder": "ex: banda-municipal-valencia",
+    "joinSubmit": "Sol·licitar unir-me",
+    "joinSending": "Enviant...",
+    "joinSuccess": "Sol·licitud enviada. L'administrador la revisarà i et notificarà."
+  },
+  "dashboard": {
+    "goodMorning": "Bon dia",
+    "goodAfternoon": "Bona tarda",
+    "goodEvening": "Bona nit",
+    "adminOf": "Panell d'administració de {{name}}",
+    "adminOfFlowBand": "Panell d'administració de FlowBand",
+    "members": "Membres",
+    "requests": "Sol·licituds d'entrada",
+    "events": "Esdeveniments",
+    "finances": "Finances",
+    "quickActions": "Accions ràpides",
+    "viewMembers": "Veure membres"
+  },
+  "notifications": {
+    "title": "Notificacions",
+    "viewAll": "Veure totes les sol·licituds",
+    "empty": "No hi ha noves sol·licituds d'entrada",
+    "requestJoin": "sol·licita unir-se a l'associació",
+    "now": "Ara",
+    "minutesAgo": "Fa {{count}} min",
+    "hoursAgo": "Fa {{count}} h"
+  },
+  "settings": {
+    "title": "Configuració",
+    "desc": "Ajustos generals de l'associació."
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Castellà",
+    "ca": "Català",
+    "en": "English"
+  }
+}

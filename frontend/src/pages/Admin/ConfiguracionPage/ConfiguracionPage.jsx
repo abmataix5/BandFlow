@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { getStorageUrl } from '../../../utils/storageUrl'
 import { HiPhotograph } from 'react-icons/hi'
@@ -13,6 +14,7 @@ const slugify = (s) =>
     .toLowerCase()
 
 export default function ConfiguracionPage() {
+  const { t } = useTranslation()
   const { currentAssociation, updateAssociation } = useAssociation()
   const slug = currentAssociation?.slug
   const isAdmin = currentAssociation?.role === 'admin'
@@ -53,7 +55,7 @@ export default function ConfiguracionPage() {
     const file = e.target.files?.[0]
     if (file) {
       if (!file.type.startsWith('image/')) {
-        setError('El logo debe ser una imagen (JPG, PNG, etc.)')
+        setError(t('association.logoMustBeImage'))
         return
       }
       setLogo(file)
@@ -86,12 +88,12 @@ export default function ConfiguracionPage() {
         email: email.trim() || undefined,
         logo: logo || undefined,
       })
-      setSuccess('Datos actualizados correctamente.')
+      setSuccess(t('association.updateSuccess'))
       setLogo(null)
       setLogoPreview(null)
       if (fileInputRef.current) fileInputRef.current.value = ''
     } catch (err) {
-      setError(err.message || 'No se pudo actualizar. Inténtalo de nuevo.')
+      setError(err.message || t('association.updateError'))
     } finally {
       setLoading(false)
     }
@@ -102,18 +104,18 @@ export default function ConfiguracionPage() {
 
   return (
     <div className="configuracion-page">
-      <h1>Configuración</h1>
-      <p className="configuracion-desc">Ajustes generales de la asociación.</p>
+      <h1>{t('settings.title')}</h1>
+      <p className="configuracion-desc">{t('settings.desc')}</p>
 
       {isAdmin && currentAssociation && (
         <div className="configuracion-edit">
-          <h2>Editar datos de la asociación</h2>
+          <h2>{t('association.editData')}</h2>
           <form onSubmit={handleSubmit} className="configuracion-form">
             {error && <div className="configuracion-error">{error}</div>}
             {success && <div className="configuracion-success">{success}</div>}
 
             <div className="configuracion-field configuracion-field--logo">
-              <label>Logo</label>
+              <label>{t('association.logo')}</label>
               <div className="configuracion-logo-upload">
                 <input
                   ref={fileInputRef}
@@ -131,77 +133,77 @@ export default function ConfiguracionPage() {
                       className="configuracion-logo-remove"
                       onClick={() => (logo ? removeLogo() : fileInputRef.current?.click())}
                     >
-                      {logo ? 'Quitar' : 'Cambiar'}
+                      {logo ? t('association.remove') : t('association.change')}
                     </button>
                   </div>
                 ) : (
                   <label htmlFor="config-logo" className="configuracion-logo-placeholder">
                     <HiPhotograph />
-                    <span>Subir logo</span>
+                    <span>{t('association.uploadLogo')}</span>
                   </label>
                 )}
               </div>
             </div>
 
             <div className="configuracion-field">
-              <label htmlFor="config-name">Nombre</label>
+              <label htmlFor="config-name">{t('association.name')}</label>
               <input
                 id="config-name"
                 type="text"
                 value={name}
                 onChange={handleNameChange}
-                placeholder="Ej: Banda Municipal de Valencia"
+                placeholder={t('placeholders.associationName')}
                 required
               />
             </div>
 
             <div className="configuracion-field">
-              <label htmlFor="config-slug">Código (slug)</label>
+              <label htmlFor="config-slug">{t('association.code')}</label>
               <input
                 id="config-slug"
                 type="text"
                 value={formSlug}
                 onChange={(e) => setFormSlug(e.target.value)}
-                placeholder="ej: banda-municipal-valencia"
+                placeholder={t('placeholders.associationSlug')}
               />
-              <span className="configuracion-hint">Solo minúsculas, números y guiones. Compártelo para unirse.</span>
+              <span className="configuracion-hint">{t('association.codeHint')}</span>
             </div>
 
             <div className="configuracion-field">
-              <label htmlFor="config-location">Ubicación</label>
+              <label htmlFor="config-location">{t('association.location')}</label>
               <input
                 id="config-location"
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Ej: Valencia, España"
+                placeholder={t('placeholders.location')}
               />
             </div>
 
             <div className="configuracion-field">
-              <label htmlFor="config-phone">Teléfono</label>
+              <label htmlFor="config-phone">{t('auth.phone')}</label>
               <input
                 id="config-phone"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+34 600 000 000"
+                placeholder={t('placeholders.phone')}
               />
             </div>
 
             <div className="configuracion-field">
-              <label htmlFor="config-email">Email de contacto</label>
+              <label htmlFor="config-email">{t('association.contactEmail')}</label>
               <input
                 id="config-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="contacto@asociacion.com"
+                placeholder={t('placeholders.email')}
               />
             </div>
 
             <button type="submit" className="configuracion-submit" disabled={loading || !name.trim()}>
-              {loading ? 'Guardando...' : 'Guardar cambios'}
+              {loading ? t('association.saving') : t('association.saveChanges')}
             </button>
           </form>
         </div>
@@ -209,8 +211,8 @@ export default function ConfiguracionPage() {
 
       {slug && (
         <div className="configuracion-invite">
-          <h2>Código para compartir</h2>
-          <p>Comparte este código con las personas que quieran unirse. Revisa las solicitudes en el menú Solicitudes de entrada.</p>
+          <h2>{t('association.inviteCode')}</h2>
+          <p>{t('association.inviteCodeDesc')}</p>
           <div className="configuracion-invite-code">
             <code>{slug}</code>
           </div>

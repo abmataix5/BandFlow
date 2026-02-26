@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   HiUserGroup,
   HiCalendar,
@@ -11,16 +12,17 @@ import { useAssociation } from '../../contexts/AssociationContext'
 import { getStorageUrl } from '../../utils/storageUrl'
 import './Sidebar.scss'
 
-const menuItems = [
-  { path: '/admin/miembros', label: 'Miembros', icon: HiUserGroup },
-  { path: '/admin/eventos', label: 'Eventos', icon: HiCalendar },
-  { path: '/admin/solicitudes', label: 'Solicitudes de entrada', icon: HiClipboardList },
-  { path: '/admin/cuentas', label: 'Finanzas', icon: HiCurrencyDollar },
-  { path: '/admin/inventario', label: 'Inventario', icon: HiCube },
-  { path: '/admin/configuracion', label: 'Configuración', icon: HiCog },
+const menuPaths = [
+  { path: '/admin/miembros', labelKey: 'nav.members', icon: HiUserGroup },
+  { path: '/admin/eventos', labelKey: 'nav.events', icon: HiCalendar },
+  { path: '/admin/solicitudes', labelKey: 'nav.requests', icon: HiClipboardList },
+  { path: '/admin/cuentas', labelKey: 'nav.finances', icon: HiCurrencyDollar },
+  { path: '/admin/inventario', labelKey: 'nav.inventory', icon: HiCube },
+  { path: '/admin/configuracion', labelKey: 'nav.settings', icon: HiCog },
 ]
 
 export default function Sidebar({ isOpen = false, onClose }) {
+  const { t } = useTranslation()
   const { currentAssociation } = useAssociation()
   const logoUrl = currentAssociation?.logo ? getStorageUrl(currentAssociation.logo) : null
 
@@ -39,7 +41,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
         )}
       </div>
       <nav className="sidebar-nav">
-        {menuItems.map(({ path, label, icon: Icon }) => (
+        {menuPaths.map(({ path, labelKey, icon: Icon }) => (
           <NavLink
             key={path}
             to={path}
@@ -47,7 +49,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
             className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link--active' : ''}`}
           >
             <Icon className="sidebar-link-icon" />
-            <span>{label}</span>
+            <span>{t(labelKey)}</span>
           </NavLink>
         ))}
       </nav>

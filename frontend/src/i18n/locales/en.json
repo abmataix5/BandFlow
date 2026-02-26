@@ -1,0 +1,118 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "error": "Error",
+    "success": "Success"
+  },
+  "nav": {
+    "adminPanel": "Admin panel",
+    "members": "Members",
+    "events": "Events",
+    "requests": "Join requests",
+    "finances": "Finances",
+    "inventory": "Inventory",
+    "settings": "Settings",
+    "createAssociation": "Create my association",
+    "logout": "Log out",
+    "changeAssociation": "Change association"
+  },
+  "auth": {
+    "login": "Log in",
+    "register": "Sign up",
+    "loginSubtitle": "Enter with your email and password",
+    "createAssociationSubtitle": "Register and create your first association as administrator",
+    "joinAssociation": "Join an association",
+    "joinAssociationSubtitle": "Register and enter the code given to you by the administrator",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Repeat password",
+    "name": "Name",
+    "phone": "Phone",
+    "submitLogin": "Log in",
+    "submitRegister": "Create account",
+    "passwordMismatch": "Passwords must match",
+    "passwordMinLength": "Password must be at least 8 characters",
+    "genericError": "Something went wrong. Please try again."
+  },
+  "authBrand": {
+    "tagline": "Manage your band or music association easily",
+    "benefit1": "Members, events and finances in one place",
+    "benefit2": "Join requests without paperwork",
+    "benefit3": "Free to get started"
+  },
+  "association": {
+    "name": "Name",
+    "code": "Code (slug)",
+    "location": "Location",
+    "contactEmail": "Contact email",
+    "logo": "Logo",
+    "uploadLogo": "Upload logo",
+    "remove": "Remove",
+    "change": "Change",
+    "codeHint": "Lowercase, numbers and hyphens only. Share it for others to join.",
+    "editData": "Edit association data",
+    "inviteCode": "Code to share",
+    "inviteCodeDesc": "Share this code with people who want to join. Review requests in the Join requests menu.",
+    "saveChanges": "Save changes",
+    "saving": "Saving...",
+    "updateSuccess": "Data updated successfully.",
+    "updateError": "Could not update. Please try again.",
+    "logoMustBeImage": "Logo must be an image (JPG, PNG, etc.)",
+    "createAssociation": "Create association",
+    "creating": "Creating..."
+  },
+  "placeholders": {
+    "associationName": "e.g. Municipal Band of Valencia",
+    "associationSlug": "e.g. municipal-band-valencia",
+    "location": "e.g. Valencia, Spain",
+    "phone": "+34 600 000 000",
+    "email": "contact@association.com"
+  },
+  "home": {
+    "welcome": "Hello",
+    "phone": "Phone",
+    "roleAdmin": "Admin",
+    "roleUser": "User",
+    "joinTitle": "Want to join an association?",
+    "joinDesc": "Enter the code given to you by the administrator to request access.",
+    "joinPlaceholder": "e.g. municipal-band-valencia",
+    "joinSubmit": "Request to join",
+    "joinSending": "Sending...",
+    "joinSuccess": "Request sent. The administrator will review it and notify you."
+  },
+  "dashboard": {
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "adminOf": "Admin panel for {{name}}",
+    "adminOfFlowBand": "FlowBand admin panel",
+    "members": "Members",
+    "requests": "Join requests",
+    "events": "Events",
+    "finances": "Finances",
+    "quickActions": "Quick actions",
+    "viewMembers": "View members"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "viewAll": "View all requests",
+    "empty": "No new join requests",
+    "requestJoin": "requests to join the association",
+    "now": "Now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} h ago"
+  },
+  "settings": {
+    "title": "Settings",
+    "desc": "General association settings."
+  },
+  "language": {
+    "label": "Language",
+    "es": "Castellano",
+    "ca": "Català",
+    "en": "English"
+  }
+}

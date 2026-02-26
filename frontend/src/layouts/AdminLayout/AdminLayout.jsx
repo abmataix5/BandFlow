@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
-import { HiMenu, HiX, HiChevronDown } from 'react-icons/hi'
+import { useTranslation } from 'react-i18next'
+import { HiMenu, HiX, HiChevronDown, HiLogout } from 'react-icons/hi'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAssociation } from '../../contexts/AssociationContext'
 import Sidebar from '../../components/Sidebar'
 import Notifications from '../../components/Notifications'
+import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
 import './AdminLayout.scss'
 
 export default function AdminLayout() {
+  const { t } = useTranslation()
   const { user, logout } = useAuth()
   const { currentAssociation, adminAssociations, setCurrentAssociation } = useAssociation()
   const navigate = useNavigate()
@@ -62,7 +65,7 @@ export default function AdminLayout() {
       <div className="admin-main">
         <header className="admin-header">
           <div className="admin-header-left">
-            <h2 className="admin-title">Panel de administración</h2>
+            <h2 className="admin-title">{t('nav.adminPanel')}</h2>
             {adminAssociations.length > 1 && (
               <div className="admin-association-select">
                 <button
@@ -106,11 +109,13 @@ export default function AdminLayout() {
               </div>
             )}
           </div>
+          <div className="admin-header-divider" aria-hidden />
           <div className="admin-user">
             <Notifications />
             <span className="admin-email">{user?.email}</span>
-            <button onClick={handleLogout} className="admin-logout">
-              Cerrar sesión
+            <LanguageSelector />
+            <button onClick={handleLogout} className="admin-logout" aria-label={t('nav.logout')} title={t('nav.logout')}>
+              <HiLogout />
             </button>
           </div>
         </header>

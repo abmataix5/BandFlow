@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   HiUserGroup,
   HiCalendar,
@@ -14,6 +15,7 @@ import { fetchJoinRequests } from '../../../services/associations/associationSer
 import './DashboardPage.scss'
 
 export default function DashboardPage() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const { currentAssociation } = useAssociation()
   const [stats, setStats] = useState({ members: 0, pendingRequests: 0 })
@@ -33,16 +35,16 @@ export default function DashboardPage() {
 
   const greeting = () => {
     const hour = new Date().getHours()
-    if (hour < 12) return 'Buenos días'
-    if (hour < 19) return 'Buenas tardes'
-    return 'Buenas noches'
+    if (hour < 12) return t('dashboard.goodMorning')
+    if (hour < 19) return t('dashboard.goodAfternoon')
+    return t('dashboard.goodEvening')
   }
 
   const quickActions = [
-    { icon: HiUserGroup, label: 'Ver miembros', path: '/admin/miembros', color: 'members' },
-    { icon: HiClipboardList, label: 'Solicitudes de entrada', path: '/admin/solicitudes', color: 'requests' },
-    { icon: HiCalendar, label: 'Eventos', path: '/admin/eventos', color: 'events' },
-    { icon: HiCurrencyDollar, label: 'Finanzas', path: '/admin/cuentas', color: 'accounts' },
+    { icon: HiUserGroup, labelKey: 'dashboard.viewMembers', path: '/admin/miembros', color: 'members' },
+    { icon: HiClipboardList, labelKey: 'dashboard.requests', path: '/admin/solicitudes', color: 'requests' },
+    { icon: HiCalendar, labelKey: 'dashboard.events', path: '/admin/eventos', color: 'events' },
+    { icon: HiCurrencyDollar, labelKey: 'dashboard.finances', path: '/admin/cuentas', color: 'accounts' },
   ]
 
   return (
@@ -53,8 +55,8 @@ export default function DashboardPage() {
         </h1>
         <p className="dashboard-subtitle">
           {currentAssociation?.name
-            ? `Panel de administración de ${currentAssociation.name}`
-            : 'Panel de administración de FlowBand'}
+            ? t('dashboard.adminOf', { name: currentAssociation.name })
+            : t('dashboard.adminOfFlowBand')}
         </p>
       </div>
 
@@ -65,7 +67,7 @@ export default function DashboardPage() {
           </div>
           <div className="dashboard-stat-content">
             <span className="dashboard-stat-value">{stats.members}</span>
-            <span className="dashboard-stat-label">Miembros</span>
+            <span className="dashboard-stat-label">{t('dashboard.members')}</span>
           </div>
         </div>
         <div className="dashboard-stat-card">
@@ -74,7 +76,7 @@ export default function DashboardPage() {
           </div>
           <div className="dashboard-stat-content">
             <span className="dashboard-stat-value">{stats.pendingRequests}</span>
-            <span className="dashboard-stat-label">Solicitudes de entrada</span>
+            <span className="dashboard-stat-label">{t('dashboard.requests')}</span>
           </div>
         </div>
         <div className="dashboard-stat-card">
@@ -83,7 +85,7 @@ export default function DashboardPage() {
           </div>
           <div className="dashboard-stat-content">
             <span className="dashboard-stat-value">—</span>
-            <span className="dashboard-stat-label">Eventos</span>
+            <span className="dashboard-stat-label">{t('dashboard.events')}</span>
           </div>
         </div>
         <div className="dashboard-stat-card">
@@ -92,22 +94,22 @@ export default function DashboardPage() {
           </div>
           <div className="dashboard-stat-content">
             <span className="dashboard-stat-value">—</span>
-            <span className="dashboard-stat-label">Finanzas</span>
+            <span className="dashboard-stat-label">{t('dashboard.finances')}</span>
           </div>
         </div>
       </div>
 
       <div className="dashboard-section">
-        <h2>Acciones rápidas</h2>
+        <h2>{t('dashboard.quickActions')}</h2>
         <div className="dashboard-actions">
-          {quickActions.map(({ icon: Icon, label, path, color }) => (
+          {quickActions.map(({ icon: Icon, labelKey, path, color }) => (
             <Link
               key={path}
               to={path}
               className={`dashboard-action-card dashboard-action-card--${color}`}
             >
               <Icon className="dashboard-action-icon" />
-              <span>{label}</span>
+              <span>{t(labelKey)}</span>
               <HiArrowRight className="dashboard-action-arrow" />
             </Link>
           ))}
