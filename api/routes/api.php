@@ -34,6 +34,7 @@ Route::get('/login', function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::get('/instruments', [\App\Http\Controllers\Api\InstrumentController::class, 'index']);
 
     // Asociaciones
     Route::get('/associations', [AssociationController::class, 'index']);
@@ -42,6 +43,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/associations/{idOrSlug}', [AssociationController::class, 'show']);
     Route::match(['put', 'post'], '/associations/{idOrSlug}', [AssociationController::class, 'update']);
     Route::get('/associations/{idOrSlug}/members', [AssociationController::class, 'members']);
+    Route::patch('/associations/{idOrSlug}/members/{memberId}', [AssociationController::class, 'updateMember']);
+    Route::delete('/associations/{idOrSlug}/members/{memberId}', [AssociationController::class, 'deleteMember']);
     Route::get('/associations/{idOrSlug}/join-requests', [AssociationController::class, 'joinRequests']);
     Route::post('/associations/{idOrSlug}/join-requests/{requestId}/accept', [AssociationController::class, 'acceptJoinRequest']);
     Route::post('/associations/{idOrSlug}/join-requests/{requestId}/reject', [AssociationController::class, 'rejectJoinRequest']);

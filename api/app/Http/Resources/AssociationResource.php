@@ -35,7 +35,7 @@ class AssociationResource extends JsonResource
             'role'           => $role,
         ];
 
-        if ($role === 'admin' && $this->invite_code) {
+        if (in_array($role, ['admin', 'owner']) && $this->invite_code) {
             $data['invite_code'] = $this->invite_code;
         }
 

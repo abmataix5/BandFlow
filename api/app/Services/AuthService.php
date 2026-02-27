@@ -10,12 +10,13 @@ class AuthService
 {
     public function register(array $data): array
     {
+        $parts = preg_split('/\s+/', trim($data['name'] ?? ''), 2);
         $user = User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'phone'    => $data['phone'] ?? null,
-            'password' => Hash::make($data['password']),
-            'role'     => 'user',
+            'first_name' => $parts[0] ?? 'User',
+            'last_name'  => $parts[1] ?? '',
+            'email'      => $data['email'],
+            'phone'      => $data['phone'] ?? null,
+            'password'   => Hash::make($data['password']),
         ]);
 
         $token = $user->createToken('auth-token')->plainTextToken;

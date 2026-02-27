@@ -5,30 +5,75 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class Member extends Model
 {
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_INACTIVE = 'inactive';
+    public const STATUS_ON_LEAVE = 'on_leave';
+
     protected $fillable = [
-        'association_id',
-        'user_id',
-        'role',
+        'association_user_id',
         'stage_name',
-        'joined_at',
         'status',
+        'leave_until',
     ];
 
     protected $casts = [
-        'joined_at' => 'datetime',
+        'leave_until' => 'date',
     ];
 
-    public function association(): BelongsTo
+    public function isActive(): bool
     {
-        return $this->belongsTo(Association::class);
+        return $this->status === self::STATUS_ACTIVE;
     }
 
-    public function user(): BelongsTo
+    public function isInactive(): bool
     {
-        return $this->belongsTo(User::class);
+        return $this->status === self::STATUS_INACTIVE;
+    }
+
+    public function isOnLeave(): bool
+    {
+        return $this->status === self::STATUS_ON_LEAVE;
+    }
+
+    public function associationUser(): BelongsTo
+    {
+        return $this->belongsTo(AssociationUser::class);
+    }
+
+    public function association(): HasOneThrough
+    {
+        return $this->hasOneThrough(
+            Association::class,
+            AssociationUser::class,
+            'id',
+            'id',
+            'association_user_id',
+            'association_id'
+        );
+    }
+
+    public function user(): HasOneThrough
+    {
+        return $this->hasOneThrough(
+            User::class,
+            AssociationUser::class,
+            'id',
+            'id',
+            'association_user_id',
+            'user_id'
+        );
+    }
+
+    /**
+     * Rol contextual (desde association_user).
+     */
+    public function getRoleAttribute(): ?string
+    {
+        return $this->associationUser?->role;
     }
 
     public function instruments(): BelongsToMany

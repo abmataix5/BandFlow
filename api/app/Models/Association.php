@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Association extends Model
@@ -45,23 +46,35 @@ class Association extends Model
         return $this->hasMany(AssociationJoinRequest::class)->where('status', 'pending');
     }
 
+    public function associationUsers(): HasMany
+    {
+        return $this->hasMany(AssociationUser::class);
+    }
+
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'members')
-            ->withPivot('role', 'stage_name', 'joined_at', 'status')
+        return $this->belongsToMany(User::class, 'association_user')
+            ->withPivot('role', 'status', 'joined_at')
             ->withTimestamps();
     }
 
-    public function members(): HasMany
+    public function members(): HasManyThrough
     {
-        return $this->hasMany(Member::class);
+        return $this->hasManyThrough(
+            Member::class,
+            AssociationUser::class,
+            'association_id',
+            'association_user_id',
+            'id',
+            'id'
+        );
     }
 
     public function admins(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'members')
-            ->withPivot('role', 'stage_name', 'joined_at', 'status')
+        return $this->belongsToMany(User::class, 'association_user')
+            ->withPivot('role', 'status', 'joined_at')
             ->withTimestamps()
-            ->wherePivot('role', 'admin');
+            ->wherePivotIn('role', [AssociationUser::ROLE_OWNER, AssociationUser::ROLE_ADMIN]);
     }
 }

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Association\StoreAssociationRequest;
 use App\Http\Requests\Association\UpdateAssociationRequest;
+use App\Http\Requests\Member\UpdateMemberRequest;
 use App\Http\Resources\AssociationResource;
 use App\Http\Resources\JoinRequestResource;
+use App\Http\Resources\MemberResource;
 use App\Http\Traits\ApiResponse;
 use App\Services\AssociationService;
 use Illuminate\Http\JsonResponse;
@@ -47,7 +49,7 @@ class AssociationController extends Controller
             $logoPath
         );
 
-        $resource = (new AssociationResource($association))->additional(['role' => 'admin'])->resolve();
+        $resource = (new AssociationResource($association))->additional(['role' => 'owner'])->resolve();
 
         return $this->created(['association' => $resource]);
     }
@@ -63,8 +65,8 @@ class AssociationController extends Controller
             return $this->notFound('Association not found.');
         }
 
-        $pivot = $association->users()->where('users.id', $request->user()->id)->first()?->pivot;
-        $role  = $pivot?->role ?? 'member';
+        $au = $association->associationUsers()->where('user_id', $request->user()->id)->first();
+        $role = $au?->role ?? 'member';
 
         $resource = (new AssociationResource($association))->additional(['role' => $role])->resolve();
 
@@ -108,18 +110,22 @@ class AssociationController extends Controller
             return $this->notFound('Association not found.');
         }
 
-        $members = $association->users()
-            ->orderBy('name')
+        $members = $association->members()
+            ->with(['associationUser.user', 'instruments'])
             ->get()
-            ->map(fn ($u) => [
-                'id'    => $u->id,
-                'name'  => $u->name,
-                'email' => $u->email,
-                'phone' => $u->phone,
-                'role'  => $u->pivot->role,
-            ]);
+            ->sortBy(fn ($m) => $m->associationUser?->user?->name ?? '')
+            ->values();
 
-        return $this->success(['members' => $members]);
+        $summary = [
+            'active'    => $members->where('status', 'active')->count(),
+            'inactive'  => $members->where('status', 'inactive')->count(),
+            'on_leave'  => $members->where('status', 'on_leave')->count(),
+        ];
+
+        return $this->success([
+            'summary' => $summary,
+            'members' => $members->map(fn ($m) => (new MemberResource($m))->resolve())->values()->all(),
+        ]);
     }
 
     /**
@@ -156,7 +162,7 @@ class AssociationController extends Controller
             return $this->forbidden();
         }
 
-        $query = $association->joinRequests()->with('user:id,name,email');
+        $query = $association->joinRequests()->with('user:id,first_name,last_name,email');
 
         if ($request->query('status') !== 'all') {
             $query->where('status', 'pending');
@@ -183,6 +189,48 @@ class AssociationController extends Controller
     public function rejectJoinRequest(Request $request, string $idOrSlug, int $requestId): JsonResponse
     {
         return $this->processJoinRequest($request, $idOrSlug, $requestId, 'rejected');
+    }
+
+    /**
+     * Actualizar miembro (solo admin).
+     */
+    public function updateMember(UpdateMemberRequest $request, string $idOrSlug, int $memberId): JsonResponse
+    {
+        $association = $this->associationService->findForUser($request->user(), $idOrSlug);
+
+        if (! $association) {
+            return $this->notFound('Association not found.');
+        }
+
+        if (! $this->associationService->isAdmin($association, $request->user())) {
+            return $this->forbidden();
+        }
+
+        $member = $this->associationService->updateMember($association, $memberId, $request->validated());
+
+        return $this->success([
+            'member' => (new MemberResource($member))->resolve(),
+        ], 'Miembro actualizado.');
+    }
+
+    /**
+     * Eliminar miembro de la asociación (solo admin).
+     */
+    public function deleteMember(Request $request, string $idOrSlug, int $memberId): JsonResponse
+    {
+        $association = $this->associationService->findForUser($request->user(), $idOrSlug);
+
+        if (! $association) {
+            return $this->notFound('Association not found.');
+        }
+
+        if (! $this->associationService->isAdmin($association, $request->user())) {
+            return $this->forbidden();
+        }
+
+        $this->associationService->removeMember($association, $memberId);
+
+        return $this->success([], 'Miembro eliminado.');
     }
 
     private function processJoinRequest(Request $request, string $idOrSlug, int $requestId, string $status): JsonResponse

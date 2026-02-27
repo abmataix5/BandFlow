@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Association;
 use App\Models\AssociationJoinRequest;
+use App\Models\AssociationUser;
+use App\Models\Member;
 use App\Models\User;
 use Illuminate\Support\Str;
 
@@ -33,7 +35,17 @@ class AssociationService
             'invite_code'    => $this->generateInviteCode(),
         ]);
 
-        $association->users()->attach($owner->id, ['role' => 'admin', 'joined_at' => now()]);
+        $au = AssociationUser::create([
+            'association_id' => $association->id,
+            'user_id'       => $owner->id,
+            'role'          => AssociationUser::ROLE_OWNER,
+            'status'        => AssociationUser::STATUS_ACTIVE,
+            'joined_at'     => now(),
+        ]);
+        Member::create([
+            'association_user_id' => $au->id,
+            'status'              => Member::STATUS_ACTIVE,
+        ]);
 
         return $association;
     }
@@ -86,9 +98,9 @@ class AssociationService
 
     public function isAdmin(Association $association, User $user): bool
     {
-        return $association->users()
+        return $association->associationUsers()
             ->where('user_id', $user->id)
-            ->wherePivot('role', 'admin')
+            ->whereIn('role', [AssociationUser::ROLE_OWNER, AssociationUser::ROLE_ADMIN])
             ->exists();
     }
 
@@ -131,10 +143,101 @@ class AssociationService
         $joinRequest->update(['status' => $status]);
 
         if ($status === 'accepted') {
-            $association->users()->attach($joinRequest->user_id, ['role' => 'member', 'joined_at' => now()]);
+            $au = AssociationUser::create([
+                'association_id' => $association->id,
+                'user_id'       => $joinRequest->user_id,
+                'role'          => AssociationUser::ROLE_MEMBER,
+                'status'        => AssociationUser::STATUS_ACTIVE,
+                'joined_at'     => now(),
+            ]);
+            Member::create([
+                'association_user_id' => $au->id,
+                'status'              => Member::STATUS_ACTIVE,
+            ]);
         }
 
         return $joinRequest->fresh()->load('user');
+    }
+
+    public function updateMember(Association $association, int $memberId, array $data): Member
+    {
+        $member = $association->members()->with('associationUser.user')->findOrFail($memberId);
+        $au   = $member->associationUser;
+        $user = $au->user;
+
+        if (array_key_exists('first_name', $data) || array_key_exists('last_name', $data)) {
+            $user->update([
+                'first_name' => $data['first_name'] ?? $user->first_name,
+                'last_name'  => $data['last_name'] ?? $user->last_name,
+            ]);
+        } elseif (array_key_exists('name', $data)) {
+            $parts = preg_split('/\s+/', trim($data['name'] ?? ''), 2);
+            $user->update([
+                'first_name' => $parts[0] ?? $user->first_name,
+                'last_name'  => $parts[1] ?? '',
+            ]);
+        }
+        if (array_key_exists('email', $data)) {
+            $user->update(['email' => $data['email']]);
+        }
+        if (array_key_exists('phone', $data)) {
+            $user->update(['phone' => $data['phone']]);
+        }
+
+        if (array_key_exists('role', $data)) {
+            $newRole = $data['role'];
+            if ($au->isAdmin() && ! in_array($newRole, [AssociationUser::ROLE_OWNER, AssociationUser::ROLE_ADMIN], true)) {
+                $adminCount = $association->associationUsers()
+                    ->whereIn('role', [AssociationUser::ROLE_OWNER, AssociationUser::ROLE_ADMIN])
+                    ->count();
+                if ($adminCount <= 1) {
+                    abort(422, __('No puedes quitar el rol de administrador al último admin.'));
+                }
+            }
+            $au->update(['role' => $newRole]);
+        }
+
+        $memberFillable = ['status', 'stage_name', 'leave_until'];
+        foreach ($memberFillable as $field) {
+            if (array_key_exists($field, $data)) {
+                $val = $data[$field];
+                if ($field === 'leave_until' && ($val === '' || $val === null)) {
+                    $val = null;
+                }
+                $member->{$field} = $val;
+            }
+        }
+
+        $member->save();
+
+        if (array_key_exists('instruments', $data)) {
+            $sync = [];
+            foreach ($data['instruments'] ?? [] as $inst) {
+                $id = (int) ($inst['id'] ?? $inst['instrument_id'] ?? 0);
+                if ($id) {
+                    $sync[$id] = ['is_primary' => ! empty($inst['is_primary'])];
+                }
+            }
+            $member->instruments()->sync($sync);
+        }
+
+        return $member->fresh()->load(['associationUser.user', 'instruments']);
+    }
+
+    public function removeMember(Association $association, int $memberId): void
+    {
+        $member = $association->members()->findOrFail($memberId);
+        $au = $member->associationUser;
+
+        $adminCount = $association->associationUsers()
+            ->whereIn('role', [AssociationUser::ROLE_OWNER, AssociationUser::ROLE_ADMIN])
+            ->count();
+        if ($au->isAdmin() && $adminCount <= 1) {
+            abort(422, __('No puedes eliminar al último administrador.'));
+        }
+
+        $member->delete();
+        $au->delete();
     }
 
     public function storeLogo($file): string

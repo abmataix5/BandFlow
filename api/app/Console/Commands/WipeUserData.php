@@ -26,6 +26,7 @@ class WipeUserData extends Command
             'member_instrument',
             'association_join_requests',
             'members',
+            'association_user',
             'associations',
             'users',
         ];
