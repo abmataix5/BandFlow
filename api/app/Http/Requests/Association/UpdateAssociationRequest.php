@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Requests\Association;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateAssociationRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        $associationId = $this->route('idOrSlug');
+
+        // Si el identificador es numérico es el ID; si no, buscamos el ID por slug
+        if (! is_numeric($associationId)) {
+            $association = \App\Models\Association::where('slug', $associationId)->first();
+            $associationId = $association?->id;
+        }
+
+        return [
+            'name'     => ['sometimes', 'required', 'string', 'max:255'],
+            'slug'     => ['sometimes', 'nullable', 'string', 'max:255', 'unique:associations,slug,'.$associationId, 'regex:/^[a-z0-9\-]+$/'],
+            'location' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'phone'    => ['sometimes', 'nullable', 'string', 'max:50'],
+            'email'    => ['sometimes', 'nullable', 'email', 'max:255'],
+            'logo'     => ['sometimes', 'nullable', 'image', 'max:2048'],
+        ];
+    }
+}
