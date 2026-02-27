@@ -1,12 +1,15 @@
 @use '../../styles/admin-vars' as v;
 
 $sidebar-width: 260px;
+$sidebar-width-collapsed: 72px;
 $sidebar-width-mobile: 280px;
 $breakpoint-sidebar: 1024px;
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-out-smooth: cubic-bezier(0.33, 1, 0.68, 1);
 
 .sidebar {
-  width: $sidebar-width;
-  min-width: $sidebar-width;
+  width: $sidebar-width-collapsed;
+  min-width: $sidebar-width-collapsed;
   flex-shrink: 0;
   min-height: 100vh;
   background: v.$admin-bg-elevated;
@@ -16,13 +19,34 @@ $breakpoint-sidebar: 1024px;
   font-family: v.$admin-font;
   position: relative;
   z-index: 100;
+  overflow: hidden;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0);
+  transition:
+    width 0.28s $ease-out-expo,
+    min-width 0.28s $ease-out-expo,
+    box-shadow 0.3s $ease-out-smooth;
+
+  &:hover,
+  &.sidebar--open {
+    width: $sidebar-width;
+    min-width: $sidebar-width;
+    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.08);
+  }
 
   @media (max-width: #{$breakpoint-sidebar - 1px}) {
+    width: $sidebar-width-mobile;
+    min-width: unset;
+    overflow: visible;
+    transition: none;
+
+    &:hover {
+      width: $sidebar-width-mobile;
+      min-width: unset;
+    }
+
     position: fixed;
     top: 0;
     left: 0;
-    width: $sidebar-width-mobile;
-    min-width: unset;
     height: 100vh;
     z-index: 200;
     transform: translateX(-100%);
@@ -37,13 +61,19 @@ $breakpoint-sidebar: 1024px;
 }
 
 .sidebar-header {
-  padding: 1.5rem 1.25rem;
+  padding: 1rem 0.75rem;
   border-bottom: 1px solid v.$admin-border;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
+  transition: padding 0.25s $ease-out-smooth;
+
+  .sidebar:hover &,
+  .sidebar.sidebar--open & {
+    padding: 1.5rem 1.25rem;
+  }
 }
 
 .sidebar-logo {
@@ -73,10 +103,26 @@ $breakpoint-sidebar: 1024px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  max-height: 0;
+  overflow: hidden;
+  transition:
+    opacity 0.22s $ease-out-smooth 0.06s,
+    max-height 0.25s $ease-out-smooth,
+    transform 0.2s $ease-out-smooth;
+
+  .sidebar:hover &,
+  .sidebar.sidebar--open & {
+    opacity: 1;
+    max-height: 2.5rem;
+    transform: translateY(0);
+    transition-delay: 0.08s, 0s, 0s;
+  }
 }
 
 .sidebar-logo-img {
-  max-height: 2rem;
+  max-height: 2.5rem;
   max-width: 140px;
   width: auto;
   height: auto;
@@ -86,28 +132,67 @@ $breakpoint-sidebar: 1024px;
 
 .sidebar-logo-text {
   display: block;
+
+  &--short {
+    display: none;
+  }
+
+  &--full {
+    display: block;
+  }
+
+  .sidebar:not(:hover):not(.sidebar--open) &--short {
+    display: block;
+    font-size: 1.25rem;
+  }
+
+  .sidebar:not(:hover):not(.sidebar--open) &--full {
+    display: none;
+  }
+
+  .sidebar:hover &--short,
+  .sidebar.sidebar--open &--short {
+    display: none;
+  }
 }
 
 .sidebar-nav {
   flex: 1;
-  padding: 1rem 0.75rem;
+  padding: 1rem 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
   overflow-y: auto;
+  transition: padding 0.25s $ease-out-smooth;
+
+  .sidebar:hover &,
+  .sidebar.sidebar--open & {
+    padding: 1rem 0.75rem;
+  }
 }
 
 .sidebar-link {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.75rem;
-  padding: 0.625rem 1rem;
+  padding: 0.625rem;
   color: v.$admin-text-muted;
   text-decoration: none;
   font-size: 0.9375rem;
   font-weight: 500;
   border-radius: v.$admin-radius-sm;
-  transition: all 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    justify-content 0.22s $ease-out-smooth,
+    padding 0.25s $ease-out-smooth;
+
+  .sidebar:hover &,
+  .sidebar.sidebar--open & {
+    justify-content: flex-start;
+    padding: 0.625rem 1rem;
+  }
 
   &:hover {
     background: v.$admin-accent-muted;
@@ -119,11 +204,31 @@ $breakpoint-sidebar: 1024px;
     color: v.$admin-accent;
     font-weight: 600;
   }
+
+  span {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transform: translateX(-8px);
+    transition:
+      opacity 0.2s $ease-out-smooth 0.05s,
+      width 0.25s $ease-out-smooth 0.03s,
+      transform 0.2s $ease-out-smooth;
+
+    .sidebar:hover &,
+    .sidebar.sidebar--open & {
+      opacity: 1;
+      width: auto;
+      transform: translateX(0);
+      transition-delay: 0.1s, 0.08s, 0.06s;
+    }
+  }
 }
 
 .sidebar-link-icon {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
   flex-shrink: 0;
   opacity: 0.85;
 }

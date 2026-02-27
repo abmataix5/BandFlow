@@ -29,11 +29,14 @@ export default function Sidebar({ isOpen = false, onClose }) {
   return (
     <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`}>
       <div className="sidebar-header">
-        <NavLink to="/admin" className="sidebar-logo">
+        <NavLink to="/admin" className="sidebar-logo" title="FlowBand">
           {logoUrl ? (
             <img src={logoUrl} alt={currentAssociation?.name || 'Logo'} className="sidebar-logo-img" />
           ) : (
-            <span className="sidebar-logo-text">FlowBand</span>
+            <>
+              <span className="sidebar-logo-text sidebar-logo-text--short">FB</span>
+              <span className="sidebar-logo-text sidebar-logo-text--full">FlowBand</span>
+            </>
           )}
         </NavLink>
         {currentAssociation?.name && (

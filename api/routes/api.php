@@ -23,6 +23,13 @@ Route::get('/health', function () {
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+// GET /api/login → mensaje útil (evita 405 si alguien accede por navegador)
+Route::get('/login', function () {
+    return response()->json([
+        'message' => 'Esta ruta solo acepta POST. Accede a la app en el frontend (ej: http://localhost:3000/auth).',
+    ], 200);
+});
+
 // Rutas protegidas (requieren autenticación)
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
