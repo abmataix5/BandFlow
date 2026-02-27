@@ -23,8 +23,9 @@ class WipeUserData extends Command
 
         $tables = [
             'personal_access_tokens',
+            'member_instrument',
             'association_join_requests',
-            'association_user',
+            'members',
             'associations',
             'users',
         ];

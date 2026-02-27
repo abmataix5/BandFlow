@@ -33,8 +33,10 @@ class DatabaseSeeder extends Seeder
             ['name' => 'FlowBand Demo']
         );
 
-        if (! $admin->associations()->where('association_id', $association->id)->exists()) {
-            $admin->associations()->attach($association->id, ['role' => 'admin']);
+        if (! $admin->associations()->where('associations.id', $association->id)->exists()) {
+            $admin->associations()->attach($association->id, ['role' => 'admin', 'joined_at' => now()]);
         }
+
+        $this->call(InstrumentSeeder::class);
     }
 }

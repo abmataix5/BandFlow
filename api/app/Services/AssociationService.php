@@ -33,7 +33,7 @@ class AssociationService
             'invite_code'    => $this->generateInviteCode(),
         ]);
 
-        $association->users()->attach($owner->id, ['role' => 'admin']);
+        $association->users()->attach($owner->id, ['role' => 'admin', 'joined_at' => now()]);
 
         return $association;
     }
@@ -49,7 +49,11 @@ class AssociationService
 
         foreach ($fillable as $field) {
             if (array_key_exists($field, $data)) {
-                $association->{$field} = $data[$field];
+                $val = $data[$field];
+                if ($field === 'year_born' && ($val === '' || $val === null)) {
+                    $val = null;
+                }
+                $association->{$field} = $val;
             }
         }
 
@@ -93,7 +97,7 @@ class AssociationService
         $slug = strtolower(trim($slug));
         $association = Association::where('slug', $slug)->firstOrFail();
 
-        if ($user->associations()->where('association_id', $association->id)->exists()) {
+        if ($user->associations()->where('associations.id', $association->id)->exists()) {
             abort(422, __('Ya perteneces a esta asociación.'));
         }
 
@@ -127,7 +131,7 @@ class AssociationService
         $joinRequest->update(['status' => $status]);
 
         if ($status === 'accepted') {
-            $association->users()->attach($joinRequest->user_id, ['role' => 'member']);
+            $association->users()->attach($joinRequest->user_id, ['role' => 'member', 'joined_at' => now()]);
         }
 
         return $joinRequest->fresh()->load('user');

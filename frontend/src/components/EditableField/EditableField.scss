@@ -1,0 +1,222 @@
+@use '../../styles/admin-vars' as v;
+
+// ─── Vista (modo lectura) ─────────────────────────────────────────────
+.editable-field {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+
+  &:hover:not(:disabled) {
+    border-color: v.$admin-accent;
+    background: v.$admin-bg-elevated;
+    box-shadow: 0 0 0 3px v.$admin-accent-muted;
+
+    .editable-field-pencil {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  &--empty .editable-field-value {
+    color: v.$admin-text-subtle;
+    font-style: italic;
+  }
+
+  &--disabled {
+    cursor: default;
+    opacity: 0.65;
+  }
+
+  // ─── Modo edición ────────────────────────────────────────────────────
+  &--editing {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem;
+    border-color: v.$admin-accent;
+    box-shadow: 0 0 0 3px v.$admin-accent-muted;
+    background: v.$admin-bg-elevated;
+    cursor: default;
+    gap: 0.875rem;
+  }
+}
+
+// ─── Icono de campo ──────────────────────────────────────────────────
+.editable-field-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 6px;
+  background: v.$admin-accent-muted;
+  color: v.$admin-accent;
+
+  svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+}
+
+// ─── Cuerpo (label + valor) ──────────────────────────────────────────
+.editable-field-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.editable-field-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: v.$admin-text-muted;
+  line-height: 1;
+}
+
+.editable-field-value {
+  font-size: 0.9375rem;
+  color: v.$admin-text;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// ─── Icono lápiz (aparece en hover) ─────────────────────────────────
+.editable-field-pencil {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: v.$admin-accent;
+  opacity: 0;
+  transform: translateX(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+
+  svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+}
+
+// ─── Modo edición ────────────────────────────────────────────────────
+.editable-field-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.editable-field-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  color: v.$admin-text;
+  background: v.$admin-bg;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  transition: border-color 0.15s ease;
+  font-family: inherit;
+
+  &::placeholder {
+    color: v.$admin-text-subtle;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: v.$admin-accent;
+    background: v.$admin-bg-elevated;
+  }
+
+  &[type='number'] {
+    max-width: 8rem;
+  }
+}
+
+textarea.editable-field-input {
+  resize: vertical;
+  min-height: 4.5rem;
+  line-height: 1.5;
+}
+
+.editable-field-hint {
+  font-size: 0.75rem;
+  color: v.$admin-text-muted;
+  margin-top: 0.125rem;
+}
+
+.editable-field-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-top: 0.125rem;
+}
+
+.editable-field-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &--save {
+    background: v.$admin-accent;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background: v.$admin-accent-hover;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &--cancel {
+    background: v.$admin-bg;
+    border: 1px solid v.$admin-border;
+    color: v.$admin-text-muted;
+
+    &:hover {
+      border-color: v.$admin-border-strong;
+      color: v.$admin-text;
+    }
+  }
+}
+
+.editable-field-spinner {
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: ef-spin 0.6s linear infinite;
+}
+
+@keyframes ef-spin {
+  to { transform: rotate(360deg); }
+}

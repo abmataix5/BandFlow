@@ -60,15 +60,20 @@ export async function fetchAssociation(token, idOrSlug) {
   return data.association
 }
 
-export async function updateAssociation(token, idOrSlug, { name, slug, location, phone, email, logo }) {
+const ASSOCIATION_FIELDS = [
+  'name', 'slug', 'type', 'description', 'year_born',
+  'location', 'address_line_1', 'address_line_2',
+  'city', 'state', 'postal_code', 'country',
+  'phone', 'email',
+]
+
+export async function updateAssociation(token, idOrSlug, fields) {
   const formData = new FormData()
   formData.append('_method', 'PUT')
-  if (name !== undefined) formData.append('name', name)
-  if (slug !== undefined) formData.append('slug', slug)
-  if (location !== undefined) formData.append('location', location)
-  if (phone !== undefined) formData.append('phone', phone)
-  if (email !== undefined) formData.append('email', email)
-  if (logo instanceof File) formData.append('logo', logo)
+  ASSOCIATION_FIELDS.forEach((key) => {
+    if (fields[key] !== undefined) formData.append(key, fields[key] ?? '')
+  })
+  if (fields.logo instanceof File) formData.append('logo', fields.logo)
 
   const res = await fetch(`${API_URL}/associations/${idOrSlug}`, {
     method: 'POST',

@@ -11,6 +11,13 @@ class UpdateAssociationRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('year_born') && $this->year_born === '') {
+            $this->merge(['year_born' => null]);
+        }
+    }
+
     public function rules(): array
     {
         $associationId = $this->route('idOrSlug');

@@ -76,11 +76,6 @@ export default function SolicitudesPage() {
 
   return (
     <div className="solicitudes-page">
-      <h1>Solicitudes de entrada</h1>
-      <p className="solicitudes-desc">
-        Revisa y acepta o rechaza las solicitudes de usuarios que quieren unirse a la asociación.
-      </p>
-
       <div className="solicitudes-tabs">
         <button
           type="button"

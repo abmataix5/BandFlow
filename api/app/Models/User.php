@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -52,9 +53,14 @@ class User extends Authenticatable
 
     public function associations(): BelongsToMany
     {
-        return $this->belongsToMany(Association::class, 'association_user')
-            ->withPivot('role')
+        return $this->belongsToMany(Association::class, 'members')
+            ->withPivot('role', 'stage_name', 'joined_at', 'status')
             ->withTimestamps();
+    }
+
+    public function members(): HasMany
+    {
+        return $this->hasMany(Member::class);
     }
 
     /**

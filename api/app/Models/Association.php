@@ -47,15 +47,20 @@ class Association extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'association_user')
-            ->withPivot('role')
+        return $this->belongsToMany(User::class, 'members')
+            ->withPivot('role', 'stage_name', 'joined_at', 'status')
             ->withTimestamps();
+    }
+
+    public function members(): HasMany
+    {
+        return $this->hasMany(Member::class);
     }
 
     public function admins(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'association_user')
-            ->withPivot('role')
+        return $this->belongsToMany(User::class, 'members')
+            ->withPivot('role', 'stage_name', 'joined_at', 'status')
             ->withTimestamps()
             ->wherePivot('role', 'admin');
     }

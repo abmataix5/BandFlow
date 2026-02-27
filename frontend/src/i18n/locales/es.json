@@ -62,14 +62,37 @@
     "updateError": "No se pudo actualizar. Inténtalo de nuevo.",
     "logoMustBeImage": "El logo debe ser una imagen (JPG, PNG, etc.)",
     "createAssociation": "Crear asociación",
-    "creating": "Creando..."
+    "creating": "Creando...",
+    "type": "Tipo",
+    "description": "Descripción",
+    "yearBorn": "Año de fundación",
+    "addressLine1": "Dirección",
+    "addressLine2": "Dirección (línea 2)",
+    "city": "Ciudad",
+    "state": "Provincia / Estado",
+    "postalCode": "Código postal",
+    "country": "País",
+    "edit": "Editar",
+    "sectionIdentity": "Identidad",
+    "sectionContact": "Contacto",
+    "sectionAddress": "Dirección",
+    "emptyValue": "Sin especificar"
   },
   "placeholders": {
     "associationName": "Ej: Banda Municipal de Valencia",
     "associationSlug": "ej: banda-municipal-valencia",
     "location": "Ej: Valencia, España",
     "phone": "+34 600 000 000",
-    "email": "contacto@asociacion.com"
+    "email": "contacto@asociacion.com",
+    "type": "Ej: Banda de música, Coral, Orquesta",
+    "description": "Breve descripción de la asociación",
+    "yearBorn": "Ej: 1985",
+    "addressLine1": "Calle, número",
+    "addressLine2": "Piso, puerta",
+    "city": "Ciudad",
+    "state": "Provincia o estado",
+    "postalCode": "Código postal",
+    "country": "País"
   },
   "home": {
     "welcome": "Hola",
@@ -114,5 +137,14 @@
     "es": "Castellano",
     "ca": "Català",
     "en": "English"
+  },
+  "pageHeaders": {
+    "dashboard": { "title": "Panel de administración", "desc": "Resumen y accesos rápidos" },
+    "members": { "title": "Miembros", "desc": "Gestiona los miembros de la asociación" },
+    "events": { "title": "Eventos", "desc": "Calendario y eventos" },
+    "requests": { "title": "Solicitudes de entrada", "desc": "Revisa y aprueba solicitudes de nuevos miembros" },
+    "finances": { "title": "Finanzas", "desc": "Cuentas y gestión económica" },
+    "inventory": { "title": "Inventario", "desc": "Control de material e instrumentos" },
+    "settings": { "title": "Configuración", "desc": "Ajustes generales de la asociación" }
   }
 }

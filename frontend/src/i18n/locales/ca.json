@@ -62,14 +62,37 @@
     "updateError": "No s'ha pogut actualitzar. Torna-ho a provar.",
     "logoMustBeImage": "El logo ha de ser una imatge (JPG, PNG, etc.)",
     "createAssociation": "Crear associació",
-    "creating": "Creant..."
+    "creating": "Creant...",
+    "type": "Tipus",
+    "description": "Descripció",
+    "yearBorn": "Any de fundació",
+    "addressLine1": "Adreça",
+    "addressLine2": "Adreça (línia 2)",
+    "city": "Ciutat",
+    "state": "Província / Estat",
+    "postalCode": "Codi postal",
+    "country": "País",
+    "edit": "Editar",
+    "sectionIdentity": "Identitat",
+    "sectionContact": "Contacte",
+    "sectionAddress": "Adreça",
+    "emptyValue": "Sense especificar"
   },
   "placeholders": {
     "associationName": "Ex: Banda Municipal de València",
     "associationSlug": "ex: banda-municipal-valencia",
     "location": "Ex: València, Espanya",
     "phone": "+34 600 000 000",
-    "email": "contacte@associacio.com"
+    "email": "contacte@associacio.com",
+    "type": "Ex: Banda de música, Coral, Orquestra",
+    "description": "Breu descripció de l'associació",
+    "yearBorn": "Ex: 1985",
+    "addressLine1": "Carrer, número",
+    "addressLine2": "Pis, porta",
+    "city": "Ciutat",
+    "state": "Província o estat",
+    "postalCode": "Codi postal",
+    "country": "País"
   },
   "home": {
     "welcome": "Hola",
@@ -114,5 +137,14 @@
     "es": "Castellà",
     "ca": "Català",
     "en": "English"
+  },
+  "pageHeaders": {
+    "dashboard": { "title": "Panell d'administració", "desc": "Resum i accés ràpid" },
+    "members": { "title": "Membres", "desc": "Gestiona els membres de l'associació" },
+    "events": { "title": "Esdeveniments", "desc": "Calendari i esdeveniments" },
+    "requests": { "title": "Sol·licituds d'entrada", "desc": "Revisa i aprova sol·licituds de nous membres" },
+    "finances": { "title": "Finances", "desc": "Comptes i gestió econòmica" },
+    "inventory": { "title": "Inventari", "desc": "Control de material i instruments" },
+    "settings": { "title": "Configuració", "desc": "Ajustos generals de l'associació" }
   }
 }

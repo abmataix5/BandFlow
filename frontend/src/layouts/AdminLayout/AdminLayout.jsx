@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { HiMenu, HiX, HiChevronDown, HiLogout } from 'react-icons/hi'
 import { useAuth } from '../../contexts/AuthContext'
@@ -9,12 +9,27 @@ import Notifications from '../../components/Notifications'
 import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
 import './AdminLayout.scss'
 
+const PAGE_HEADER_KEYS = {
+  '/admin': 'dashboard',
+  '/admin/miembros': 'members',
+  '/admin/eventos': 'events',
+  '/admin/solicitudes': 'requests',
+  '/admin/cuentas': 'finances',
+  '/admin/inventario': 'inventory',
+  '/admin/configuracion': 'settings',
+}
+
 export default function AdminLayout() {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
   const { currentAssociation, adminAssociations, setCurrentAssociation } = useAssociation()
   const navigate = useNavigate()
+  const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const headerKey = PAGE_HEADER_KEYS[location.pathname] || 'dashboard'
+  const pageTitle = t(`pageHeaders.${headerKey}.title`)
+  const pageDesc = t(`pageHeaders.${headerKey}.desc`)
   const [associationDropdownOpen, setAssociationDropdownOpen] = useState(false)
 
   const handleLogout = () => {
@@ -65,7 +80,10 @@ export default function AdminLayout() {
       <div className="admin-main">
         <header className="admin-header">
           <div className="admin-header-left">
-            <h2 className="admin-title">{t('nav.adminPanel')}</h2>
+            <div className="admin-page-title">
+              <h2 className="admin-title">{pageTitle}</h2>
+              <p className="admin-desc">{pageDesc}</p>
+            </div>
             {adminAssociations.length > 1 && (
               <div className="admin-association-select">
                 <button

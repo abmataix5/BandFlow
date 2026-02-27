@@ -62,14 +62,37 @@
     "updateError": "Could not update. Please try again.",
     "logoMustBeImage": "Logo must be an image (JPG, PNG, etc.)",
     "createAssociation": "Create association",
-    "creating": "Creating..."
+    "creating": "Creating...",
+    "type": "Type",
+    "description": "Description",
+    "yearBorn": "Year founded",
+    "addressLine1": "Address",
+    "addressLine2": "Address (line 2)",
+    "city": "City",
+    "state": "State / Province",
+    "postalCode": "Postal code",
+    "country": "Country",
+    "edit": "Edit",
+    "sectionIdentity": "Identity",
+    "sectionContact": "Contact",
+    "sectionAddress": "Address",
+    "emptyValue": "Not specified"
   },
   "placeholders": {
     "associationName": "e.g. Municipal Band of Valencia",
     "associationSlug": "e.g. municipal-band-valencia",
     "location": "e.g. Valencia, Spain",
     "phone": "+34 600 000 000",
-    "email": "contact@association.com"
+    "email": "contact@association.com",
+    "type": "e.g. Band, Choir, Orchestra",
+    "description": "Brief description of the association",
+    "yearBorn": "e.g. 1985",
+    "addressLine1": "Street, number",
+    "addressLine2": "Floor, door",
+    "city": "City",
+    "state": "State or province",
+    "postalCode": "Postal code",
+    "country": "Country"
   },
   "home": {
     "welcome": "Hello",
@@ -114,5 +137,14 @@
     "es": "Castellano",
     "ca": "Català",
     "en": "English"
+  },
+  "pageHeaders": {
+    "dashboard": { "title": "Admin panel", "desc": "Overview and quick access" },
+    "members": { "title": "Members", "desc": "Manage association members" },
+    "events": { "title": "Events", "desc": "Calendar and events" },
+    "requests": { "title": "Join requests", "desc": "Review and approve new member requests" },
+    "finances": { "title": "Finances", "desc": "Accounts and financial management" },
+    "inventory": { "title": "Inventory", "desc": "Material and instruments control" },
+    "settings": { "title": "Settings", "desc": "General association settings" }
   }
 }

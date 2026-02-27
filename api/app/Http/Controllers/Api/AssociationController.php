@@ -63,7 +63,7 @@ class AssociationController extends Controller
             return $this->notFound('Association not found.');
         }
 
-        $pivot = $association->users()->where('user_id', $request->user()->id)->first()?->pivot;
+        $pivot = $association->users()->where('users.id', $request->user()->id)->first()?->pivot;
         $role  = $pivot?->role ?? 'member';
 
         $resource = (new AssociationResource($association))->additional(['role' => $role])->resolve();

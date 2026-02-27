@@ -27,9 +27,6 @@ export default function MiembrosPage() {
 
   return (
     <div className="miembros-page">
-      <h1>Miembros</h1>
-      <p className="miembros-desc">Personas que forman parte de tu asociación.</p>
-
       {error && <div className="miembros-error">{error}</div>}
 
       {loading ? (

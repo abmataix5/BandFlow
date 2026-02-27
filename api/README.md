@@ -250,9 +250,11 @@ Todas las respuestas siguen el mismo formato gracias al trait `ApiResponse`:
 
 | Tabla | Descripción |
 |---|---|
-| `users` | Usuarios del sistema |
+| `users` | Usuarios del sistema (identidad global) |
 | `associations` | Asociaciones/bandas |
-| `association_user` | Tabla pivot (usuario ↔ asociación, con rol) |
+| `members` | Pertenencia usuario ↔ asociación (rol, stage_name, joined_at, status) |
+| `instruments` | Instrumentos globales (name, family) |
+| `member_instrument` | Pivot miembro ↔ instrumento (is_primary) |
 | `association_join_requests` | Solicitudes de entrada pendientes |
 | `personal_access_tokens` | Tokens de Sanctum |
 
