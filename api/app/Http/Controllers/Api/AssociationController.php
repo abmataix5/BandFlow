@@ -55,6 +55,26 @@ class AssociationController extends Controller
     }
 
     /**
+     * Mostrar datos públicos de una asociación por slug (sin auth, para enlaces de invitación).
+     */
+    public function showPublic(string $slug): JsonResponse
+    {
+        $association = \App\Models\Association::where('slug', strtolower(trim($slug)))->first();
+
+        if (! $association) {
+            return $this->notFound('Association not found.');
+        }
+
+        return $this->success([
+            'association' => [
+                'slug' => $association->slug,
+                'name' => $association->name,
+                'logo' => $association->logo ? '/storage/'.$association->logo : null,
+            ],
+        ]);
+    }
+
+    /**
      * Mostrar una asociación del usuario.
      */
     public function show(Request $request, string $idOrSlug): JsonResponse

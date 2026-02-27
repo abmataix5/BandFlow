@@ -22,6 +22,7 @@ Route::get('/health', function () {
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/associations/public/{slug}', [AssociationController::class, 'showPublic']);
 
 // GET /api/login → mensaje útil (evita 405 si alguien accede por navegador)
 Route::get('/login', function () {
