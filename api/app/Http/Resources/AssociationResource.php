@@ -16,14 +16,23 @@ class AssociationResource extends JsonResource
         $role = $this->additional['role'] ?? 'member';
 
         $data = [
-            'id'       => $this->id,
-            'name'     => $this->name,
-            'slug'     => $this->slug,
-            'logo'     => $this->logo ? '/storage/'.$this->logo : null,
-            'location' => $this->location,
-            'phone'    => $this->phone,
-            'email'    => $this->email,
-            'role'     => $role,
+            'id'             => $this->id,
+            'name'           => $this->name,
+            'slug'           => $this->slug,
+            'logo'           => $this->logo ? '/storage/'.$this->logo : null,
+            'type'           => $this->type,
+            'description'    => $this->description,
+            'year_born'      => $this->year_born,
+            'location'       => $this->location,
+            'address_line_1' => $this->address_line_1,
+            'address_line_2' => $this->address_line_2,
+            'city'           => $this->city,
+            'state'          => $this->state,
+            'postal_code'    => $this->postal_code,
+            'country'        => $this->country,
+            'phone'          => $this->phone,
+            'email'          => $this->email,
+            'role'           => $role,
         ];
 
         if ($role === 'admin' && $this->invite_code) {

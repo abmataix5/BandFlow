@@ -15,13 +15,22 @@ class AssociationService
         $slug = $this->ensureUniqueSlug($slug);
 
         $association = Association::create([
-            'name'        => $data['name'],
-            'slug'        => $slug,
-            'logo'        => $logoPath,
-            'location'    => $data['location'] ?? null,
-            'phone'       => $data['phone'] ?? null,
-            'email'       => $data['email'] ?? null,
-            'invite_code' => $this->generateInviteCode(),
+            'name'           => $data['name'],
+            'slug'           => $slug,
+            'logo'           => $logoPath,
+            'type'           => $data['type'] ?? null,
+            'description'    => $data['description'] ?? null,
+            'year_born'      => $data['year_born'] ?? null,
+            'location'       => $data['location'] ?? null,
+            'address_line_1' => $data['address_line_1'] ?? null,
+            'address_line_2' => $data['address_line_2'] ?? null,
+            'city'           => $data['city'] ?? null,
+            'state'          => $data['state'] ?? null,
+            'postal_code'    => $data['postal_code'] ?? null,
+            'country'        => $data['country'] ?? null,
+            'phone'          => $data['phone'] ?? null,
+            'email'          => $data['email'] ?? null,
+            'invite_code'    => $this->generateInviteCode(),
         ]);
 
         $association->users()->attach($owner->id, ['role' => 'admin']);
@@ -31,25 +40,22 @@ class AssociationService
 
     public function update(Association $association, array $data, ?string $logoPath = null): Association
     {
-        if (isset($data['name'])) {
-            $association->name = $data['name'];
+        $fillable = [
+            'name', 'type', 'description', 'year_born',
+            'location', 'address_line_1', 'address_line_2',
+            'city', 'state', 'postal_code', 'country',
+            'phone', 'email',
+        ];
+
+        foreach ($fillable as $field) {
+            if (array_key_exists($field, $data)) {
+                $association->{$field} = $data[$field];
+            }
         }
 
         if (array_key_exists('slug', $data)) {
             $slug = $data['slug'] ?? Str::slug($association->name);
             $association->slug = $this->ensureUniqueSlug($slug, $association->id);
-        }
-
-        if (array_key_exists('location', $data)) {
-            $association->location = $data['location'];
-        }
-
-        if (array_key_exists('phone', $data)) {
-            $association->phone = $data['phone'];
-        }
-
-        if (array_key_exists('email', $data)) {
-            $association->email = $data['email'];
         }
 
         if ($logoPath) {

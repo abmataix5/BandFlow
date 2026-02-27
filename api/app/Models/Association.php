@@ -5,9 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Association extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'name',
         'slug',
@@ -16,6 +19,20 @@ class Association extends Model
         'phone',
         'email',
         'invite_code',
+        'type',
+        'description',
+        'year_born',
+        'address_line_1',
+        'address_line_2',
+        'city',
+        'state',
+        'postal_code',
+        'country',
+    ];
+
+    protected $casts = [
+        'year_born'  => 'integer',
+        'deleted_at' => 'datetime',
     ];
 
     public function joinRequests(): HasMany
