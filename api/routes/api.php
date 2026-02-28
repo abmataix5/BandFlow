@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AssociationController;
+use App\Http\Controllers\Api\EventController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +52,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/associations/{idOrSlug}/join-requests', [AssociationController::class, 'joinRequests']);
     Route::post('/associations/{idOrSlug}/join-requests/{requestId}/accept', [AssociationController::class, 'acceptJoinRequest']);
     Route::post('/associations/{idOrSlug}/join-requests/{requestId}/reject', [AssociationController::class, 'rejectJoinRequest']);
+
+    // Eventos
+    Route::get('/associations/{idOrSlug}/events', [EventController::class, 'index']);
+    Route::post('/associations/{idOrSlug}/events', [EventController::class, 'store']);
+    Route::get('/associations/{idOrSlug}/events/{eventId}', [EventController::class, 'show']);
+    Route::match(['put', 'patch'], '/associations/{idOrSlug}/events/{eventId}', [EventController::class, 'update']);
+    Route::delete('/associations/{idOrSlug}/events/{eventId}', [EventController::class, 'destroy']);
+    Route::patch('/associations/{idOrSlug}/events/{eventId}/attendance', [EventController::class, 'updateAttendance']);
 });
 
 // Rutas solo para administradores

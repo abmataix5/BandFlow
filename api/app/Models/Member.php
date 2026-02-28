@@ -91,4 +91,11 @@ class Member extends Model
             ->withPivot('is_primary')
             ->withTimestamps();
     }
+
+    public function events(): BelongsToMany
+    {
+        return $this->belongsToMany(Event::class, 'event_member')
+            ->withPivot('estado', 'notas')
+            ->withTimestamps();
+    }
 }

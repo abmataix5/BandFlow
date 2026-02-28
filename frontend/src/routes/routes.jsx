@@ -11,6 +11,8 @@ import {
   OnboardingPage,
   MiembrosPage,
   EventosPage,
+  AsignarMusicosPage,
+  PasarListaPage,
   SolicitudesPage,
   CuentasPage,
   InventarioPage,
@@ -86,6 +88,8 @@ export function AppRoutes() {
         <Route index element={<DashboardPage />} />
         <Route path="miembros" element={<MiembrosPage />} />
         <Route path="eventos" element={<EventosPage />} />
+        <Route path="eventos/:eventId/asignar" element={<AsignarMusicosPage />} />
+        <Route path="eventos/:eventId/pasar-lista" element={<PasarListaPage />} />
         <Route path="solicitudes" element={<SolicitudesPage />} />
         <Route path="cuentas" element={<CuentasPage />} />
         <Route path="inventario" element={<InventarioPage />} />

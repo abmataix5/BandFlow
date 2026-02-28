@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Event extends Model
+{
+    public const TIPO_ENSAYO = 'ensayo';
+    public const TIPO_CONCIERTO = 'concierto';
+    public const TIPO_CALLE = 'calle';
+    public const TIPO_PERSONALIZADO = 'personalizado';
+
+    public const TRANSPORTE_BUS = 'bus';
+    public const TRANSPORTE_COCHE = 'coche';
+    public const TRANSPORTE_SIN = 'sin';
+
+    public const UNIFORME_VERANO = 'verano';
+    public const UNIFORME_CHAQUETA = 'chaqueta';
+    public const UNIFORME_COMPLETO = 'completo';
+    public const UNIFORME_CAMISETA = 'camiseta';
+    public const UNIFORME_PERSONALIZADO = 'personalizado';
+
+    public const REPERTORIO_COMPLETO = 'completo';
+    public const REPERTORIO_PERSONALIZADO = 'personalizado';
+
+    public const ESTADO_CONFIRMADO = 'confirmado';
+    public const ESTADO_PENDIENTE = 'pendiente';
+    public const ESTADO_RECHAZADO = 'rechazado';
+
+    protected $fillable = [
+        'association_id',
+        'nombre',
+        'fecha_hora',
+        'lugar',
+        'tipo',
+        'tipo_personalizado',
+        'numero_musicos',
+        'transporte',
+        'uniforme',
+        'uniforme_personalizado',
+        'repertorio',
+        'repertorio_personalizado',
+        'descripcion',
+    ];
+
+    protected $casts = [
+        'fecha_hora' => 'datetime',
+        'numero_musicos' => 'integer',
+    ];
+
+    public function association(): BelongsTo
+    {
+        return $this->belongsTo(Association::class);
+    }
+
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(Member::class, 'event_member')
+            ->withPivot('estado', 'notas', 'asistio')
+            ->withTimestamps();
+    }
+}

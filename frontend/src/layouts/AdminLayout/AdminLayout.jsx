@@ -27,7 +27,8 @@ export default function AdminLayout() {
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const headerKey = PAGE_HEADER_KEYS[location.pathname] || 'dashboard'
+  const headerKey = PAGE_HEADER_KEYS[location.pathname]
+    || (location.pathname.startsWith('/admin/eventos') ? 'events' : 'dashboard')
   const pageTitle = t(`pageHeaders.${headerKey}.title`)
   const pageDesc = t(`pageHeaders.${headerKey}.desc`)
   const [associationDropdownOpen, setAssociationDropdownOpen] = useState(false)

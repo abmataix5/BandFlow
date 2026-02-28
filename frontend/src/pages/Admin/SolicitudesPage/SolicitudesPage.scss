@@ -1,5 +1,7 @@
 @use '../../../styles/admin-vars' as v;
 
+$bp-mobile: 480px;
+
 .solicitudes-page {
   width: 100%;
 
@@ -9,6 +11,10 @@
     color: v.$admin-text;
     letter-spacing: -0.02em;
     margin: 0 0 0.5rem;
+
+    @media (max-width: $bp-mobile) {
+      font-size: 1.25rem;
+    }
   }
 }
 
@@ -22,6 +28,11 @@
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+
+  @media (max-width: $bp-mobile) {
+    gap: 0.35rem;
+  }
 }
 
 .solicitudes-tab {
@@ -91,6 +102,14 @@
   border-radius: v.$admin-radius;
   margin-bottom: 0.75rem;
   background: v.$admin-bg-elevated;
+  flex-wrap: wrap;
+
+  @media (max-width: $bp-mobile) {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+    gap: 0.75rem;
+  }
 
   &--accepted {
     border-color: rgba(34, 197, 94, 0.25);
@@ -142,6 +161,12 @@
 .solicitudes-item-actions {
   display: flex;
   gap: 0.5rem;
+  flex-shrink: 0;
+
+  @media (max-width: $bp-mobile) {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 
 .solicitudes-btn {

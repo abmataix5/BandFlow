@@ -388,6 +388,10 @@ $breakpoint-split: 900px;
   border-radius: $radius;
   box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
 
+  @media (max-width: 480px) {
+    padding: 1.5rem 1.25rem;
+  }
+
   @media (min-width: $breakpoint-split) {
     padding: 2.5rem;
     max-width: 420px;

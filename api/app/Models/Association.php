@@ -70,6 +70,11 @@ class Association extends Model
         );
     }
 
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
+
     public function admins(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'association_user')

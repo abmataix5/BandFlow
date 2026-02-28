@@ -7,6 +7,8 @@ export {
   OnboardingPage,
   MiembrosPage,
   EventosPage,
+  AsignarMusicosPage,
+  PasarListaPage,
   SolicitudesPage,
   CuentasPage,
   InventarioPage,

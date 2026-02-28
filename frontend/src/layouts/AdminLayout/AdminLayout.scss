@@ -266,7 +266,11 @@ $breakpoint-mobile: 640px;
   overflow: auto;
   background: v.$admin-bg;
 
-  @media (max-width: $breakpoint-mobile) {
+  @media (max-width: #{$breakpoint-sidebar - 1px}) {
     padding: 1.25rem;
+  }
+
+  @media (max-width: $breakpoint-mobile) {
+    padding: 1rem 0.75rem;
   }
 }
