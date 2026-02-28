@@ -5,7 +5,12 @@
     "cancel": "Cancel·lar",
     "close": "Tancar",
     "error": "Error",
-    "success": "Èxit"
+    "remove": "Treure",
+    "success": "Èxit",
+    "copy": "Copiar",
+    "copied": "Copiat",
+    "optional": "opcional",
+    "saving": "Desant..."
   },
   "nav": {
     "adminPanel": "Panell d'administració",
@@ -35,7 +40,17 @@
     "submitRegister": "Crear compte",
     "passwordMismatch": "Les contrasenyes han de coincidir",
     "passwordMinLength": "La contrasenya ha de tenir almenys 8 caràcters",
-    "genericError": "Alguna cosa ha fallat. Torna-ho a provar."
+    "genericError": "Alguna cosa ha fallat. Torna-ho a provar.",
+    "joinFromLink": "T'has unit mitjançant un enllaç d'invitació. Crea el teu compte per unir-te a l'associació.",
+    "joinFromLinkTitle": "Crea el teu compte per unir-te a l'associació",
+    "chooseOption": "Tria una opció per continuar",
+    "step1User": "Pas 1 de 2 — Les teves dades per crear el compte",
+    "step2Association": "Pas 2 de 2 — Dades de la teva associació",
+    "registerSubtitle": "Completa les teves dades per registrar-te",
+    "back": "Tornar",
+    "backToAuth": "Veure altres opcions",
+    "joiningAssociation": "T'uniràs a",
+    "joinFromLinkBadge": "Has entrat per enllaç d'invitació"
   },
   "authBrand": {
     "tagline": "Gestiona la teva banda o associació musical de forma senzilla",
@@ -106,6 +121,19 @@
     "joinSending": "Enviant...",
     "joinSuccess": "Sol·licitud enviada. L'administrador la revisarà i et notificarà."
   },
+  "joinPage": {
+    "title": "Unir-se a una associació",
+    "desc": "Introdueix el codi que t'hagi compartit l'administrador per sol·licitar l'accés.",
+    "successTitle": "Sol·licitud enviada"
+  },
+  "resetPassword": {
+    "title": "Establir contrasenya",
+    "desc": "Introdueix la teva nova contrasenya. Ha de tenir almenys 8 caràcters.",
+    "submit": "Establir contrasenya",
+    "success": "Contrasenya establerta correctament. Redirigint a l'inici de sessió...",
+    "successRedirect": "Contrasenya establerta. Ja pots iniciar sessió.",
+    "invalidLink": "L'enllaç no és vàlid o ha caducat."
+  },
   "dashboard": {
     "goodMorning": "Bon dia",
     "goodAfternoon": "Bona tarda",
@@ -138,7 +166,7 @@
     "ca": "Català",
     "en": "English"
   },
-  "pageHeaders": {
+  "membersPage":{"sectionPersonal":"Dades personals","sectionProfile":"Perfil artístic","sectionRole":"Rol i estat","active":"En actiu","inactive":"De baixa","onLeave":"Excedència","emptyTitle":"Encara no hi ha membres","empty":"Encara no hi ha membres. Pots convidar persones compartint el codi de l'associació.","roleAdmin":"Administrador","roleOwner":"Propietari","roleMember":"Membre","statusActive":"Actiu","statusInactive":"De baixa","statusOnLeave":"Excedència","leaveUntil":"Fins {{date}}","leaveUntilLabel":"Data fi excedència","stageName":"Nom artístic","stageNamePlaceholder":"Opcional","firstName":"Nom","lastName":"Cognoms","joinedAt":"Data d'alta","instruments":"Instruments","instrumentsPlaceholder":"Afegir instruments que toca","instrumentsPrimary":"Principal","role":"Rol","status":"Estat","editMember":"Editar membre","addMember":"Afegir membre","addMemberDesc":"Comparteix el codi de l'associació amb les persones que vulguin unir-se. Les sol·licituds apareixeran a Sol·licituds d'entrada.","inviteLink":"Enllaç d'invitació","addMemberHint":"La persona ha de registrar-se o iniciar sessió i sol·licitar unir-se amb aquest codi.","edit":"Editar","delete":"Eliminar","deleteConfirm":"Eliminar {{name}} de l'associació?","deleteSuccess":"Membre eliminat.","updateSuccess":"Membre actualitzat.","addByLink":"Per enllaç","addManually":"Crear manualment","addManuallyDesc":"Introdueix les dades del nou membre. Si ja té compte, s'afegirà directament. Si no, es crearà automàticament.","name":"Nom complet","namePlaceholder":"Nom i cognoms","createMember":"Crear membre","createSuccess":"Membre creat correctament."},"pageHeaders": {
     "dashboard": { "title": "Panell d'administració", "desc": "Resum i accés ràpid" },
     "members": { "title": "Membres", "desc": "Gestiona els membres de l'associació" },
     "events": { "title": "Esdeveniments", "desc": "Calendari i esdeveniments" },

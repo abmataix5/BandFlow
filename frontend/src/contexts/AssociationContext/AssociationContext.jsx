@@ -11,7 +11,7 @@ export function AssociationProvider({ children }) {
   const [currentAssociation, setCurrentAssociationState] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  const adminAssociations = associations.filter((a) => a.role === 'admin')
+  const adminAssociations = associations.filter((a) => ['admin', 'owner'].includes(a.role))
 
   const setCurrentAssociation = useCallback((assoc) => {
     setCurrentAssociationState(assoc)
@@ -57,7 +57,7 @@ export function AssociationProvider({ children }) {
           }
         } catch {}
       }
-      const firstAdmin = data.find((a) => a.role === 'admin') || data[0]
+      const firstAdmin = data.find((a) => ['admin', 'owner'].includes(a.role)) || data[0]
       if (firstAdmin) setCurrentAssociationState(firstAdmin)
     })
   }, [user?.id, token, loadAssociations])

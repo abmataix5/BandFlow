@@ -22,6 +22,7 @@ Route::get('/health', function () {
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::get('/associations/public/{slug}', [AssociationController::class, 'showPublic']);
 
 // GET /api/login → mensaje útil (evita 405 si alguien accede por navegador)
@@ -44,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/associations/{idOrSlug}', [AssociationController::class, 'show']);
     Route::match(['put', 'post'], '/associations/{idOrSlug}', [AssociationController::class, 'update']);
     Route::get('/associations/{idOrSlug}/members', [AssociationController::class, 'members']);
+    Route::post('/associations/{idOrSlug}/members', [AssociationController::class, 'storeMember']);
     Route::patch('/associations/{idOrSlug}/members/{memberId}', [AssociationController::class, 'updateMember']);
     Route::delete('/associations/{idOrSlug}/members/{memberId}', [AssociationController::class, 'deleteMember']);
     Route::get('/associations/{idOrSlug}/join-requests', [AssociationController::class, 'joinRequests']);

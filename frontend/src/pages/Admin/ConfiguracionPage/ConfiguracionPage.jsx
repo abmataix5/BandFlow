@@ -37,7 +37,7 @@ export default function ConfiguracionPage() {
   const { t } = useTranslation()
   const { currentAssociation, updateAssociation } = useAssociation()
   const slug = currentAssociation?.slug
-  const isAdmin = currentAssociation?.role === 'admin'
+  const isAdmin = ['admin', 'owner'].includes(currentAssociation?.role)
 
   const fileInputRef = useRef(null)
   const [logo, setLogo] = useState(null)

@@ -5,7 +5,12 @@
     "cancel": "Cancelar",
     "close": "Cerrar",
     "error": "Error",
-    "success": "Éxito"
+    "success": "Éxito",
+    "remove": "Quitar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "optional": "opcional",
+    "saving": "Guardar"
   },
   "nav": {
     "adminPanel": "Panel de administración",
@@ -35,7 +40,17 @@
     "submitRegister": "Crear cuenta",
     "passwordMismatch": "Las contraseñas deben coincidir",
     "passwordMinLength": "La contraseña debe tener al menos 8 caracteres",
-    "genericError": "Algo ha fallado. Inténtalo de nuevo."
+    "genericError": "Algo ha fallado. Inténtalo de nuevo.",
+    "joinFromLink": "Te has unido mediante un enlace de invitación. Crea tu cuenta para unirte a la asociación.",
+    "joinFromLinkTitle": "Crea tu cuenta para unirte a la asociación",
+    "chooseOption": "Elige una opción para continuar",
+    "step1User": "Paso 1 de 2 — Tus datos para crear la cuenta",
+    "step2Association": "Paso 2 de 2 — Datos de tu asociación",
+    "registerSubtitle": "Completa tus datos para registrarte",
+    "back": "Volver",
+    "backToAuth": "Ver otras opciones",
+    "joiningAssociation": "Te unirás a",
+    "joinFromLinkBadge": "Has entrado por enlace de invitación"
   },
   "authBrand": {
     "tagline": "Gestiona tu banda o asociación musical de forma sencilla",
@@ -57,7 +72,7 @@
     "inviteCode": "Código para compartir",
     "inviteCodeDesc": "Comparte este código con las personas que quieran unirse. Revisa las solicitudes en el menú Solicitudes de entrada.",
     "saveChanges": "Guardar cambios",
-    "saving": "Guardando...",
+    "saving": "Guardar",
     "updateSuccess": "Datos actualizados correctamente.",
     "updateError": "No se pudo actualizar. Inténtalo de nuevo.",
     "logoMustBeImage": "El logo debe ser una imagen (JPG, PNG, etc.)",
@@ -106,6 +121,19 @@
     "joinSending": "Enviando...",
     "joinSuccess": "Solicitud enviada. El administrador la revisará y te notificará."
   },
+  "joinPage": {
+    "title": "Unirse a una asociación",
+    "desc": "Introduce el código que te haya compartido el administrador para solicitar el acceso.",
+    "successTitle": "Solicitud enviada"
+  },
+  "resetPassword": {
+    "title": "Establecer contraseña",
+    "desc": "Introduce tu nueva contraseña. Debe tener al menos 8 caracteres.",
+    "submit": "Establecer contraseña",
+    "success": "Contraseña establecida correctamente. Redirigiendo al inicio de sesión...",
+    "successRedirect": "Contraseña establecida. Ya puedes iniciar sesión.",
+    "invalidLink": "El enlace no es válido o ha expirado."
+  },
   "dashboard": {
     "goodMorning": "Buenos días",
     "goodAfternoon": "Buenas tardes",
@@ -138,7 +166,7 @@
     "ca": "Català",
     "en": "English"
   },
-  "pageHeaders": {
+  "membersPage":{"sectionPersonal":"Datos personales","sectionProfile":"Perfil artístico","sectionRole":"Rol y estado","active":"En activo","inactive":"De baja","onLeave":"Excedencia","emptyTitle":"No hay miembros aún","empty":"Aún no hay miembros. Puedes invitar a personas compartiendo el código de la asociación.","roleAdmin":"Administrador","roleOwner":"Propietario","roleMember":"Miembro","statusActive":"Activo","statusInactive":"De baja","statusOnLeave":"Excedencia","leaveUntil":"Hasta {{date}}","leaveUntilLabel":"Fecha fin excedencia","stageName":"Nombre artístico","stageNamePlaceholder":"Opcional","firstName":"Nombre","lastName":"Apellidos","joinedAt":"Fecha de alta","instruments":"Instrumentos","instrumentsPlaceholder":"Añadir instrumentos que toca","instrumentsPrimary":"Principal","role":"Rol","status":"Estado","editMember":"Editar miembro","addMember":"Añadir miembro","addMemberDesc":"Comparte el código de la asociación con las personas que quieran unirse. Las solicitudes aparecerán en Solicitudes de entrada.","inviteLink":"Enlace de invitación","addMemberHint":"La persona debe registrarse o iniciar sesión y solicitar unirse con este código.","edit":"Editar","delete":"Eliminar","deleteConfirm":"¿Eliminar a {{name}} de la asociación?","deleteSuccess":"Miembro eliminado.","updateSuccess":"Miembro actualizado.","addByLink":"Por enlace","addManually":"Crear manualmente","addManuallyDesc":"Introduce los datos del nuevo miembro. Si ya tiene cuenta, se añadirá directamente. Si no, se creará automáticamente.","name":"Nombre completo","namePlaceholder":"Nombre y apellidos","createMember":"Crear miembro","createSuccess":"Miembro creado correctamente."},"pageHeaders": {
     "dashboard": { "title": "Panel de administración", "desc": "Resumen y accesos rápidos" },
     "members": { "title": "Miembros", "desc": "Gestiona los miembros de la asociación" },
     "events": { "title": "Eventos", "desc": "Calendario y eventos" },

@@ -1,10 +1,12 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useAssociation } from '../contexts/AssociationContext'
 import AdminLayout from '../layouts/AdminLayout'
 import {
   AuthPage,
   HomePage,
+  JoinPage,
+  ResetPasswordPage,
   DashboardPage,
   OnboardingPage,
   MiembrosPage,
@@ -26,6 +28,7 @@ function AdminGate({ children }) {
 
 export function AppRoutes() {
   const { user, loading, isAdmin } = useAuth()
+  const location = useLocation()
 
   if (loading) return <div className="app-loading">Cargando...</div>
 
@@ -41,15 +44,29 @@ export function AppRoutes() {
         }
       />
 
+      {/* Unirse a asociación (enlace de invitación) */}
+      <Route path="/join" element={<JoinPage />} />
+
+      {/* Establecer/restablecer contraseña (desde enlace de email) */}
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+
       {/* Usuario normal */}
       <Route
         path="/"
         element={
-          !user
-            ? <Navigate to="/auth" replace />
-            : isAdmin
-              ? <Navigate to="/admin" replace />
-              : <HomePage />
+          (() => {
+            const joinParam = new URLSearchParams(location.search).get('join')
+            if (joinParam) {
+              return <Navigate to={`/join?slug=${encodeURIComponent(joinParam)}`} replace />
+            }
+            if (!user) {
+              return <Navigate to={`/auth${location.search || ''}`} replace />
+            }
+            if (isAdmin) {
+              return <Navigate to="/admin" replace />
+            }
+            return <HomePage />
+          })()
         }
       />
 

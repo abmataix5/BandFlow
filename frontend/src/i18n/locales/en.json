@@ -5,7 +5,12 @@
     "cancel": "Cancel",
     "close": "Close",
     "error": "Error",
-    "success": "Success"
+    "remove": "Remove",
+    "success": "Success",
+    "copy": "Copy",
+    "copied": "Copied",
+    "optional": "optional",
+    "saving": "Saving..."
   },
   "nav": {
     "adminPanel": "Admin panel",
@@ -35,7 +40,17 @@
     "submitRegister": "Create account",
     "passwordMismatch": "Passwords must match",
     "passwordMinLength": "Password must be at least 8 characters",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "joinFromLink": "You joined via an invitation link. Create your account to join the association.",
+    "joinFromLinkTitle": "Create your account to join the association",
+    "chooseOption": "Choose an option to continue",
+    "step1User": "Step 1 of 2 — Your details to create the account",
+    "step2Association": "Step 2 of 2 — Association details",
+    "registerSubtitle": "Complete your details to sign up",
+    "back": "Back",
+    "backToAuth": "See other options",
+    "joiningAssociation": "You will join",
+    "joinFromLinkBadge": "You entered via invitation link"
   },
   "authBrand": {
     "tagline": "Manage your band or music association easily",
@@ -106,6 +121,19 @@
     "joinSending": "Sending...",
     "joinSuccess": "Request sent. The administrator will review it and notify you."
   },
+  "joinPage": {
+    "title": "Join an association",
+    "desc": "Enter the code shared with you by the administrator to request access.",
+    "successTitle": "Request sent"
+  },
+  "resetPassword": {
+    "title": "Set password",
+    "desc": "Enter your new password. It must be at least 8 characters.",
+    "submit": "Set password",
+    "success": "Password set successfully. Redirecting to login...",
+    "successRedirect": "Password set. You can now log in.",
+    "invalidLink": "The link is invalid or has expired."
+  },
   "dashboard": {
     "goodMorning": "Good morning",
     "goodAfternoon": "Good afternoon",
@@ -138,7 +166,7 @@
     "ca": "Català",
     "en": "English"
   },
-  "pageHeaders": {
+  "membersPage":{"sectionPersonal":"Personal data","sectionProfile":"Artistic profile","sectionRole":"Role and status","active":"Active","inactive":"Inactive","onLeave":"On leave","emptyTitle":"No members yet","empty":"No members yet. You can invite people by sharing the association code.","roleAdmin":"Administrator","roleOwner":"Owner","roleMember":"Member","statusActive":"Active","statusInactive":"Inactive","statusOnLeave":"On leave","leaveUntil":"Until {{date}}","leaveUntilLabel":"Leave end date","stageName":"Stage name","stageNamePlaceholder":"Optional","firstName":"First name","lastName":"Last name","joinedAt":"Join date","instruments":"Instruments","instrumentsPlaceholder":"Add instruments they play","instrumentsPrimary":"Primary","role":"Role","status":"Status","editMember":"Edit member","addMember":"Add member","addMemberDesc":"Share the association code with people who want to join. Requests will appear in Join requests.","inviteLink":"Invite link","addMemberHint":"The person must register or log in and request to join with this code.","edit":"Edit","delete":"Delete","deleteConfirm":"Remove {{name}} from the association?","deleteSuccess":"Member removed.","updateSuccess":"Member updated.","addByLink":"By link","addManually":"Create manually","addManuallyDesc":"Enter the new member's details. If they already have an account, they will be added directly. Otherwise, an account will be created automatically.","name":"Full name","namePlaceholder":"First and last name","createMember":"Create member","createSuccess":"Member created successfully."},"pageHeaders": {
     "dashboard": { "title": "Admin panel", "desc": "Overview and quick access" },
     "members": { "title": "Members", "desc": "Manage association members" },
     "events": { "title": "Events", "desc": "Calendar and events" },

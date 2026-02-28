@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { HiLogin, HiUserAdd, HiUserGroup, HiArrowLeft, HiArrowRight, HiCheck, HiBadgeCheck, HiShieldCheck, HiPhotograph } from 'react-icons/hi'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAssociation } from '../../contexts/AssociationContext'
-import { createJoinRequest } from '../../services/associations/associationService'
+import { createJoinRequest, fetchAssociationPublic } from '../../services/associations/associationService'
 import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
 import authHero from '../../assets/auth.jpeg'
 import './AuthPage.scss'
@@ -62,13 +62,27 @@ export default function AuthPage() {
   const { login, register } = useAuth()
   const { createAssociation } = useAssociation()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const successMessage = location.state?.message
+  // Detecta ?join=slug también cuando el = viene URL-encodeado (%3D)
+  const joinFromUrl = searchParams.get('join') || (() => {
+    try {
+      const decoded = decodeURIComponent(window.location.search.slice(1))
+      const match = decoded.match(/(?:^|&)join=([^&]+)/)
+      return match ? match[1] : ''
+    } catch {
+      return ''
+    }
+  })()
   const logoInputRef = useRef(null)
-  const [step, setStep] = useState(STEP.choice)
+  const [step, setStep] = useState(() => (joinFromUrl ? STEP.form : STEP.choice))
   const [formStep, setFormStep] = useState(FORM_STEP.user)
-  const [authChoice, setAuthChoice] = useState(null)
+  const [authChoice, setAuthChoice] = useState(() => (joinFromUrl ? AUTH_CHOICE.registerJoin : null))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [associationSlug, setAssociationSlug] = useState('')
+  const [joinAssociation, setJoinAssociation] = useState(null)
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -86,6 +100,18 @@ export default function AuthPage() {
     logoPreview: null,
   })
 
+  useEffect(() => {
+    if (joinFromUrl) {
+      setAssociationSlug(joinFromUrl)
+      setStep(STEP.form)
+      setAuthChoice(AUTH_CHOICE.registerJoin)
+      setFormStep(FORM_STEP.user)
+      fetchAssociationPublic(joinFromUrl).then((a) => setJoinAssociation(a))
+    } else {
+      setJoinAssociation(null)
+    }
+  }, [joinFromUrl])
+
   const handleChoice = (choice) => {
     setAuthChoice(choice)
     setStep(STEP.form)
@@ -94,6 +120,10 @@ export default function AuthPage() {
   }
 
   const handleBack = () => {
+    if (joinFromUrl) {
+      window.location.href = '/auth'
+      return
+    }
     if (authChoice === AUTH_CHOICE.registerCreate && formStep === FORM_STEP.association) {
       setFormStep(FORM_STEP.user)
       setError('')
@@ -167,6 +197,10 @@ export default function AuthPage() {
       let userData
       if (authChoice === AUTH_CHOICE.login) {
         userData = await login(form.email, form.password)
+        if (joinFromUrl) {
+          navigate(`/join?slug=${encodeURIComponent(joinFromUrl)}`, { replace: true })
+          return
+        }
       } else {
         if (form.password !== form.password_confirmation) {
           throw new Error('Las contraseñas deben coincidir')
@@ -180,9 +214,10 @@ export default function AuthPage() {
         })
         userData = data.user
 
-        if (authChoice === AUTH_CHOICE.registerJoin && associationSlug.trim() && data.token) {
-          await createJoinRequest(data.token, associationSlug)
-          navigate('/', { state: { message: 'Solicitud enviada. El administrador la revisará y te notificará.' } })
+        if ((authChoice === AUTH_CHOICE.registerJoin || joinFromUrl) && (associationSlug.trim() || joinFromUrl) && data.token) {
+          const slugToJoin = joinFromUrl || associationSlug.trim()
+          await createJoinRequest(data.token, slugToJoin)
+          navigate('/', { state: { message: t('home.joinSuccess') }, replace: true })
           return
         }
 
@@ -224,11 +259,11 @@ export default function AuthPage() {
   }, [])
 
   return (
-    <div className="auth-page">
+    <div className={`auth-page${joinFromUrl ? ' auth-page--join' : ''}`}>
       <div className="auth-language-selector">
         <LanguageSelector />
       </div>
-      <div className="auth-panel auth-panel--brand">
+      {!joinFromUrl && <div className="auth-panel auth-panel--brand">
         <div className="auth-brand-hero" aria-hidden>
           <img src={authHero} alt="" />
         </div>
@@ -316,28 +351,53 @@ export default function AuthPage() {
           </div>
         </div>
         <div className="auth-brand-decoration" aria-hidden="true" />
-      </div>
+      </div>}
 
       <div className="auth-panel auth-panel--form">
         <div className="auth-mobile-hero" aria-hidden>
           <img src={authHero} alt="" />
         </div>
         <div className="auth-card">
+          {successMessage && (
+            <div className="auth-success-message" role="status">
+              {successMessage}
+            </div>
+          )}
+          {joinFromUrl && (
+            <div className={`auth-join-badge ${joinAssociation?.logo_url ? 'auth-join-badge--with-logo' : ''}`}>
+              <div className="auth-join-badge-visual">
+                {joinAssociation?.logo_url ? (
+                  <img src={joinAssociation.logo_url} alt="" className="auth-join-badge-logo" />
+                ) : (
+                  <span className="auth-join-badge-icon-wrap">
+                    <HiUserGroup className="auth-join-badge-icon" aria-hidden />
+                  </span>
+                )}
+              </div>
+              <div className="auth-join-badge-text">
+                <span className="auth-join-badge-label">{t('auth.joinFromLinkBadge', 'Has entrado por enlace de invitación. Te unirás a:')}</span>
+                <strong className="auth-join-badge-name">{joinAssociation?.name || joinFromUrl}</strong>
+              </div>
+            </div>
+          )}
+
           <div className="auth-header">
             <p className="auth-subtitle">
-              {step === STEP.choice
-                ? 'Elige una opción para continuar'
-                : isLogin
-                  ? 'Introduce tu email y contraseña'
-                  : needsAssociationData && isAssociationStep
-                    ? 'Paso 2 de 2 — Datos de tu asociación'
-                    : needsAssociationData
-                      ? 'Paso 1 de 2 — Tus datos para crear la cuenta'
-                      : 'Completa tus datos para registrarte'}
+              {joinFromUrl
+                ? t('auth.joinFromLinkTitle', 'Crea tu cuenta para unirte a la asociación')
+                : step === STEP.choice
+                  ? t('auth.chooseOption', 'Elige una opción para continuar')
+                  : isLogin
+                    ? t('auth.loginSubtitle')
+                    : needsAssociationData && isAssociationStep
+                      ? t('auth.step2Association', 'Paso 2 de 2 — Datos de tu asociación')
+                      : needsAssociationData
+                        ? t('auth.step1User', 'Paso 1 de 2 — Tus datos para crear la cuenta')
+                        : t('auth.registerSubtitle', 'Completa tus datos para registrarte')}
             </p>
           </div>
 
-          {step === STEP.choice ? (
+          {(step === STEP.choice && !joinFromUrl) ? (
             <div className="auth-choices">
               {getChoices(t).map(({ id, icon: Icon, title, subtitle }) => (
                 <button
@@ -358,11 +418,6 @@ export default function AuthPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="auth-form">
-              <button type="button" className="auth-back" onClick={handleBack}>
-                <HiArrowLeft aria-hidden />
-                Volver
-              </button>
-
               {error && (
                 <div className="auth-error" role="alert">
                   {error}
@@ -388,7 +443,7 @@ export default function AuthPage() {
                     </div>
                   )}
 
-                  {needsAssociationSlug && (
+                  {needsAssociationSlug && !joinFromUrl && (
                     <div className="auth-field">
                       <label htmlFor="associationSlug">Código de la asociación</label>
                       <input
@@ -570,6 +625,11 @@ export default function AuthPage() {
                   </button>
                 </>
               )}
+
+              <button type="button" className="auth-back auth-back--bottom" onClick={handleBack}>
+                <HiArrowLeft aria-hidden />
+                {joinFromUrl ? t('auth.backToAuth', 'Ver otras opciones') : t('auth.back', 'Volver')}
+              </button>
             </form>
           )}
         </div>

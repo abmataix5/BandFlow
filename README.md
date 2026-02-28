@@ -91,6 +91,27 @@ Las variables se configuran en `api/.env`. Para Docker, las principales son:
 
 - `VITE_APP_API_URL`: URL de la API (por defecto: `http://localhost:8000/api`)
 
+### Correo (Mailtrap para pruebas)
+
+Para probar el envío de correos (p. ej. al crear un miembro manualmente):
+
+1. Regístrate en [Mailtrap](https://mailtrap.io) (gratis).
+2. Crea un inbox → **SMTP Settings** → copia usuario y contraseña.
+3. En `api/.env` configura:
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=sandbox.smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=tu-usuario-mailtrap
+MAIL_PASSWORD=tu-password-mailtrap
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=noreply@bandflow.local
+MAIL_FROM_NAME="BandFlow"
+```
+
+4. Los correos aparecerán en el inbox de Mailtrap (no se envían a direcciones reales).
+
 ## Desarrollo
 
 - El frontend usa **Vite** con hot reload.

@@ -17,7 +17,7 @@ export default function Notifications() {
   const containerRef = useRef(null)
 
   useEffect(() => {
-    if (!currentAssociation || currentAssociation.role !== 'admin' || !token) return
+    if (!currentAssociation || !['admin', 'owner'].includes(currentAssociation.role) || !token) return
     fetchJoinRequests(token, currentAssociation.slug)
       .then(setPending)
       .catch(() => setPending([]))

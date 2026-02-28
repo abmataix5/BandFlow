@@ -27,8 +27,9 @@ export default function DashboardPage() {
       fetchMembers(token, currentAssociation.slug),
       fetchJoinRequests(token, currentAssociation.slug),
     ])
-      .then(([members, requests]) => {
-        setStats({ members: members?.length ?? 0, pendingRequests: requests?.length ?? 0 })
+      .then(([membersData, requests]) => {
+        const total = membersData?.members?.length ?? 0
+        setStats({ members: total, pendingRequests: requests?.length ?? 0 })
       })
       .catch(() => {})
   }, [currentAssociation?.id, currentAssociation?.slug])

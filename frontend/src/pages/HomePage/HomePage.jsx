@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../contexts/AuthContext'
@@ -18,6 +18,12 @@ export default function HomePage() {
   const [joinSlug, setJoinSlug] = useState('')
   const [joinLoading, setJoinLoading] = useState(false)
   const [joinError, setJoinError] = useState('')
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const join = params.get('join')
+    if (join) setJoinSlug(join)
+  }, [location.search])
 
   const handleLogout = () => {
     logout()

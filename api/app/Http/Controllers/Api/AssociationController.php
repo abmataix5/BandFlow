@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Association\StoreAssociationRequest;
 use App\Http\Requests\Association\UpdateAssociationRequest;
+use App\Http\Requests\Member\CreateMemberRequest;
 use App\Http\Requests\Member\UpdateMemberRequest;
 use App\Http\Resources\AssociationResource;
 use App\Http\Resources\JoinRequestResource;
@@ -209,6 +210,28 @@ class AssociationController extends Controller
     public function rejectJoinRequest(Request $request, string $idOrSlug, int $requestId): JsonResponse
     {
         return $this->processJoinRequest($request, $idOrSlug, $requestId, 'rejected');
+    }
+
+    /**
+     * Crear miembro manualmente (solo admin).
+     */
+    public function storeMember(CreateMemberRequest $request, string $idOrSlug): JsonResponse
+    {
+        $association = $this->associationService->findForUser($request->user(), $idOrSlug);
+
+        if (! $association) {
+            return $this->notFound('Association not found.');
+        }
+
+        if (! $this->associationService->isAdmin($association, $request->user())) {
+            return $this->forbidden('No tienes permiso para añadir miembros.');
+        }
+
+        $member = $this->associationService->createMember($association, $request->validated());
+
+        return $this->created([
+            'member' => (new MemberResource($member))->resolve(),
+        ], __('Miembro creado correctamente.'));
     }
 
     /**

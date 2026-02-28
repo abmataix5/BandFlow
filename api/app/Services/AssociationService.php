@@ -2,11 +2,15 @@
 
 namespace App\Services;
 
+use App\Mail\MemberInvitationMail;
 use App\Models\Association;
 use App\Models\AssociationJoinRequest;
 use App\Models\AssociationUser;
 use App\Models\Member;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
 class AssociationService
@@ -238,6 +242,84 @@ class AssociationService
 
         $member->delete();
         $au->delete();
+    }
+
+    /**
+     * Crear miembro manualmente (admin). Si el usuario existe, lo añade; si no, crea la cuenta.
+     */
+    public function createMember(Association $association, array $data): Member
+    {
+        $email = strtolower(trim($data['email']));
+        $user = User::where('email', $email)->first();
+
+        if ($user) {
+            if ($user->associations()->where('associations.id', $association->id)->exists()) {
+                abort(422, __('Este usuario ya pertenece a la asociación.'));
+            }
+        } else {
+            $parts = preg_split('/\s+/', trim($data['name'] ?? ''), 2);
+            $user = User::create([
+                'first_name' => $parts[0] ?? 'Usuario',
+                'last_name'  => $parts[1] ?? '',
+                'email'      => $email,
+                'phone'      => $data['phone'] ?? null,
+                'password'   => Hash::make(Str::random(32)),
+            ]);
+        }
+
+        try {
+            $token = Password::broker()->createToken($user);
+            $resetUrl = rtrim(config('app.frontend_url'), '/')
+                .'/reset-password?token='.$token.'&email='.urlencode($user->email);
+
+            Mail::to($user->email)->send(new MemberInvitationMail($user, $association, $resetUrl));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Error sending invitation email', [
+                'email' => $user->email,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+        }
+
+        $role = $data['role'] ?? AssociationUser::ROLE_MEMBER;
+        if (! in_array($role, [AssociationUser::ROLE_MEMBER, AssociationUser::ROLE_ADMIN], true)) {
+            $role = AssociationUser::ROLE_MEMBER;
+        }
+
+        $au = AssociationUser::create([
+            'association_id' => $association->id,
+            'user_id'        => $user->id,
+            'role'           => $role,
+            'status'         => AssociationUser::STATUS_ACTIVE,
+            'joined_at'      => now(),
+        ]);
+
+        $memberStatus = $data['status'] ?? Member::STATUS_ACTIVE;
+        if (! in_array($memberStatus, [Member::STATUS_ACTIVE, Member::STATUS_INACTIVE, Member::STATUS_ON_LEAVE], true)) {
+            $memberStatus = Member::STATUS_ACTIVE;
+        }
+
+        $member = Member::create([
+            'association_user_id' => $au->id,
+            'stage_name'          => $data['stage_name'] ?? null,
+            'status'              => $memberStatus,
+            'leave_until'         => ($memberStatus === Member::STATUS_ON_LEAVE && ! empty($data['leave_until']))
+                ? $data['leave_until']
+                : null,
+        ]);
+
+        if (! empty($data['instruments'])) {
+            $sync = [];
+            foreach ($data['instruments'] as $inst) {
+                $id = (int) ($inst['id'] ?? $inst['instrument_id'] ?? 0);
+                if ($id) {
+                    $sync[$id] = ['is_primary' => ! empty($inst['is_primary'])];
+                }
+            }
+            $member->instruments()->sync($sync);
+        }
+
+        return $member->fresh()->load(['associationUser.user', 'instruments']);
     }
 
     public function storeLogo($file): string

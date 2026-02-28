@@ -42,13 +42,37 @@ export async function createAssociation(token, { name, slug, location, phone, em
   return data.association
 }
 
+export async function createMember(token, associationIdOrSlug, data) {
+  const payload = {
+    name: data.name?.trim(),
+    email: data.email?.trim().toLowerCase(),
+    phone: data.phone?.trim() || undefined,
+    role: data.role || undefined,
+    status: data.status || undefined,
+    stage_name: data.stage_name?.trim() || undefined,
+    leave_until: data.leave_until || undefined,
+    instruments: data.instruments?.map((i) => ({ id: i.id, is_primary: i.is_primary })) || undefined,
+  }
+  const res = await fetch(`${API_URL}/associations/${associationIdOrSlug}/members`, {
+    method: 'POST',
+    headers: getHeaders(token),
+    body: JSON.stringify(payload),
+  })
+  const json = await res.json()
+  if (!res.ok) {
+    const msg = json.message || json.errors?.email?.[0] || json.errors?.name?.[0] || 'Error al crear miembro'
+    throw new Error(typeof msg === 'string' ? msg : msg[0])
+  }
+  return json.member
+}
+
 export async function fetchMembers(token, associationIdOrSlug) {
   const res = await fetch(`${API_URL}/associations/${associationIdOrSlug}/members`, {
     headers: getHeaders(token),
   })
   const data = await res.json()
   if (!res.ok) throw new Error(data.message || 'Error al cargar miembros')
-  return data.members
+  return { summary: data.summary || { active: 0, inactive: 0, on_leave: 0 }, members: data.members || [] }
 }
 
 export async function fetchAssociation(token, idOrSlug) {
@@ -58,6 +82,21 @@ export async function fetchAssociation(token, idOrSlug) {
   const data = await res.json()
   if (!res.ok) throw new Error(data.message || 'Asociación no encontrada')
   return data.association
+}
+
+/** Datos públicos de una asociación por slug (sin auth, para enlaces de invitación). */
+export async function fetchAssociationPublic(slug) {
+  const res = await fetch(`${API_URL}/associations/public/${encodeURIComponent(slug)}`, {
+    headers: { Accept: 'application/json' },
+  })
+  const data = await res.json()
+  if (!res.ok) return null
+  const assoc = data.association
+  if (assoc?.logo) {
+    const base = API_URL.replace(/\/api\/?$/, '')
+    assoc.logo_url = `${base}${assoc.logo}`
+  }
+  return assoc
 }
 
 const ASSOCIATION_FIELDS = [
@@ -103,6 +142,33 @@ export async function createJoinRequest(token, slug) {
     throw new Error(typeof msg === 'string' ? msg : msg[0])
   }
   return data
+}
+
+export async function updateMember(token, associationIdOrSlug, memberId, data) {
+  const res = await fetch(`${API_URL}/associations/${associationIdOrSlug}/members/${memberId}`, {
+    method: 'PATCH',
+    headers: getHeaders(token),
+    body: JSON.stringify(data),
+  })
+  const json = await res.json()
+  if (!res.ok) {
+    if (json.errors) {
+      const firstError = Object.values(json.errors).flat()[0]
+      throw new Error(firstError || json.message || 'Error al actualizar')
+    }
+    const msg = json.message || 'Error al actualizar'
+    throw new Error(typeof msg === 'string' ? msg : msg[0])
+  }
+  return json.member
+}
+
+export async function deleteMember(token, associationIdOrSlug, memberId) {
+  const res = await fetch(`${API_URL}/associations/${associationIdOrSlug}/members/${memberId}`, {
+    method: 'DELETE',
+    headers: getHeaders(token),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Error al eliminar')
 }
 
 export async function fetchJoinRequests(token, associationIdOrSlug, status = 'pending') {
