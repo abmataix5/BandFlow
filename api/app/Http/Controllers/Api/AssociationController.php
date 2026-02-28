@@ -12,8 +12,10 @@ use App\Http\Resources\JoinRequestResource;
 use App\Http\Resources\MemberResource;
 use App\Http\Traits\ApiResponse;
 use App\Services\AssociationService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AssociationController extends Controller
 {
@@ -121,7 +123,7 @@ class AssociationController extends Controller
     }
 
     /**
-     * Listar miembros de una asociación.
+     * Listar miembros de una asociación (paginado).
      */
     public function members(Request $request, string $idOrSlug): JsonResponse
     {
@@ -131,21 +133,86 @@ class AssociationController extends Controller
             return $this->notFound('Association not found.');
         }
 
-        $members = $association->members()
-            ->with(['associationUser.user', 'instruments'])
-            ->get()
-            ->sortBy(fn ($m) => $m->associationUser?->user?->name ?? '')
-            ->values();
+        $perPage = (int) $request->query('per_page', 50);
+        $allowed = [15, 50, 100, 200, 500];
+        $all = $request->query('per_page') === 'all' || $perPage <= 0;
+        if (! $all && ! in_array($perPage, $allowed, true)) {
+            $perPage = 50;
+        }
 
+        $baseQuery = $association->members();
         $summary = [
-            'active'    => $members->where('status', 'active')->count(),
-            'inactive'  => $members->where('status', 'inactive')->count(),
-            'on_leave'  => $members->where('status', 'on_leave')->count(),
+            'active'   => (clone $baseQuery)->where('members.status', 'active')->count(),
+            'inactive' => (clone $baseQuery)->where('members.status', 'inactive')->count(),
+            'on_leave' => (clone $baseQuery)->where('members.status', 'on_leave')->count(),
         ];
 
+        $membersQuery = $association->members()
+            ->select('members.*')
+            ->join('users', 'association_user.user_id', '=', 'users.id');
+
+        if ($request->filled('name')) {
+            $name = '%'.strtolower($request->query('name')).'%';
+            $driver = DB::connection()->getDriverName();
+            if ($driver === 'sqlite') {
+                $membersQuery->where(function ($q) use ($name) {
+                    $q->whereRaw('LOWER(COALESCE(users.first_name,"") || " " || COALESCE(users.last_name,"")) LIKE ?', [$name])
+                        ->orWhereRaw('LOWER(users.email) LIKE ?', [$name]);
+                });
+            } else {
+                $membersQuery->where(function ($q) use ($name) {
+                    $q->whereRaw('LOWER(CONCAT(COALESCE(users.first_name,""), " ", COALESCE(users.last_name,""))) LIKE ?', [$name])
+                        ->orWhereRaw('LOWER(users.email) LIKE ?', [$name]);
+                });
+            }
+        }
+        if ($request->filled('instrument_id')) {
+            $membersQuery->whereHas('instruments', fn ($q) => $q->where('instruments.id', $request->query('instrument_id')));
+        }
+        if ($request->filled('tenure')) {
+            $tier = $request->query('tenure');
+            $now = Carbon::now();
+            $membersQuery->whereNotNull('members.membership_since')->where(function ($q) use ($tier, $now) {
+                if ($tier === 'bronze') {
+                    $q->where('members.membership_since', '>', $now->copy()->subYears(10));
+                } elseif ($tier === 'silver') {
+                    $q->where('members.membership_since', '<=', $now->copy()->subYears(10))
+                        ->where('members.membership_since', '>', $now->copy()->subYears(25));
+                } elseif ($tier === 'gold') {
+                    $q->where('members.membership_since', '<=', $now->copy()->subYears(25))
+                        ->where('members.membership_since', '>', $now->copy()->subYears(50));
+                } elseif ($tier === 'platinum') {
+                    $q->where('members.membership_since', '<=', $now->copy()->subYears(50));
+                }
+            });
+        }
+
+        $membersQuery->orderBy('users.first_name')->orderBy('users.last_name');
+
+        if ($all) {
+            $members = $membersQuery->with(['associationUser.user', 'instruments'])->get();
+            return $this->success([
+                'summary'    => $summary,
+                'members'    => $members->map(fn ($m) => (new MemberResource($m))->resolve())->values()->all(),
+                'pagination' => null,
+            ]);
+        }
+
+        $paginated = $membersQuery->with(['associationUser.user', 'instruments'])
+            ->paginate($perPage)
+            ->withQueryString();
+
         return $this->success([
-            'summary' => $summary,
-            'members' => $members->map(fn ($m) => (new MemberResource($m))->resolve())->values()->all(),
+            'summary'    => $summary,
+            'members'    => $paginated->map(fn ($m) => (new MemberResource($m))->resolve())->values()->all(),
+            'pagination' => [
+                'current_page' => $paginated->currentPage(),
+                'last_page'    => $paginated->lastPage(),
+                'per_page'     => $paginated->perPage(),
+                'total'        => $paginated->total(),
+                'from'         => $paginated->firstItem(),
+                'to'           => $paginated->lastItem(),
+            ],
         ]);
     }
 

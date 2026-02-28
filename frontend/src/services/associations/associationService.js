@@ -69,13 +69,23 @@ export async function createMember(token, associationIdOrSlug, data) {
   return json.member
 }
 
-export async function fetchMembers(token, associationIdOrSlug) {
-  const res = await fetch(`${API_URL}/associations/${associationIdOrSlug}/members`, {
-    headers: getHeaders(token),
-  })
+export async function fetchMembers(token, associationIdOrSlug, params = {}) {
+  const search = new URLSearchParams()
+  if (params.per_page) search.set('per_page', params.per_page)
+  if (params.page) search.set('page', params.page)
+  if (params.name) search.set('name', params.name)
+  if (params.instrument_id) search.set('instrument_id', params.instrument_id)
+  if (params.tenure) search.set('tenure', params.tenure)
+  const qs = search.toString()
+  const url = `${API_URL}/associations/${associationIdOrSlug}/members${qs ? `?${qs}` : ''}`
+  const res = await fetch(url, { headers: getHeaders(token) })
   const data = await res.json()
   if (!res.ok) throw new Error(data.message || 'Error al cargar miembros')
-  return { summary: data.summary || { active: 0, inactive: 0, on_leave: 0 }, members: data.members || [] }
+  return {
+    summary: data.summary || { active: 0, inactive: 0, on_leave: 0 },
+    members: data.members || [],
+    pagination: data.pagination || null,
+  }
 }
 
 export async function fetchAssociation(token, idOrSlug) {

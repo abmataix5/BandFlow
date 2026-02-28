@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
@@ -20,6 +20,10 @@ import {
   HiBadgeCheck,
   HiFilter,
   HiDownload,
+  HiChevronLeft,
+  HiChevronRight,
+  HiChevronDown,
+  HiChevronUp,
 } from 'react-icons/hi'
 import InstrumentIcon from '../../../components/InstrumentIcon/InstrumentIcon'
 import MemberEditModal from '../../../components/MemberEditModal/MemberEditModal'
@@ -127,11 +131,18 @@ export default function MiembrosPage() {
   const [modalError, setModalError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [instruments, setInstruments] = useState([])
+  const [filterNameInput, setFilterNameInput] = useState('')
   const [filterName, setFilterName] = useState('')
   const [filterInstrument, setFilterInstrument] = useState('')
   const [filterTenure, setFilterTenure] = useState('')
+  const [perPage, setPerPage] = useState(50)
+  const [page, setPage] = useState(1)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [summaryIndex, setSummaryIndex] = useState(0)
+  const filterNameDebounce = useRef(null)
 
   const isAdmin = ['admin', 'owner'].includes(currentAssociation?.role)
+  const pagination = data.pagination
 
   useEffect(() => {
     if (token) {
@@ -139,34 +150,46 @@ export default function MiembrosPage() {
     }
   }, [token])
 
-  const loadMembers = () => {
+  const loadMembers = (opts = {}) => {
     if (!currentAssociation || !token) return
     setLoading(true)
     setError('')
-    fetchMembers(token, currentAssociation.slug)
+    const params = {
+      per_page: opts.per_page ?? perPage,
+      page: opts.page ?? page,
+      name: filterName.trim() || undefined,
+      instrument_id: filterInstrument || undefined,
+      tenure: filterTenure || undefined,
+    }
+    fetchMembers(token, currentAssociation.slug, params)
       .then(setData)
       .catch((err) => {
         setError(err.message)
-        setData({ summary: { active: 0, inactive: 0, on_leave: 0 }, members: [] })
+        setData({ summary: { active: 0, inactive: 0, on_leave: 0 }, members: [], pagination: null })
       })
       .finally(() => setLoading(false))
   }
 
-  useEffect(loadMembers, [currentAssociation?.id, currentAssociation?.slug, token])
+  useEffect(() => {
+    if (filterNameDebounce.current) clearTimeout(filterNameDebounce.current)
+    filterNameDebounce.current = setTimeout(() => setFilterName(filterNameInput), 350)
+    return () => {
+      if (filterNameDebounce.current) clearTimeout(filterNameDebounce.current)
+    }
+  }, [filterNameInput])
+
+  useEffect(() => {
+    setPage(1)
+  }, [filterName, filterInstrument, filterTenure, perPage])
+
+  useEffect(() => {
+    if (currentAssociation && token) {
+      loadMembers({ page, per_page: perPage })
+    }
+  }, [currentAssociation?.id, currentAssociation?.slug, token, page, perPage, filterName, filterInstrument, filterTenure])
 
   const { summary, members } = data
-
-  const filteredMembers = useMemo(() => {
-    return members.filter((member) => {
-      const nameMatch = !filterName.trim() || (member.name || '').toLowerCase().includes(filterName.trim().toLowerCase())
-      const instrumentMatch = !filterInstrument || (member.instruments || []).some((i) => String(i.id) === filterInstrument)
-      const tenureMatch = !filterTenure || (() => {
-        const tier = getTenureTier(member.tenure_years, member.tenure_months)
-        return tier === filterTenure
-      })()
-      return nameMatch && instrumentMatch && tenureMatch
-    })
-  }, [members, filterName, filterInstrument, filterTenure])
+  const displayedMembers = members
 
   const getStatusLabel = (status) => {
     if (status === 'active') return t('membersPage.statusActive')
@@ -235,34 +258,57 @@ export default function MiembrosPage() {
         </div>
       ) : (
         <>
-          <div className="miembros-summary">
-            <div className="miembros-summary-card miembros-summary-card--active">
-              <div className="miembros-summary-icon">
-                <HiUserGroup />
+          <div className="miembros-summary-wrap">
+            <button
+              type="button"
+              className="miembros-summary-carousel-btn"
+              onClick={() => setSummaryIndex((i) => (i <= 0 ? 2 : i - 1))}
+              aria-label={t('membersPage.summaryPrev')}
+            >
+              <HiChevronLeft />
+            </button>
+            <div className="miembros-summary-viewport">
+              <div
+                className="miembros-summary-track"
+                style={{ transform: `translateX(-${summaryIndex * (100 / 3)}%)` }}
+              >
+                <div className="miembros-summary-card miembros-summary-card--active">
+                <div className="miembros-summary-icon">
+                  <HiUserGroup />
+                </div>
+                <div className="miembros-summary-content">
+                  <span className="miembros-summary-value">{summary.active}</span>
+                  <span className="miembros-summary-label">{t('membersPage.active')}</span>
+                </div>
               </div>
-              <div className="miembros-summary-content">
-                <span className="miembros-summary-value">{summary.active}</span>
-                <span className="miembros-summary-label">{t('membersPage.active')}</span>
+              <div className="miembros-summary-card miembros-summary-card--inactive">
+                <div className="miembros-summary-icon">
+                  <HiBan />
+                </div>
+                <div className="miembros-summary-content">
+                  <span className="miembros-summary-value">{summary.inactive}</span>
+                  <span className="miembros-summary-label">{t('membersPage.inactive')}</span>
+                </div>
+              </div>
+              <div className="miembros-summary-card miembros-summary-card--leave">
+                <div className="miembros-summary-icon">
+                  <HiPause />
+                </div>
+                <div className="miembros-summary-content">
+                  <span className="miembros-summary-value">{summary.on_leave}</span>
+                  <span className="miembros-summary-label">{t('membersPage.onLeave')}</span>
+                </div>
               </div>
             </div>
-            <div className="miembros-summary-card miembros-summary-card--inactive">
-              <div className="miembros-summary-icon">
-                <HiBan />
-              </div>
-              <div className="miembros-summary-content">
-                <span className="miembros-summary-value">{summary.inactive}</span>
-                <span className="miembros-summary-label">{t('membersPage.inactive')}</span>
-              </div>
             </div>
-            <div className="miembros-summary-card miembros-summary-card--leave">
-              <div className="miembros-summary-icon">
-                <HiPause />
-              </div>
-              <div className="miembros-summary-content">
-                <span className="miembros-summary-value">{summary.on_leave}</span>
-                <span className="miembros-summary-label">{t('membersPage.onLeave')}</span>
-              </div>
-            </div>
+            <button
+              type="button"
+              className="miembros-summary-carousel-btn"
+              onClick={() => setSummaryIndex((i) => (i >= 2 ? 0 : i + 1))}
+              aria-label={t('membersPage.summaryNext')}
+            >
+              <HiChevronRight />
+            </button>
           </div>
 
           <div className="miembros-toolbar">
@@ -281,7 +327,15 @@ export default function MiembrosPage() {
                 <button
                   type="button"
                   className="miembros-export-btn"
-                  onClick={() => exportMembersToCsv(members, t)}
+                  onClick={async () => {
+                    const { members: allMembers } = await fetchMembers(token, currentAssociation.slug, {
+                      per_page: 'all',
+                      name: filterNameInput.trim() || undefined,
+                      instrument_id: filterInstrument || undefined,
+                      tenure: filterTenure || undefined,
+                    })
+                    exportMembersToCsv(allMembers, t)
+                  }}
                   title={t('membersPage.exportCsv')}
                 >
                   <HiDownload aria-hidden />
@@ -290,14 +344,25 @@ export default function MiembrosPage() {
               )}
             </div>
             {members.length > 0 && (
-              <div className="miembros-filters">
-                <HiFilter className="miembros-filters-icon" aria-hidden />
+              <div className="miembros-filters-wrap">
+                <button
+                  type="button"
+                  className={`miembros-filters-toggle ${(filterNameInput || filterInstrument || filterTenure) ? 'has-active' : ''}`}
+                  onClick={() => setFiltersOpen((o) => !o)}
+                  aria-expanded={filtersOpen}
+                  aria-controls="miembros-filters-panel"
+                >
+                  <HiFilter className="miembros-filters-icon" aria-hidden />
+                  <span>{filtersOpen ? t('membersPage.hideFilters') : t('membersPage.showFilters')}</span>
+                  {filtersOpen ? <HiChevronUp aria-hidden /> : <HiChevronDown aria-hidden />}
+                </button>
+                <div id="miembros-filters-panel" className={`miembros-filters ${filtersOpen ? 'is-open' : ''}`}>
                 <input
                   type="text"
                   className="miembros-filter-input"
                   placeholder={t('membersPage.filterByName')}
-                  value={filterName}
-                  onChange={(e) => setFilterName(e.target.value)}
+                  value={filterNameInput}
+                  onChange={(e) => setFilterNameInput(e.target.value)}
                   aria-label={t('membersPage.filterByName')}
                 />
                 <select
@@ -323,11 +388,12 @@ export default function MiembrosPage() {
                   <option value="gold">{t('membersPage.tenureBadge.gold')}</option>
                   <option value="platinum">{t('membersPage.tenureBadge.platinum')}</option>
                 </select>
-                {(filterName || filterInstrument || filterTenure) && (
+                {(filterNameInput || filterInstrument || filterTenure) && (
                   <button
                     type="button"
                     className="miembros-filter-clear"
                     onClick={() => {
+                      setFilterNameInput('')
                       setFilterName('')
                       setFilterInstrument('')
                       setFilterTenure('')
@@ -336,19 +402,12 @@ export default function MiembrosPage() {
                     {t('membersPage.filterClear')}
                   </button>
                 )}
+                </div>
               </div>
             )}
           </div>
 
-          {members.length === 0 ? (
-            <div className="miembros-empty">
-              <div className="miembros-empty-icon">
-                <HiUserAdd aria-hidden />
-              </div>
-              <p className="miembros-empty-title">{t('membersPage.emptyTitle')}</p>
-              <p className="miembros-empty-desc">{t('membersPage.empty')}</p>
-            </div>
-          ) : filteredMembers.length === 0 ? (
+          {members.length === 0 && (filterName || filterInstrument || filterTenure) ? (
             <div className="miembros-empty miembros-empty--filtered">
               <p className="miembros-empty-title">{t('membersPage.filterNoResults')}</p>
               <p className="miembros-empty-desc">{t('membersPage.filterNoResultsDesc')}</p>
@@ -356,6 +415,7 @@ export default function MiembrosPage() {
                 type="button"
                 className="miembros-filter-clear miembros-filter-clear--block"
                 onClick={() => {
+                  setFilterNameInput('')
                   setFilterName('')
                   setFilterInstrument('')
                   setFilterTenure('')
@@ -364,9 +424,18 @@ export default function MiembrosPage() {
                 {t('membersPage.filterClear')}
               </button>
             </div>
+          ) : members.length === 0 ? (
+            <div className="miembros-empty">
+              <div className="miembros-empty-icon">
+                <HiUserAdd aria-hidden />
+              </div>
+              <p className="miembros-empty-title">{t('membersPage.emptyTitle')}</p>
+              <p className="miembros-empty-desc">{t('membersPage.empty')}</p>
+            </div>
           ) : (
+            <>
             <div className="miembros-list">
-              {filteredMembers.map((member) => (
+              {displayedMembers.map((member) => (
                 <article key={member.id} className="miembros-card">
                   <div className="miembros-card-row miembros-card-row--primary">
                     <div className="miembros-card-identity">
@@ -472,6 +541,56 @@ export default function MiembrosPage() {
                 </article>
               ))}
             </div>
+            {pagination && (
+              <div className="miembros-pagination">
+                <div className="miembros-pagination-per-page">
+                  <label htmlFor="miembros-per-page">{t('membersPage.perPage')}</label>
+                  <select
+                    id="miembros-per-page"
+                    className="miembros-filter-select"
+                    value={perPage}
+                    onChange={(e) => setPerPage(Number(e.target.value))}
+                  >
+                    <option value={15}>15</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                    <option value={200}>200</option>
+                    <option value={500}>500</option>
+                  </select>
+                </div>
+                <div className="miembros-pagination-info">
+                  {t('membersPage.paginationInfo', {
+                    from: pagination.from ?? 0,
+                    to: pagination.to ?? 0,
+                    total: pagination.total ?? 0,
+                  })}
+                </div>
+                <div className="miembros-pagination-nav">
+                  <button
+                    type="button"
+                    className="miembros-pagination-btn"
+                    disabled={pagination.current_page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    aria-label={t('membersPage.prevPage')}
+                  >
+                    <HiChevronLeft />
+                  </button>
+                  <span className="miembros-pagination-pages">
+                    {pagination.current_page} / {pagination.last_page}
+                  </span>
+                  <button
+                    type="button"
+                    className="miembros-pagination-btn"
+                    disabled={pagination.current_page >= pagination.last_page}
+                    onClick={() => setPage((p) => Math.min(pagination.last_page, p + 1))}
+                    aria-label={t('membersPage.nextPage')}
+                  >
+                    <HiChevronRight />
+                  </button>
+                </div>
+              </div>
+            )}
+            </>
           )}
         </>
       )}
