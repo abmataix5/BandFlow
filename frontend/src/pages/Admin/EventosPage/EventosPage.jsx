@@ -14,12 +14,14 @@ import {
   HiViewList,
   HiClipboardList,
   HiAcademicCap,
+  HiCurrencyEuro,
 } from 'react-icons/hi'
 import { MdDirectionsBus, MdDirectionsCar } from 'react-icons/md'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
 import { fetchEvents, deleteEvent } from '../../../services/events/eventService'
 import EventModal from '../../../components/EventModal/EventModal'
+import EventPaymentModal from '../../../components/EventPaymentModal/EventPaymentModal'
 import './EventosPage.scss'
 
 const LOCALE_MAP = { es, en: enUS, ca }
@@ -52,6 +54,8 @@ export default function EventosPage() {
   const [successMsg, setSuccessMsg] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [editingEvent, setEditingEvent] = useState(null)
+  const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [paymentEvent, setPaymentEvent] = useState(null)
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(15)
   const [viewMode, setViewMode] = useState('list')
@@ -109,6 +113,23 @@ export default function EventosPage() {
     setSuccessMsg(wasEdit ? t('eventsPage.updateSuccess') : t('eventsPage.createSuccess'))
     setTimeout(() => setSuccessMsg(''), 3000)
     loadEvents()
+  }
+
+  const handleOpenPayment = (event) => {
+    setPaymentEvent(event)
+    setShowPaymentModal(true)
+  }
+
+  const handleClosePaymentModal = () => {
+    setShowPaymentModal(false)
+    setPaymentEvent(null)
+  }
+
+  const handlePaymentSuccess = () => {
+    setSuccessMsg(t('eventsPage.updateSuccess'))
+    setTimeout(() => setSuccessMsg(''), 3000)
+    loadEvents()
+    handleClosePaymentModal()
   }
 
   const handleDelete = async (event) => {
@@ -173,6 +194,25 @@ export default function EventosPage() {
     return map
   }, [events])
 
+  const eventsByMonth = useMemo(() => {
+    const map = {}
+    events.forEach((ev) => {
+      try {
+        const d = parseISO(ev.fecha_hora)
+        const key = format(d, 'yyyy-MM')
+        if (!map[key]) map[key] = []
+        map[key].push(ev)
+      } catch {
+        // skip
+      }
+    })
+    const keys = Object.keys(map).sort()
+    return {
+      keys: listTab === 'pasados' ? keys.reverse() : keys,
+      map,
+    }
+  }, [events, listTab])
+
   const renderEventCard = (event) => (
     <article key={event.id} className="eventos-card">
       <div className="eventos-card-main">
@@ -194,6 +234,15 @@ export default function EventosPage() {
         </div>
         {isAdmin && (
           <div className="eventos-card-actions eventos-card-actions--inline">
+            <button
+              type="button"
+              className="eventos-action-btn eventos-action-btn--payment"
+              onClick={() => handleOpenPayment(event)}
+              title={t('eventsPage.paymentButton')}
+              aria-label={t('eventsPage.paymentButton')}
+            >
+              <HiCurrencyEuro />
+            </button>
             <button
               type="button"
               className="eventos-action-btn eventos-action-btn--assign"
@@ -363,7 +412,17 @@ export default function EventosPage() {
         </div>
       ) : (
         <div className="eventos-list">
-          {events.map((event) => (
+          {eventsByMonth.keys.map((monthKey) => {
+            const monthEvents = eventsByMonth.map[monthKey] || []
+            const [year, month] = monthKey.split('-')
+            const monthDate = new Date(parseInt(year, 10), parseInt(month, 10) - 1)
+            return (
+              <div key={monthKey} className="eventos-month-group">
+                <h3 className="eventos-month-title">
+                  {format(monthDate, 'MMMM yyyy', { locale: dateLocale })}
+                </h3>
+                <div className="eventos-month-events">
+                  {monthEvents.map((event) => (
             <article key={event.id} className="eventos-card">
               <div className="eventos-card-main">
                 <div className="eventos-card-header">
@@ -408,6 +467,15 @@ export default function EventosPage() {
                 <div className="eventos-card-actions">
                   <button
                     type="button"
+                    className="eventos-action-btn eventos-action-btn--payment"
+                    onClick={() => handleOpenPayment(event)}
+                    title={t('eventsPage.paymentButton')}
+                    aria-label={t('eventsPage.paymentButton')}
+                  >
+                    <HiCurrencyEuro />
+                  </button>
+                  <button
+                    type="button"
                     className="eventos-action-btn eventos-action-btn--assign"
                     onClick={() => navigate(`/admin/eventos/${event.id}/asignar`)}
                     title={t('eventsPage.assignMusicians')}
@@ -445,7 +513,11 @@ export default function EventosPage() {
                 </div>
               )}
             </article>
-          ))}
+                  ))}
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
 
@@ -479,6 +551,16 @@ export default function EventosPage() {
           association={currentAssociation}
           onClose={handleCloseModal}
           onSuccess={() => handleSuccess(!!editingEvent)}
+          token={token}
+        />
+      )}
+
+      {showPaymentModal && paymentEvent && (
+        <EventPaymentModal
+          event={paymentEvent}
+          association={currentAssociation}
+          onClose={handleClosePaymentModal}
+          onSuccess={handlePaymentSuccess}
           token={token}
         />
       )}

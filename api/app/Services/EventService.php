@@ -30,7 +30,7 @@ class EventService
 
         $sort = ($params['sort'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
         $query = $association->events()
-            ->with(['members.associationUser.user'])
+            ->with(['members.associationUser.user', 'cobradoPor.associationUser.user'])
             ->orderBy('fecha_hora', $sort);
 
         // Usar hora del servidor para activos/pasados (evita problemas con reloj del cliente)
@@ -93,13 +93,27 @@ class EventService
             'repertorio' => array_key_exists('repertorio', $data) ? $data['repertorio'] : $event->repertorio,
             'repertorio_personalizado' => array_key_exists('repertorio_personalizado', $data) ? $data['repertorio_personalizado'] : $event->repertorio_personalizado,
             'descripcion' => array_key_exists('descripcion', $data) ? $data['descripcion'] : $event->descripcion,
+            'importe_cobrado' => array_key_exists('importe_cobrado', $data) ? $data['importe_cobrado'] : $event->importe_cobrado,
+            'porcentaje_banda' => array_key_exists('porcentaje_banda', $data) ? $data['porcentaje_banda'] : $event->porcentaje_banda,
+            'forma_pago' => array_key_exists('forma_pago', $data) ? $data['forma_pago'] : $event->forma_pago,
+            'forma_pago_personalizado' => array_key_exists('forma_pago_personalizado', $data) ? $data['forma_pago_personalizado'] : $event->forma_pago_personalizado,
+            'pagado' => array_key_exists('pagado', $data) ? $data['pagado'] : $event->pagado,
+            'cobrado_por_id' => array_key_exists('cobrado_por_id', $data) ? $data['cobrado_por_id'] : $event->cobrado_por_id,
+            'nota_cobro' => array_key_exists('nota_cobro', $data) ? $data['nota_cobro'] : $event->nota_cobro,
         ]);
 
         if (array_key_exists('members', $data)) {
             $this->syncMembers($event, $data['members'], $association);
         }
 
-        return $event->fresh(['members.associationUser.user']);
+        if (array_key_exists('cobrado_por_id', $data) && $data['cobrado_por_id']) {
+            $memberBelongsToAssociation = $association->members()->where('members.id', $data['cobrado_por_id'])->exists();
+            if (! $memberBelongsToAssociation) {
+                $event->update(['cobrado_por_id' => null]);
+            }
+        }
+
+        return $event->fresh(['members.associationUser.user', 'cobradoPor.associationUser.user']);
     }
 
     public function delete(Event $event): void

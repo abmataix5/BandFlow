@@ -35,7 +35,7 @@ export default function PasarListaPage() {
         const attMap = {}
         const notasMap = {}
         ;(ev?.members || []).forEach((m) => {
-          attMap[m.id] = m.asistio === true
+          attMap[m.id] = m.asistio === true || m.asistio === 1
           notasMap[m.id] = m.notas || ''
         })
         setAttendance(attMap)
@@ -55,7 +55,7 @@ export default function PasarListaPage() {
     try {
       const members = Object.keys(nextAttendance).map((id) => ({
         id: Number(id),
-        asistio: nextAttendance[id],
+        asistio: Boolean(nextAttendance[id]),
         notas: (nextNotas[id] || '').trim() || null,
       }))
       const updated = await updateAttendance(token, currentAssociation.slug, event.id, members)
@@ -67,32 +67,41 @@ export default function PasarListaPage() {
     }
   }
 
-  const scheduleSave = () => {
+  const scheduleSave = (nextAttendance, nextNotas) => {
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
+    const att = nextAttendance ?? stateRef.current.attendance
+    const nts = nextNotas ?? stateRef.current.notas
     saveTimeoutRef.current = setTimeout(() => {
-      const { attendance: att, notas: nts } = stateRef.current
       saveToApi(att, nts)
     }, 400)
   }
 
   const toggleMember = (memberId) => {
-    setAttendance((prev) => ({ ...prev, [memberId]: !prev[memberId] }))
-    scheduleSave()
+    setAttendance((prev) => {
+      const next = { ...prev, [memberId]: !prev[memberId] }
+      scheduleSave(next, stateRef.current.notas)
+      return next
+    })
   }
 
   const checkAll = (value) => {
     const next = {}
     sortedMembers.forEach((m) => { next[m.id] = value })
     setAttendance(next)
-    scheduleSave()
+    scheduleSave(next, stateRef.current.notas)
   }
 
   const updateNota = (memberId, value) => {
-    setNotas((prev) => ({ ...prev, [memberId]: value }))
-    scheduleSave()
+    setNotas((prev) => {
+      const next = { ...prev, [memberId]: value }
+      scheduleSave(stateRef.current.attendance, next)
+      return next
+    })
   }
 
-  useEffect(() => () => { if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current) }, [])
+  useEffect(() => () => {
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
+  }, [])
 
   const members = event?.members || []
   const sortedMembers = [...members].sort((a, b) =>

@@ -30,6 +30,10 @@ class Event extends Model
     public const ESTADO_PENDIENTE = 'pendiente';
     public const ESTADO_RECHAZADO = 'rechazado';
 
+    public const FORMA_PAGO_TRANSFERENCIA = 'transferencia';
+    public const FORMA_PAGO_EFECTIVO = 'efectivo';
+    public const FORMA_PAGO_PERSONALIZADO = 'personalizado';
+
     protected $fillable = [
         'association_id',
         'nombre',
@@ -44,11 +48,21 @@ class Event extends Model
         'repertorio',
         'repertorio_personalizado',
         'descripcion',
+        'importe_cobrado',
+        'porcentaje_banda',
+        'forma_pago',
+        'forma_pago_personalizado',
+        'pagado',
+        'cobrado_por_id',
+        'nota_cobro',
     ];
 
     protected $casts = [
         'fecha_hora' => 'datetime',
         'numero_musicos' => 'integer',
+        'importe_cobrado' => 'decimal:2',
+        'porcentaje_banda' => 'decimal:2',
+        'pagado' => 'boolean',
     ];
 
     public function association(): BelongsTo
@@ -61,5 +75,10 @@ class Event extends Model
         return $this->belongsToMany(Member::class, 'event_member')
             ->withPivot('estado', 'notas', 'asistio')
             ->withTimestamps();
+    }
+
+    public function cobradoPor(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'cobrado_por_id');
     }
 }

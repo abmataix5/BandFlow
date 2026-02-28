@@ -239,6 +239,28 @@ $bp-mobile: 480px;
 .eventos-list {
   display: flex;
   flex-direction: column;
+  gap: 1.5rem;
+}
+
+.eventos-month-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eventos-month-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: v.$admin-text-muted;
+  text-transform: capitalize;
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid v.$admin-border;
+}
+
+.eventos-month-events {
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
 }
 
@@ -392,6 +414,16 @@ $bp-mobile: 480px;
     &:hover {
       background: v.$admin-success-muted;
       color: v.$admin-success;
+    }
+  }
+
+  &--payment {
+    background: transparent;
+    color: v.$admin-text-muted;
+
+    &:hover {
+      background: rgba(34, 197, 94, 0.15);
+      color: #16a34a;
     }
   }
 
