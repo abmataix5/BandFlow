@@ -9,7 +9,7 @@ const TAB = { link: 'link', manual: 'manual' }
 
 export default function AddMemberModal({ association, onClose, token, onSuccess }) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState(TAB.link)
+  const [tab, setTab] = useState(TAB.manual)
   const [copied, setCopied] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -86,11 +86,10 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="add-member-title"
+      aria-label={t('membersPage.addManually', 'Crear manualmente')}
     >
       <div className="add-member-modal" onClick={(e) => e.stopPropagation()}>
         <div className="add-member-modal-header">
-          <h2 id="add-member-title">{t('membersPage.addMember')}</h2>
           <button
             type="button"
             className="add-member-modal-close"
@@ -104,19 +103,19 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
           <div className="add-member-modal-tabs">
             <button
               type="button"
-              className={`add-member-modal-tab ${tab === TAB.link ? 'is-active' : ''}`}
-              onClick={() => setTab(TAB.link)}
-            >
-              <HiLink aria-hidden />
-              {t('membersPage.addByLink', 'Por enlace')}
-            </button>
-            <button
-              type="button"
               className={`add-member-modal-tab ${tab === TAB.manual ? 'is-active' : ''}`}
               onClick={() => setTab(TAB.manual)}
             >
               <HiUserAdd aria-hidden />
               {t('membersPage.addManually', 'Crear manualmente')}
+            </button>
+            <button
+              type="button"
+              className={`add-member-modal-tab ${tab === TAB.link ? 'is-active' : ''}`}
+              onClick={() => setTab(TAB.link)}
+            >
+              <HiLink aria-hidden />
+              {t('membersPage.addByLink', 'Por enlace')}
             </button>
           </div>
 
@@ -165,7 +164,7 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
                 member={null}
                 token={token}
                 onCreate={handleCreateMember}
-                onClose={() => { setTab(TAB.link); setError('') }}
+                onClose={() => { setTab(TAB.manual); setError('') }}
                 loading={loading}
                 error={error}
                 embedded

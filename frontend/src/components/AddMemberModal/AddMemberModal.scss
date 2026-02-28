@@ -40,16 +40,9 @@
 .add-member-modal-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 1.5rem;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
   border-bottom: 1px solid v.$admin-border;
-
-  h2 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: v.$admin-text;
-    margin: 0;
-  }
 }
 
 .add-member-modal-close {
