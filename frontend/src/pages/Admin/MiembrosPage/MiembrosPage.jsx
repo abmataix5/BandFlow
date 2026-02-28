@@ -19,6 +19,7 @@ import {
   HiUserAdd,
   HiBadgeCheck,
   HiFilter,
+  HiDownload,
 } from 'react-icons/hi'
 import InstrumentIcon from '../../../components/InstrumentIcon/InstrumentIcon'
 import MemberEditModal from '../../../components/MemberEditModal/MemberEditModal'
@@ -55,6 +56,60 @@ function formatTenure(years, months, t) {
   if (years > 0) return t('membersPage.tenureYears', { count: years })
   if (months > 0) return t('membersPage.tenureMonths', { count: months })
   return t('membersPage.tenureMonths', { count: 1 })
+}
+
+function escapeCsvCell(value) {
+  if (value == null || value === '') return ''
+  const str = String(value)
+  if (/[",\n\r]/.test(str)) return `"${str.replace(/"/g, '""')}"`
+  return str
+}
+
+function exportMembersToCsv(members, t) {
+  const headers = [
+    t('membersPage.csvName'),
+    t('membersPage.csvEmail'),
+    t('membersPage.csvPhone'),
+    t('membersPage.csvRole'),
+    t('membersPage.csvStatus'),
+    t('membersPage.csvInstruments'),
+    t('membersPage.csvLevel'),
+    t('membersPage.csvMembershipSince'),
+    t('membersPage.csvLeaveUntil'),
+    t('membersPage.csvStageName'),
+    t('membersPage.csvTenure'),
+    t('membersPage.csvJoinedAt'),
+  ]
+  const rows = members.map((m) => {
+    const roleLabel = m.role === 'owner' ? t('membersPage.roleOwner') : m.role === 'admin' ? t('membersPage.roleAdmin') : t('membersPage.roleMember')
+    const statusLabel = m.status === 'active' ? t('membersPage.statusActive') : m.status === 'inactive' ? t('membersPage.statusInactive') : t('membersPage.statusOnLeave')
+    const levelLabel = m.level === 'amateur' ? t('membersPage.levelAmateur') : m.level === 'amateur_plus' ? t('membersPage.levelAmateurPlus') : (m.level === 'profesional' || m.level === 'professional') ? t('membersPage.levelProfesional') : m.level || ''
+    const instrumentsStr = (m.instruments || []).map((i) => `${i.name}${i.is_primary ? ' ★' : ''}`).join('; ')
+    const tenureStr = formatTenure(m.tenure_years, m.tenure_months, t) || ''
+    return [
+      escapeCsvCell(m.name),
+      escapeCsvCell(m.email),
+      escapeCsvCell(m.phone),
+      escapeCsvCell(roleLabel),
+      escapeCsvCell(statusLabel),
+      escapeCsvCell(instrumentsStr),
+      escapeCsvCell(levelLabel),
+      escapeCsvCell(m.membership_since),
+      escapeCsvCell(m.leave_until),
+      escapeCsvCell(m.stage_name),
+      escapeCsvCell(tenureStr),
+      escapeCsvCell(m.joined_at),
+    ]
+  })
+  const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n')
+  const bom = '\uFEFF'
+  const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `miembros-${new Date().toISOString().slice(0, 10)}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 export default function MiembrosPage() {
@@ -209,16 +264,29 @@ export default function MiembrosPage() {
           </div>
 
           <div className="miembros-toolbar">
-            {isAdmin && (
-              <button
-                type="button"
-                className="miembros-add-btn"
-                onClick={() => setShowAddMemberModal(true)}
-              >
-                <HiUserAdd aria-hidden />
-                <span>{t('membersPage.addMember')}</span>
-              </button>
-            )}
+            <div className="miembros-toolbar-actions">
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="miembros-add-btn"
+                  onClick={() => setShowAddMemberModal(true)}
+                >
+                  <HiUserAdd aria-hidden />
+                  <span>{t('membersPage.addMember')}</span>
+                </button>
+              )}
+              {members.length > 0 && (
+                <button
+                  type="button"
+                  className="miembros-export-btn"
+                  onClick={() => exportMembersToCsv(members, t)}
+                  title={t('membersPage.exportCsv')}
+                >
+                  <HiDownload aria-hidden />
+                  <span>{t('membersPage.exportCsv')}</span>
+                </button>
+              )}
+            </div>
             {members.length > 0 && (
               <div className="miembros-filters">
                 <HiFilter className="miembros-filters-icon" aria-hidden />

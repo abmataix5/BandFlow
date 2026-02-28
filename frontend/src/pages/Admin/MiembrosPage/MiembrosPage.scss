@@ -113,6 +113,13 @@
   }
 }
 
+.miembros-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .miembros-add-btn {
   display: inline-flex;
   align-items: center;
@@ -129,6 +136,31 @@
 
   &:hover {
     background: v.$admin-accent-hover;
+  }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.miembros-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: white;
+  background: v.$admin-success;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  transition: background 0.15s ease, filter 0.15s ease;
+
+  &:hover {
+    background: v.$admin-success;
+    filter: brightness(1.1);
   }
 
   svg {
