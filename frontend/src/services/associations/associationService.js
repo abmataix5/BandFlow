@@ -51,6 +51,7 @@ export async function createMember(token, associationIdOrSlug, data) {
     status: data.status || undefined,
     stage_name: data.stage_name?.trim() || undefined,
     level: data.level || undefined,
+    payment_percentage: data.payment_percentage ?? 100,
     membership_since: data.membership_since || undefined,
     leave_until: data.leave_until || undefined,
     instruments: data.instruments?.map((i) => ({ id: i.id, is_primary: i.is_primary })) || undefined,

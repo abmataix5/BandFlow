@@ -41,6 +41,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
   const [status, setStatus] = useState('active')
   const [stageName, setStageName] = useState('')
   const [level, setLevel] = useState('')
+  const [paymentPercentage, setPaymentPercentage] = useState(100)
   const [membershipSince, setMembershipSince] = useState('')
   const [leaveUntil, setLeaveUntil] = useState('')
   const [instruments, setInstruments] = useState([])
@@ -67,6 +68,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
       setStatus(member.status || 'active')
       setStageName(member.stage_name || '')
       setLevel(member.level || '')
+      setPaymentPercentage(member.payment_percentage ?? 100)
       setMembershipSince(member.membership_since || '')
       setLeaveUntil(member.leave_until || '')
       setSelectedInstruments((member.instruments || []).map((i) => ({ id: i.id, name: i.name, family: i.family, is_primary: i.is_primary })))
@@ -79,6 +81,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
       setStatus('active')
       setStageName('')
       setLevel('')
+      setPaymentPercentage(100)
       setMembershipSince('')
       setLeaveUntil('')
       setSelectedInstruments([])
@@ -175,6 +178,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
       status,
       stage_name: stageName.trim() || null,
       level: level || null,
+      payment_percentage: paymentPercentage,
       membership_since: membershipSince || null,
       leave_until: status === 'on_leave' && leaveUntil ? leaveUntil : null,
       instruments: selectedInstruments.map((s) => ({ id: s.id, is_primary: s.is_primary })),
@@ -188,6 +192,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
         status: data.status,
         stage_name: data.stage_name,
         level: data.level,
+        payment_percentage: data.payment_percentage,
         membership_since: data.membership_since,
         leave_until: data.leave_until,
         instruments: data.instruments,
@@ -304,6 +309,32 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                         <option value="amateur_plus">{t('membersPage.levelAmateurPlus')}</option>
                         <option value="profesional">{t('membersPage.levelProfesional')}</option>
                       </select>
+                    </div>
+                  </div>
+                  <div className="member-edit-modal-field">
+                    <label htmlFor="member-payment-percentage">{t('membersPage.paymentPercentage')}</label>
+                    <div className="member-edit-modal-payment-wrap">
+                      <div className="member-edit-modal-input-wrap member-edit-modal-input-wrap--payment">
+                        <span className="member-edit-modal-field-icon member-edit-modal-currency-icon" aria-hidden>€</span>
+                        <input
+                          id="member-payment-percentage"
+                          type="number"
+                          min={0}
+                          max={100}
+                          value={paymentPercentage}
+                          onChange={(e) => {
+                            const v = e.target.value === '' ? 100 : Math.max(0, Math.min(100, Number(e.target.value)))
+                            setPaymentPercentage(v)
+                          }}
+                          placeholder={t('membersPage.paymentPercentagePlaceholder', '0-100')}
+                        />
+                        <span className="member-edit-modal-payment-suffix">%</span>
+                      </div>
+                      <div className="member-edit-modal-payment-presets">
+                        <button type="button" onClick={() => setPaymentPercentage(50)}>50%</button>
+                        <button type="button" onClick={() => setPaymentPercentage(75)}>75%</button>
+                        <button type="button" onClick={() => setPaymentPercentage(100)}>100%</button>
+                      </div>
                     </div>
                   </div>
                   <div className="member-edit-modal-field">

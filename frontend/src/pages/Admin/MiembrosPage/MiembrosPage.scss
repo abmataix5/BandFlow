@@ -542,6 +542,16 @@
   color: v.$admin-text-subtle;
 }
 
+.miembros-card-detail-label {
+  color: v.$admin-text-subtle;
+  font-size: 0.8125rem;
+}
+
+.miembros-card-payment-badge {
+  font-weight: 600;
+  color: v.$admin-accent;
+}
+
 .miembros-instruments {
   display: flex;
   flex-wrap: wrap;

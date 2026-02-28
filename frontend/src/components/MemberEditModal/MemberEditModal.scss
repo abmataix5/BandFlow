@@ -449,6 +449,71 @@
   flex-shrink: 0;
 }
 
+// ─── Porcentaje de cobro (input + presets) ─────────────────────────────────
+.member-edit-modal-payment-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.member-edit-modal-input-wrap--payment {
+  display: flex;
+  align-items: center;
+
+  input {
+    width: 3.5rem;
+    padding: 0.5rem 0.25rem 0.5rem 0;
+    border: none;
+    background: transparent;
+    font-size: 0.9375rem;
+    color: v.$admin-text;
+    font-family: inherit;
+
+    &:focus {
+      outline: none;
+    }
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  }
+}
+
+.member-edit-modal-currency-icon {
+  font-size: 1rem;
+  font-weight: 600;
+  color: v.$admin-accent;
+}
+
+.member-edit-modal-payment-suffix {
+  font-size: 0.9375rem;
+  color: v.$admin-text-muted;
+  margin-left: 0.125rem;
+}
+
+.member-edit-modal-payment-presets {
+  display: flex;
+  gap: 0.25rem;
+
+  button {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: v.$admin-text-muted;
+    background: v.$admin-bg-surface;
+    border: 1px solid v.$admin-border;
+    border-radius: v.$admin-radius-sm;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      color: v.$admin-accent;
+      border-color: v.$admin-accent;
+    }
+  }
+}
+
 // ─── DatePicker (react-datepicker) ───────────────────────────────────────
 .member-edit-modal-input-wrap--datepicker {
   padding: 0.375rem 0.75rem;

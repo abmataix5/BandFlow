@@ -74,6 +74,7 @@ function exportMembersToCsv(members, t) {
     t('membersPage.csvStatus'),
     t('membersPage.csvInstruments'),
     t('membersPage.csvLevel'),
+    t('membersPage.csvPaymentPercentage'),
     t('membersPage.csvMembershipSince'),
     t('membersPage.csvLeaveUntil'),
     t('membersPage.csvStageName'),
@@ -94,6 +95,7 @@ function exportMembersToCsv(members, t) {
       escapeCsvCell(statusLabel),
       escapeCsvCell(instrumentsStr),
       escapeCsvCell(levelLabel),
+      escapeCsvCell(`${m.payment_percentage ?? 100}%`),
       escapeCsvCell(m.membership_since),
       escapeCsvCell(m.leave_until),
       escapeCsvCell(m.stage_name),
@@ -461,6 +463,11 @@ export default function MiembrosPage() {
                         </div>
                       </>
                     )}
+                    <span className="miembros-card-detail-sep" aria-hidden>·</span>
+                    <div className="miembros-card-detail">
+                      <span className="miembros-card-detail-label">{t('membersPage.paymentPercentage')}:</span>
+                      <span className="miembros-card-payment-badge">{(member.payment_percentage ?? 100)}%</span>
+                    </div>
                   </div>
                 </article>
               ))}

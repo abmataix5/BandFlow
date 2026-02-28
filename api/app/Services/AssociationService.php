@@ -201,7 +201,7 @@ class AssociationService
             $au->update(['role' => $newRole]);
         }
 
-        $memberFillable = ['status', 'stage_name', 'level', 'membership_since', 'leave_until'];
+        $memberFillable = ['status', 'stage_name', 'level', 'payment_percentage', 'membership_since', 'leave_until'];
         foreach ($memberFillable as $field) {
             if (array_key_exists($field, $data)) {
                 $val = $data[$field];
@@ -210,6 +210,9 @@ class AssociationService
                 }
                 if ($field === 'level') {
                     $val = $this->validLevel($val);
+                }
+                if ($field === 'payment_percentage') {
+                    $val = $val !== null && $val !== '' ? max(0, min(100, (int) $val)) : 100;
                 }
                 $member->{$field} = $val;
             }
@@ -302,10 +305,13 @@ class AssociationService
             $memberStatus = Member::STATUS_ACTIVE;
         }
 
+        $paymentPct = isset($data['payment_percentage']) ? max(0, min(100, (int) $data['payment_percentage'])) : 100;
+
         $member = Member::create([
             'association_user_id' => $au->id,
             'stage_name'          => $data['stage_name'] ?? null,
             'level'               => $this->validLevel($data['level'] ?? null),
+            'payment_percentage'  => (int) $paymentPct,
             'membership_since'    => ! empty($data['membership_since']) ? $data['membership_since'] : null,
             'status'              => $memberStatus,
             'leave_until'         => ($memberStatus === Member::STATUS_ON_LEAVE && ! empty($data['leave_until']))

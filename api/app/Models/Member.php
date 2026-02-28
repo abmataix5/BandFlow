@@ -21,14 +21,16 @@ class Member extends Model
         'association_user_id',
         'stage_name',
         'level',
+        'payment_percentage',
         'membership_since',
         'status',
         'leave_until',
     ];
 
     protected $casts = [
-        'leave_until'      => 'date',
-        'membership_since' => 'date',
+        'leave_until'         => 'date',
+        'membership_since'   => 'date',
+        'payment_percentage' => 'integer',
     ];
 
     public function isActive(): bool
