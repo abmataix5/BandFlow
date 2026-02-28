@@ -13,15 +13,22 @@ class Member extends Model
     public const STATUS_INACTIVE = 'inactive';
     public const STATUS_ON_LEAVE = 'on_leave';
 
+    public const LEVEL_AMATEUR = 'amateur';
+    public const LEVEL_AMATEUR_PLUS = 'amateur_plus';
+    public const LEVEL_PROFESIONAL = 'profesional';
+
     protected $fillable = [
         'association_user_id',
         'stage_name',
+        'level',
+        'membership_since',
         'status',
         'leave_until',
     ];
 
     protected $casts = [
-        'leave_until' => 'date',
+        'leave_until'      => 'date',
+        'membership_since' => 'date',
     ];
 
     public function isActive(): bool

@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import DatePicker from 'react-datepicker'
+import { es, enUS, ca } from 'date-fns/locale'
+import { format, parseISO, isValid } from 'date-fns'
 import {
   HiX,
   HiStar,
@@ -12,12 +15,24 @@ import {
   HiStatusOnline,
   HiCalendar,
 } from 'react-icons/hi'
+import InstrumentIcon from '../InstrumentIcon/InstrumentIcon'
 import { fetchInstruments } from '../../services/instruments/instrumentService'
+import 'react-datepicker/dist/react-datepicker.css'
 import './MemberEditModal.scss'
+
+const LOCALE_MAP = { es, en: enUS, ca }
 
 export default function MemberEditModal({ member, onClose, onSave, onCreate, loading, error, token, embedded }) {
   const isCreate = !member
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const dateLocale = LOCALE_MAP[i18n.language] || es
+
+  const toDate = (str) => {
+    if (!str) return null
+    const d = typeof str === 'string' ? parseISO(str) : str
+    return isValid(d) ? d : null
+  }
+  const toYmd = (d) => (d ? format(d, 'yyyy-MM-dd') : '')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
@@ -25,6 +40,8 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
   const [role, setRole] = useState('member')
   const [status, setStatus] = useState('active')
   const [stageName, setStageName] = useState('')
+  const [level, setLevel] = useState('')
+  const [membershipSince, setMembershipSince] = useState('')
   const [leaveUntil, setLeaveUntil] = useState('')
   const [instruments, setInstruments] = useState([])
   const [selectedInstruments, setSelectedInstruments] = useState([])
@@ -49,8 +66,10 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
       setRole(member.role === 'owner' ? 'owner' : ['admin'].includes(member.role) ? 'admin' : 'member')
       setStatus(member.status || 'active')
       setStageName(member.stage_name || '')
+      setLevel(member.level || '')
+      setMembershipSince(member.membership_since || '')
       setLeaveUntil(member.leave_until || '')
-      setSelectedInstruments((member.instruments || []).map((i) => ({ id: i.id, name: i.name, is_primary: i.is_primary })))
+      setSelectedInstruments((member.instruments || []).map((i) => ({ id: i.id, name: i.name, family: i.family, is_primary: i.is_primary })))
     } else {
       setFirstName('')
       setLastName('')
@@ -59,6 +78,8 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
       setRole('member')
       setStatus('active')
       setStageName('')
+      setLevel('')
+      setMembershipSince('')
       setLeaveUntil('')
       setSelectedInstruments([])
     }
@@ -103,7 +124,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
 
   const handleAddInstrument = (inst) => {
     if (!inst || selectedInstruments.some((s) => s.id === inst.id)) return
-    setSelectedInstruments((prev) => [...prev, { id: inst.id, name: inst.name, is_primary: prev.length === 0 }])
+    setSelectedInstruments((prev) => [...prev, { id: inst.id, name: inst.name, family: inst.family, is_primary: prev.length === 0 }])
     setInstrumentSearch('')
     setInstrumentDropdownOpen(false)
   }
@@ -153,6 +174,8 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
       role,
       status,
       stage_name: stageName.trim() || null,
+      level: level || null,
+      membership_since: membershipSince || null,
       leave_until: status === 'on_leave' && leaveUntil ? leaveUntil : null,
       instruments: selectedInstruments.map((s) => ({ id: s.id, is_primary: s.is_primary })),
     }
@@ -164,6 +187,8 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
         role: data.role,
         status: data.status,
         stage_name: data.stage_name,
+        level: data.level,
+        membership_since: data.membership_since,
         leave_until: data.leave_until,
         instruments: data.instruments,
       })
@@ -268,6 +293,40 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                     />
                   </div>
                 </div>
+                <div className="member-edit-modal-row">
+                  <div className="member-edit-modal-field">
+                    <label htmlFor="member-level">{t('membersPage.level')}</label>
+                    <div className="member-edit-modal-input-wrap">
+                      <HiBadgeCheck className="member-edit-modal-field-icon" aria-hidden />
+                      <select id="member-level" value={level} onChange={(e) => setLevel(e.target.value)}>
+                        <option value="">{t('membersPage.levelPlaceholder')}</option>
+                        <option value="amateur">{t('membersPage.levelAmateur')}</option>
+                        <option value="amateur_plus">{t('membersPage.levelAmateurPlus')}</option>
+                        <option value="profesional">{t('membersPage.levelProfesional')}</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="member-edit-modal-field">
+                    <label htmlFor="member-membership-since">{t('membersPage.membershipSince')}</label>
+                    <div className="member-edit-modal-input-wrap member-edit-modal-input-wrap--datepicker">
+                      <HiCalendar className="member-edit-modal-field-icon" aria-hidden />
+                      <DatePicker
+                        id="member-membership-since"
+                        selected={toDate(membershipSince)}
+                        onChange={(d) => setMembershipSince(toYmd(d))}
+                        locale={dateLocale}
+                        dateFormat="dd/MM/yyyy"
+                        placeholderText={t('membersPage.membershipSincePlaceholder', 'Seleccionar fecha')}
+                        className="member-edit-modal-date-input"
+                        popperClassName="member-edit-datepicker-popper"
+                        showMonthDropdown
+                        showYearDropdown
+                        dropdownMode="select"
+                        maxDate={new Date()}
+                      />
+                    </div>
+                  </div>
+                </div>
                 <div className="member-edit-modal-field member-edit-modal-field--instruments">
                   <label>{t('membersPage.instruments')}</label>
             <div className="member-edit-modal-instruments" ref={instrumentDropdownRef}>
@@ -316,6 +375,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
               <div className="member-edit-modal-instruments-list">
                 {selectedInstruments.map((s) => (
                   <span key={s.id} className="member-edit-modal-instrument-chip">
+                    <InstrumentIcon family={s.family} className="member-edit-modal-instrument-chip-icon" />
                     <button
                       type="button"
                       className={`member-edit-modal-chip-primary ${s.is_primary ? 'is-primary' : ''}`}
@@ -376,13 +436,21 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                 {status === 'on_leave' && (
                   <div className="member-edit-modal-field">
                     <label htmlFor="member-leave">{t('membersPage.leaveUntilLabel')}</label>
-                    <div className="member-edit-modal-input-wrap">
+                    <div className="member-edit-modal-input-wrap member-edit-modal-input-wrap--datepicker">
                       <HiCalendar className="member-edit-modal-field-icon" aria-hidden />
-                      <input
+                      <DatePicker
                         id="member-leave"
-                        type="date"
-                        value={leaveUntil}
-                        onChange={(e) => setLeaveUntil(e.target.value)}
+                        selected={toDate(leaveUntil)}
+                        onChange={(d) => setLeaveUntil(toYmd(d))}
+                        locale={dateLocale}
+                        dateFormat="dd/MM/yyyy"
+                        placeholderText={t('membersPage.leaveUntilPlaceholder', 'Seleccionar fecha')}
+                        className="member-edit-modal-date-input"
+                        popperClassName="member-edit-datepicker-popper"
+                        showMonthDropdown
+                        showYearDropdown
+                        dropdownMode="select"
+                        minDate={new Date()}
                       />
                     </div>
                   </div>
@@ -390,7 +458,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
 
                 {member?.joined_at && (
                   <div className="member-edit-modal-field member-edit-modal-field--readonly">
-                    <label>{t('membersPage.joinedAt')}</label>
+                    <label>{t('membersPage.platformJoinedAt')}</label>
                     <div className="member-edit-modal-input-wrap member-edit-modal-input-wrap--readonly">
                       <HiCalendar className="member-edit-modal-field-icon" aria-hidden />
                       <span className="member-edit-modal-readonly">

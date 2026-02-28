@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
@@ -7,6 +7,7 @@ import {
   updateMember,
   deleteMember,
 } from '../../../services/associations/associationService'
+import { fetchInstruments } from '../../../services/instruments/instrumentService'
 import {
   HiMail,
   HiPhone,
@@ -15,11 +16,15 @@ import {
   HiPause,
   HiPencil,
   HiTrash,
-  HiCollection,
   HiUserAdd,
+  HiBadgeCheck,
+  HiFilter,
 } from 'react-icons/hi'
+import InstrumentIcon from '../../../components/InstrumentIcon/InstrumentIcon'
 import MemberEditModal from '../../../components/MemberEditModal/MemberEditModal'
 import AddMemberModal from '../../../components/AddMemberModal/AddMemberModal'
+import TenureMedal, { getTenureTier } from '../../../components/TenureMedal/TenureMedal'
+import '../../../components/TenureMedal/TenureMedal.scss'
 import './MiembrosPage.scss'
 
 function formatDate(str, locale = 'es') {
@@ -44,6 +49,14 @@ function getInitials(name) {
   return (parts[0][0] || '?').toUpperCase()
 }
 
+function formatTenure(years, months, t) {
+  if (years == null && months == null) return null
+  if (years > 0 && months > 0) return t('membersPage.tenureYearsMonths', { years, months })
+  if (years > 0) return t('membersPage.tenureYears', { count: years })
+  if (months > 0) return t('membersPage.tenureMonths', { count: months })
+  return t('membersPage.tenureMonths', { count: 1 })
+}
+
 export default function MiembrosPage() {
   const { t, i18n } = useTranslation()
   const { currentAssociation } = useAssociation()
@@ -56,8 +69,18 @@ export default function MiembrosPage() {
   const [modalLoading, setModalLoading] = useState(false)
   const [modalError, setModalError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
+  const [instruments, setInstruments] = useState([])
+  const [filterName, setFilterName] = useState('')
+  const [filterInstrument, setFilterInstrument] = useState('')
+  const [filterTenure, setFilterTenure] = useState('')
 
   const isAdmin = ['admin', 'owner'].includes(currentAssociation?.role)
+
+  useEffect(() => {
+    if (token) {
+      fetchInstruments(token).then(setInstruments).catch(() => setInstruments([]))
+    }
+  }, [token])
 
   const loadMembers = () => {
     if (!currentAssociation || !token) return
@@ -75,6 +98,18 @@ export default function MiembrosPage() {
   useEffect(loadMembers, [currentAssociation?.id, currentAssociation?.slug, token])
 
   const { summary, members } = data
+
+  const filteredMembers = useMemo(() => {
+    return members.filter((member) => {
+      const nameMatch = !filterName.trim() || (member.name || '').toLowerCase().includes(filterName.trim().toLowerCase())
+      const instrumentMatch = !filterInstrument || (member.instruments || []).some((i) => String(i.id) === filterInstrument)
+      const tenureMatch = !filterTenure || (() => {
+        const tier = getTenureTier(member.tenure_years, member.tenure_months)
+        return tier === filterTenure
+      })()
+      return nameMatch && instrumentMatch && tenureMatch
+    })
+  }, [members, filterName, filterInstrument, filterTenure])
 
   const getStatusLabel = (status) => {
     if (status === 'active') return t('membersPage.statusActive')
@@ -173,8 +208,8 @@ export default function MiembrosPage() {
             </div>
           </div>
 
-          {isAdmin && (
-            <div className="miembros-toolbar">
+          <div className="miembros-toolbar">
+            {isAdmin && (
               <button
                 type="button"
                 className="miembros-add-btn"
@@ -183,8 +218,57 @@ export default function MiembrosPage() {
                 <HiUserAdd aria-hidden />
                 <span>{t('membersPage.addMember')}</span>
               </button>
-            </div>
-          )}
+            )}
+            {members.length > 0 && (
+              <div className="miembros-filters">
+                <HiFilter className="miembros-filters-icon" aria-hidden />
+                <input
+                  type="text"
+                  className="miembros-filter-input"
+                  placeholder={t('membersPage.filterByName')}
+                  value={filterName}
+                  onChange={(e) => setFilterName(e.target.value)}
+                  aria-label={t('membersPage.filterByName')}
+                />
+                <select
+                  className="miembros-filter-select"
+                  value={filterInstrument}
+                  onChange={(e) => setFilterInstrument(e.target.value)}
+                  aria-label={t('membersPage.filterByInstrument')}
+                >
+                  <option value="">{t('membersPage.filterInstrumentAll')}</option>
+                  {instruments.map((inst) => (
+                    <option key={inst.id} value={inst.id}>{inst.name}</option>
+                  ))}
+                </select>
+                <select
+                  className="miembros-filter-select"
+                  value={filterTenure}
+                  onChange={(e) => setFilterTenure(e.target.value)}
+                  aria-label={t('membersPage.filterByTenure')}
+                >
+                  <option value="">{t('membersPage.filterTenureAll')}</option>
+                  <option value="bronze">{t('membersPage.tenureBadge.bronze')}</option>
+                  <option value="silver">{t('membersPage.tenureBadge.silver')}</option>
+                  <option value="gold">{t('membersPage.tenureBadge.gold')}</option>
+                  <option value="platinum">{t('membersPage.tenureBadge.platinum')}</option>
+                </select>
+                {(filterName || filterInstrument || filterTenure) && (
+                  <button
+                    type="button"
+                    className="miembros-filter-clear"
+                    onClick={() => {
+                      setFilterName('')
+                      setFilterInstrument('')
+                      setFilterTenure('')
+                    }}
+                  >
+                    {t('membersPage.filterClear')}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
 
           {members.length === 0 ? (
             <div className="miembros-empty">
@@ -194,81 +278,122 @@ export default function MiembrosPage() {
               <p className="miembros-empty-title">{t('membersPage.emptyTitle')}</p>
               <p className="miembros-empty-desc">{t('membersPage.empty')}</p>
             </div>
+          ) : filteredMembers.length === 0 ? (
+            <div className="miembros-empty miembros-empty--filtered">
+              <p className="miembros-empty-title">{t('membersPage.filterNoResults')}</p>
+              <p className="miembros-empty-desc">{t('membersPage.filterNoResultsDesc')}</p>
+              <button
+                type="button"
+                className="miembros-filter-clear miembros-filter-clear--block"
+                onClick={() => {
+                  setFilterName('')
+                  setFilterInstrument('')
+                  setFilterTenure('')
+                }}
+              >
+                {t('membersPage.filterClear')}
+              </button>
+            </div>
           ) : (
             <div className="miembros-list">
-              {members.map((member) => (
+              {filteredMembers.map((member) => (
                 <article key={member.id} className="miembros-card">
-                  <div className="miembros-card-avatar" aria-hidden>
-                    {getInitials(member.name)}
-                  </div>
-                  <div className="miembros-card-body">
-                    <div className="miembros-card-header">
-                      <h3 className="miembros-card-name">{member.name}</h3>
-                      <div className="miembros-card-badges">
-                        <span className={`miembros-role miembros-role--${member.role === 'owner' ? 'owner' : member.role}`}>
-                          {member.role === 'owner' ? t('membersPage.roleOwner') : member.role === 'admin' ? t('membersPage.roleAdmin') : t('membersPage.roleMember')}
-                        </span>
-                        <span className={`miembros-status miembros-status--${member.status}`}>
-                          {getStatusLabel(member.status)}
-                          {member.status === 'on_leave' && member.leave_until && (
-                            <>
-                              {' · '}
-                              <span className="miembros-status-date">
-                                {t('membersPage.leaveUntil', { date: formatDate(member.leave_until, i18n.language) })}
-                              </span>
-                            </>
-                          )}
-                        </span>
+                  <div className="miembros-card-row miembros-card-row--primary">
+                    <div className="miembros-card-identity">
+                      <div className="miembros-card-avatar" aria-hidden>
+                        {getInitials(member.name)}
+                      </div>
+                      <div className="miembros-card-identity-text">
+                        <h3 className="miembros-card-name">{member.name}</h3>
+                        <div className="miembros-card-badges">
+                          <span className={`miembros-role miembros-role--${member.role === 'owner' ? 'owner' : member.role}`}>
+                            {member.role === 'owner' ? t('membersPage.roleOwner') : member.role === 'admin' ? t('membersPage.roleAdmin') : t('membersPage.roleMember')}
+                          </span>
+                          <span className={`miembros-status miembros-status--${member.status}`}>
+                            {getStatusLabel(member.status)}
+                            {member.status === 'on_leave' && member.leave_until && (
+                              <>
+                                {' · '}
+                                <span className="miembros-status-date">
+                                  {t('membersPage.leaveUntil', { date: formatDate(member.leave_until, i18n.language) })}
+                                </span>
+                              </>
+                            )}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    <div className="miembros-card-details">
-                      <div className="miembros-card-detail">
-                        <HiMail className="miembros-card-detail-icon" aria-hidden />
-                        <span>{member.email}</span>
+                    {member.instruments?.length > 0 && (
+                      <div className="miembros-card-instruments">
+                        {member.instruments.map((i) => (
+                          <span key={i.id} className={`miembros-instrument-tag ${i.is_primary ? 'is-primary' : ''}`}>
+                            <InstrumentIcon family={i.family} className="miembros-instrument-tag-icon" />
+                            {i.name}
+                            {i.is_primary && ' ★'}
+                          </span>
+                        ))}
                       </div>
-                      {member.phone && (
+                    )}
+                    {(member.tenure_years != null || member.tenure_months != null) && (
+                      <div className="miembros-card-tenure">
+                        <TenureMedal
+                          years={member.tenure_years}
+                          months={member.tenure_months}
+                          size={28}
+                          title={`${t('membersPage.tenureBadge.' + getTenureTier(member.tenure_years, member.tenure_months) + '')} · ${formatTenure(member.tenure_years, member.tenure_months, t)}`}
+                        />
+                        <span className="miembros-card-tenure-text">
+                          {formatTenure(member.tenure_years, member.tenure_months, t)}
+                        </span>
+                      </div>
+                    )}
+                    {isAdmin && (
+                      <div className="miembros-card-actions">
+                        <button
+                          type="button"
+                          className="miembros-action-btn miembros-action-btn--edit"
+                          onClick={() => handleEdit(member)}
+                          title={t('membersPage.edit')}
+                          aria-label={t('membersPage.edit')}
+                        >
+                          <HiPencil />
+                        </button>
+                        <button
+                          type="button"
+                          className="miembros-action-btn miembros-action-btn--delete"
+                          onClick={() => handleDelete(member)}
+                          title={t('membersPage.delete')}
+                          aria-label={t('membersPage.delete')}
+                        >
+                          <HiTrash />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="miembros-card-row miembros-card-row--secondary">
+                    <div className="miembros-card-detail">
+                      <HiMail className="miembros-card-detail-icon" aria-hidden />
+                      <span>{member.email}</span>
+                    </div>
+                    {member.phone && (
+                      <>
+                        <span className="miembros-card-detail-sep" aria-hidden>·</span>
                         <div className="miembros-card-detail">
                           <HiPhone className="miembros-card-detail-icon" aria-hidden />
                           <span>{member.phone}</span>
                         </div>
-                      )}
-                      {member.instruments?.length > 0 && (
-                        <div className="miembros-card-detail miembros-card-detail--instruments">
-                          <HiCollection className="miembros-card-detail-icon" aria-hidden />
-                          <span className="miembros-instruments">
-                            {member.instruments.map((i) => (
-                              <span key={i.id} className={`miembros-instrument-tag ${i.is_primary ? 'is-primary' : ''}`}>
-                                {i.name}
-                                {i.is_primary && ' ★'}
-                              </span>
-                            ))}
-                          </span>
+                      </>
+                    )}
+                    {member.level && (
+                      <>
+                        <span className="miembros-card-detail-sep" aria-hidden>·</span>
+                        <div className="miembros-card-detail">
+                          <HiBadgeCheck className="miembros-card-detail-icon" aria-hidden />
+                          <span>{member.level === 'amateur' ? t('membersPage.levelAmateur') : member.level === 'amateur_plus' ? t('membersPage.levelAmateurPlus') : t('membersPage.levelProfesional')}</span>
                         </div>
-                      )}
-                    </div>
+                      </>
+                    )}
                   </div>
-                  {isAdmin && (
-                    <div className="miembros-card-actions">
-                      <button
-                        type="button"
-                        className="miembros-action-btn miembros-action-btn--edit"
-                        onClick={() => handleEdit(member)}
-                        title={t('membersPage.edit')}
-                        aria-label={t('membersPage.edit')}
-                      >
-                        <HiPencil />
-                      </button>
-                      <button
-                        type="button"
-                        className="miembros-action-btn miembros-action-btn--delete"
-                        onClick={() => handleDelete(member)}
-                        title={t('membersPage.delete')}
-                        aria-label={t('membersPage.delete')}
-                      >
-                        <HiTrash />
-                      </button>
-                    </div>
-                  )}
                 </article>
               ))}
             </div>

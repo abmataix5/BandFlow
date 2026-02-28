@@ -34,8 +34,83 @@
 // ─── Toolbar ───────────────────────────────────────────────────────
 .miembros-toolbar {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.25rem;
+}
+
+// ─── Filtros ───────────────────────────────────────────────────────
+.miembros-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.miembros-filters-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: v.$admin-text-muted;
+  flex-shrink: 0;
+}
+
+.miembros-filter-input {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-surface;
+  color: v.$admin-text;
+  min-width: 10rem;
+
+  &::placeholder {
+    color: v.$admin-text-subtle;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: v.$admin-accent;
+    box-shadow: 0 0 0 2px v.$admin-accent-muted;
+  }
+}
+
+.miembros-filter-select {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-surface;
+  color: v.$admin-text;
+  cursor: pointer;
+  min-width: 8rem;
+
+  &:focus {
+    outline: none;
+    border-color: v.$admin-accent;
+  }
+}
+
+.miembros-filter-clear {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: v.$admin-text-muted;
+  background: transparent;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: v.$admin-accent;
+    border-color: v.$admin-accent;
+  }
+
+  &--block {
+    margin-top: 0.5rem;
+  }
 }
 
 .miembros-add-btn {
@@ -227,6 +302,18 @@
   line-height: 1.5;
 }
 
+.miembros-empty--filtered {
+  padding: 2rem;
+
+  .miembros-empty-icon {
+    display: none;
+  }
+
+  .miembros-empty-title {
+    margin-bottom: 0.25rem;
+  }
+}
+
 // ─── Listado ───────────────────────────────────────────────────────
 .miembros-list {
   display: flex;
@@ -236,8 +323,8 @@
 
 .miembros-card {
   display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
+  flex-direction: column;
+  gap: 0.75rem;
   padding: 1.25rem 1.5rem;
   background: v.$admin-bg-elevated;
   border: 1px solid v.$admin-border;
@@ -250,39 +337,95 @@
   }
 }
 
+// Fila principal: identidad | instrumentos | antigüedad | acciones
+.miembros-card-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+
+  &--primary {
+    gap: 1.5rem;
+  }
+
+  &--secondary {
+    padding-top: 0.75rem;
+    border-top: 1px solid v.$admin-border;
+    gap: 1.25rem 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .miembros-card-row--primary {
+    gap: 1rem;
+  }
+
+  .miembros-card-instruments {
+    flex-basis: 100%;
+  }
+
+  .miembros-card-actions {
+    margin-left: auto;
+  }
+}
+
+.miembros-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
 .miembros-card-avatar {
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 3rem;
+  height: 3rem;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, v.$admin-accent-muted 0%, rgba(2, 132, 199, 0.08) 100%);
   color: v.$admin-accent;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   border-radius: v.$admin-radius-sm;
 }
 
-.miembros-card-body {
-  flex: 1;
+.miembros-card-identity-text {
   min-width: 0;
-}
-
-.miembros-card-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-bottom: 0.75rem;
 }
 
 .miembros-card-name {
   font-size: 1.0625rem;
   font-weight: 600;
   color: v.$admin-text;
-  margin: 0;
+  margin: 0 0 0.25rem;
+}
+
+// Instrumentos en línea
+.miembros-card-instruments {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+// Antigüedad a la derecha
+.miembros-card-tenure {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.miembros-card-tenure-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: v.$admin-text-muted;
+  white-space: nowrap;
 }
 .miembros-card-badges {
   display: flex;
@@ -346,26 +489,18 @@
   opacity: 0.9;
 }
 
-.miembros-card-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
 .miembros-card-detail {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
   color: v.$admin-text-muted;
+}
 
-  &--instruments {
-    align-items: flex-start;
-
-    .miembros-card-detail-icon {
-      margin-top: 0.125rem;
-    }
-  }
+.miembros-card-detail-sep {
+  color: v.$admin-text-subtle;
+  font-weight: 300;
+  user-select: none;
 }
 
 .miembros-card-detail-icon {
@@ -382,16 +517,32 @@
 }
 
 .miembros-instrument-tag {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.6875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
   background: v.$admin-bg-surface;
-  border-radius: 6px;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
   color: v.$admin-text-muted;
+
+  .miembros-instrument-tag-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+    color: v.$admin-accent;
+  }
 
   &.is-primary {
     background: v.$admin-accent-muted;
+    border-color: rgba(2, 132, 199, 0.25);
     color: v.$admin-accent;
+
+    .miembros-instrument-tag-icon {
+      color: v.$admin-accent;
+    }
   }
 }
 

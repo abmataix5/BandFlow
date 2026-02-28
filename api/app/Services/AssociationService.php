@@ -201,12 +201,15 @@ class AssociationService
             $au->update(['role' => $newRole]);
         }
 
-        $memberFillable = ['status', 'stage_name', 'leave_until'];
+        $memberFillable = ['status', 'stage_name', 'level', 'membership_since', 'leave_until'];
         foreach ($memberFillable as $field) {
             if (array_key_exists($field, $data)) {
                 $val = $data[$field];
-                if ($field === 'leave_until' && ($val === '' || $val === null)) {
+                if (in_array($field, ['leave_until', 'membership_since'], true) && ($val === '' || $val === null)) {
                     $val = null;
+                }
+                if ($field === 'level') {
+                    $val = $this->validLevel($val);
                 }
                 $member->{$field} = $val;
             }
@@ -302,6 +305,8 @@ class AssociationService
         $member = Member::create([
             'association_user_id' => $au->id,
             'stage_name'          => $data['stage_name'] ?? null,
+            'level'               => $this->validLevel($data['level'] ?? null),
+            'membership_since'    => ! empty($data['membership_since']) ? $data['membership_since'] : null,
             'status'              => $memberStatus,
             'leave_until'         => ($memberStatus === Member::STATUS_ON_LEAVE && ! empty($data['leave_until']))
                 ? $data['leave_until']
@@ -338,6 +343,12 @@ class AssociationService
         } while (Association::where('invite_code', $code)->exists());
 
         return $code;
+    }
+
+    private function validLevel(?string $level): ?string
+    {
+        $valid = [Member::LEVEL_AMATEUR, Member::LEVEL_AMATEUR_PLUS, Member::LEVEL_PROFESIONAL];
+        return $level && in_array($level, $valid, true) ? $level : null;
     }
 
     private function ensureUniqueSlug(string $slug, ?int $excludeId = null): string

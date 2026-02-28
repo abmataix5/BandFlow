@@ -19,20 +19,33 @@ class MemberResource extends JsonResource
             'is_primary' => (bool) ($i->pivot->is_primary ?? false),
         ])->values()->all(), []);
 
+        $membershipSince = $this->membership_since;
+        $tenureYears = null;
+        $tenureMonths = null;
+        if ($membershipSince) {
+            $diff = $membershipSince->diff(now());
+            $tenureYears = $diff->y;
+            $tenureMonths = $diff->m;
+        }
+
         return [
-            'id'          => $this->id,
-            'user_id'     => $user?->id,
-            'name'        => $user?->name,
-            'first_name'  => $user?->first_name,
-            'last_name'   => $user?->last_name,
-            'email'       => $user?->email,
-            'phone'       => $user?->phone,
-            'role'        => $au?->role ?? $this->role,
-            'status'      => $this->status,
-            'leave_until' => $this->leave_until?->format('Y-m-d'),
-            'stage_name'  => $this->stage_name,
-            'joined_at'   => $au?->joined_at?->toIso8601String(),
-            'instruments' => $instruments,
+            'id'               => $this->id,
+            'user_id'          => $user?->id,
+            'name'             => $user?->name,
+            'first_name'       => $user?->first_name,
+            'last_name'        => $user?->last_name,
+            'email'            => $user?->email,
+            'phone'            => $user?->phone,
+            'role'             => $au?->role ?? $this->role,
+            'status'           => $this->status,
+            'leave_until'      => $this->leave_until?->format('Y-m-d'),
+            'stage_name'       => $this->stage_name,
+            'level'            => $this->level,
+            'membership_since' => $membershipSince?->format('Y-m-d'),
+            'tenure_years'     => $tenureYears,
+            'tenure_months'    => $tenureMonths,
+            'joined_at'        => $au?->joined_at?->toIso8601String(),
+            'instruments'      => $instruments,
         ];
     }
 }
