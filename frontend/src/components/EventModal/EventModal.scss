@@ -316,6 +316,61 @@
   }
 }
 
+.event-modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.event-modal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  background: v.$admin-bg;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  font-size: 0.8125rem;
+  color: v.$admin-text-muted;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  input[type="checkbox"] {
+    margin: 0;
+    accent-color: v.$admin-accent;
+  }
+
+  &:has(input:checked) {
+    background: v.$admin-accent-muted;
+    border-color: v.$admin-accent;
+    color: v.$admin-accent;
+  }
+
+  &--custom {
+    cursor: default;
+    padding: 0.2rem 0.5rem;
+  }
+
+  &-input {
+    width: 7rem;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.8125rem;
+    border: none;
+    background: transparent;
+    color: v.$admin-text;
+    font-family: inherit;
+
+    &::placeholder {
+      color: v.$admin-text-subtle;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
 .event-modal-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

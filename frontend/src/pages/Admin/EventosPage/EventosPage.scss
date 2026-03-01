@@ -371,6 +371,24 @@ $bp-mobile: 480px;
   }
 }
 
+.eventos-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.eventos-card-tag {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 0.2rem 0.45rem;
+  background: v.$admin-bg-surface;
+  border: 1px solid v.$admin-border;
+  border-radius: 4px;
+  color: v.$admin-text-muted;
+}
+
 .eventos-card-meta {
   display: flex;
   flex-wrap: wrap;

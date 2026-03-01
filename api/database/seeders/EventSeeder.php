@@ -46,6 +46,7 @@ class EventSeeder extends Seeder
                 'repertorio'             => $data['repertorio'] ?? null,
                 'repertorio_personalizado' => $data['repertorio_personalizado'] ?? null,
                 'descripcion'             => $data['descripcion'] ?? null,
+                'tags'                    => $data['tags'] ?? null,
                 'importe_cobrado'         => $data['importe_cobrado'] ?? null,
                 'coste_transporte'        => $data['coste_transporte'] ?? null,
                 'porcentaje_banda'        => $data['porcentaje_banda'] ?? null,
@@ -102,6 +103,7 @@ class EventSeeder extends Seeder
                 'pagado'            => true,
                 'cobrado_por_id'     => null, // se asigna en run
                 'nota_cobro'        => 'Cobro recibido el día 15. Factura emitida.',
+                'tags'              => ['entrada', 'todo_el_dia'],
                 'asignados'         => 10,
                 'estados'           => array_fill(0, 10, 'confirmado'),
             ],
@@ -122,6 +124,7 @@ class EventSeeder extends Seeder
                 'pagado'            => true,
                 'cobrado_por_id'     => null,
                 'nota_cobro'        => 'Entregado en mano por el novio.',
+                'tags'              => ['dinar', 'postdinar'],
                 'asignados'         => 8,
                 'estados'           => array_fill(0, 8, 'confirmado'),
             ],
@@ -154,6 +157,7 @@ class EventSeeder extends Seeder
                 'uniforme'          => 'verano',
                 'repertorio'        => 'personalizado',
                 'repertorio_personalizado' => 'Sevillanas y pasodobles',
+                'tags'              => ['sopar', 'postsopar'],
                 'importe_cobrado'    => 950.00,
                 'coste_transporte'   => 95.00,
                 'porcentaje_banda'   => 80.00,
@@ -175,6 +179,7 @@ class EventSeeder extends Seeder
                 'transporte'        => 'bus',
                 'uniforme'          => 'completo',
                 'repertorio'        => 'completo',
+                'tags'              => ['entrada', 'todo_el_dia'],
                 'asignados'         => 14,
             ],
             [
@@ -188,6 +193,7 @@ class EventSeeder extends Seeder
                 'repertorio'        => 'personalizado',
                 'repertorio_personalizado' => 'Programa infantil y navideño',
                 'descripcion'       => 'Actuación solidaria. Entrada libre.',
+                'tags'              => ['entrada'],
                 'asignados'         => 11,
             ],
             [
@@ -225,6 +231,7 @@ class EventSeeder extends Seeder
                 'uniforme'          => 'camiseta',
                 'repertorio'        => 'completo',
                 'descripcion'       => 'Ensayos en el escenario con luces y sonido.',
+                'tags'              => ['todo_el_dia'],
                 'asignados'         => 14,
             ],
             [

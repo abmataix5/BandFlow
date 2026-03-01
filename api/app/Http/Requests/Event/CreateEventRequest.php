@@ -26,6 +26,8 @@ class CreateEventRequest extends FormRequest
             'repertorio' => ['nullable', 'in:completo,personalizado'],
             'repertorio_personalizado' => ['nullable', 'required_if:repertorio,personalizado', 'string'],
             'descripcion' => ['nullable', 'string'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:100'],
             'members' => ['nullable', 'array'],
             'members.*.id' => ['required_with:members', 'integer', 'exists:members,id'],
             'members.*.estado' => ['nullable', 'in:confirmado,pendiente,rechazado'],

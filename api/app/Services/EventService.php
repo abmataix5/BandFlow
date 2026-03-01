@@ -75,6 +75,7 @@ class EventService
             'repertorio' => $data['repertorio'] ?? null,
             'repertorio_personalizado' => $data['repertorio_personalizado'] ?? null,
             'descripcion' => $data['descripcion'] ?? null,
+            'tags' => $data['tags'] ?? null,
         ]);
 
         if (! empty($data['members'])) {
@@ -99,6 +100,7 @@ class EventService
             'repertorio' => array_key_exists('repertorio', $data) ? $data['repertorio'] : $event->repertorio,
             'repertorio_personalizado' => array_key_exists('repertorio_personalizado', $data) ? $data['repertorio_personalizado'] : $event->repertorio_personalizado,
             'descripcion' => array_key_exists('descripcion', $data) ? $data['descripcion'] : $event->descripcion,
+            'tags' => array_key_exists('tags', $data) ? $data['tags'] : $event->tags,
             'importe_cobrado' => array_key_exists('importe_cobrado', $data) ? $data['importe_cobrado'] : $event->importe_cobrado,
             'coste_transporte' => array_key_exists('coste_transporte', $data) ? $data['coste_transporte'] : $event->coste_transporte,
             'porcentaje_banda' => array_key_exists('porcentaje_banda', $data) ? $data['porcentaje_banda'] : $event->porcentaje_banda,

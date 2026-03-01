@@ -24,6 +24,7 @@ const LOCALE_MAP = { es, en: enUS, ca }
 const TIPOS_CALLE = ['calle', 'personalizado']
 const TIPOS_CONCIERTOS_ENSAYOS = ['concierto', 'ensayo', 'personalizado']
 const TRANSPORTES = ['bus', 'coche', 'sin']
+const TAGS_PRESETS = ['entrada', 'dinar', 'sopar', 'postdinar', 'postsopar', 'todo_el_dia']
 const UNIFORMES = ['verano', 'chaqueta', 'completo', 'camiseta', 'personalizado']
 const REPERTORIOS = ['completo', 'personalizado']
 
@@ -48,6 +49,8 @@ export default function EventModal({ event, association, eventType = 'conciertos
   const [repertorio, setRepertorio] = useState('')
   const [repertorioPersonalizado, setRepertorioPersonalizado] = useState('')
   const [descripcion, setDescripcion] = useState('')
+  const [tags, setTags] = useState([])
+  const [tagPersonalizada, setTagPersonalizada] = useState('')
 
   useEffect(() => {
     if (event) {
@@ -63,6 +66,10 @@ export default function EventModal({ event, association, eventType = 'conciertos
       setRepertorio(event.repertorio || '')
       setRepertorioPersonalizado(event.repertorio_personalizado || '')
       setDescripcion(event.descripcion || '')
+      const evTags = event.tags || []
+      setTags(evTags.filter((t) => !t.startsWith('personalizada:')))
+      const custom = evTags.find((t) => t.startsWith('personalizada:'))
+      setTagPersonalizada(custom ? custom.replace(/^personalizada:/, '') : '')
     } else {
       const now = new Date()
       now.setMinutes(0, 0, 0)
@@ -78,6 +85,8 @@ export default function EventModal({ event, association, eventType = 'conciertos
       setRepertorio('')
       setRepertorioPersonalizado('')
       setDescripcion('')
+      setTags([])
+      setTagPersonalizada('')
     }
   }, [event, eventType])
 
@@ -108,6 +117,11 @@ export default function EventModal({ event, association, eventType = 'conciertos
         repertorio: repertorio || null,
         repertorio_personalizado: repertorio === 'personalizado' ? repertorioPersonalizado.trim() || null : null,
         descripcion: descripcion.trim() || null,
+        tags: (() => {
+          const arr = [...tags]
+          if (tagPersonalizada.trim()) arr.push(`personalizada:${tagPersonalizada.trim()}`)
+          return arr.length ? arr : null
+        })(),
       }
       if (isEdit) {
         await updateEvent(token, association.slug, event.id, payload)
@@ -315,6 +329,33 @@ export default function EventModal({ event, association, eventType = 'conciertos
                   />
                 </div>
               )}
+              <div className="event-modal-field">
+                <label>{t('eventsPage.tagsLabel')}</label>
+                <div className="event-modal-tags">
+                  {TAGS_PRESETS.map((k) => (
+                    <label key={k} className="event-modal-tag">
+                      <input
+                        type="checkbox"
+                        checked={tags.includes(k)}
+                        onChange={(e) => {
+                          if (e.target.checked) setTags((prev) => [...prev, k])
+                          else setTags((prev) => prev.filter((t) => t !== k))
+                        }}
+                      />
+                      <span>#{t(`eventsPage.tag${k.split('_').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('')}`)}</span>
+                    </label>
+                  ))}
+                  <div className="event-modal-tag event-modal-tag--custom">
+                    <input
+                      type="text"
+                      value={tagPersonalizada}
+                      onChange={(e) => setTagPersonalizada(e.target.value)}
+                      placeholder={t('eventsPage.tagPersonalizadaPlaceholder')}
+                      className="event-modal-tag-input"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
 

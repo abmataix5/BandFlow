@@ -41,6 +41,14 @@ const UNIFORME_LABELS = {
   camiseta: 'uniformeCamiseta',
   personalizado: 'uniformePersonalizado',
 }
+const TAG_LABELS = {
+  entrada: 'tagEntrada',
+  dinar: 'tagDinar',
+  sopar: 'tagSopar',
+  postdinar: 'tagPostdinar',
+  postsopar: 'tagPostsopar',
+  todo_el_dia: 'tagTodoElDia',
+}
 
 export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
   const { t, i18n } = useTranslation()
@@ -194,6 +202,11 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
     return t(`eventsPage.paymentMethod${(event.forma_pago || '').charAt(0).toUpperCase() + (event.forma_pago || '').slice(1)}`)
   }
 
+  const getTagLabel = (tag) => {
+    if (tag.startsWith('personalizada:')) return tag.replace(/^personalizada:/, '')
+    return t(`eventsPage.${TAG_LABELS[tag] || ''}`) || tag
+  }
+
   const weekStartsOn = 1 // Lunes
 
   const calendarDays = useMemo(() => {
@@ -269,6 +282,15 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
             </span>
           )}
         </div>
+        {event.tags?.length > 0 && (
+          <div className="eventos-card-tags">
+            {event.tags.map((tag) => (
+              <span key={tag} className="eventos-card-tag">
+                #{getTagLabel(tag)}
+              </span>
+            ))}
+          </div>
+        )}
         {isAdmin && (
           <div className="eventos-card-actions eventos-card-actions--inline">
             {isCalle && (
@@ -511,6 +533,15 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
                     </span>
                   )}
                 </div>
+                {event.tags?.length > 0 && (
+                  <div className="eventos-card-tags">
+                    {event.tags.map((tag) => (
+                      <span key={tag} className="eventos-card-tag">
+                        #{getTagLabel(tag)}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <div className="eventos-card-details">
                   {event.numero_musicos != null && (
                     <span className="eventos-card-detail eventos-card-detail--musicos">

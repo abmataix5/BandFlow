@@ -26,6 +26,8 @@ class UpdateEventRequest extends FormRequest
             'repertorio' => ['nullable', 'in:completo,personalizado'],
             'repertorio_personalizado' => ['nullable', 'required_if:repertorio,personalizado', 'string'],
             'descripcion' => ['nullable', 'string'],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:100'],
             'importe_cobrado' => ['nullable', 'numeric', 'min:0'],
             'coste_transporte' => [
                 'nullable',

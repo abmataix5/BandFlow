@@ -34,6 +34,27 @@ class Event extends Model
     public const FORMA_PAGO_EFECTIVO = 'efectivo';
     public const FORMA_PAGO_PERSONALIZADO = 'personalizado';
 
+    public const TAG_ENTRADA = 'entrada';
+    public const TAG_DINAR = 'dinar';
+    public const TAG_SOPAR = 'sopar';
+    public const TAG_POSTDINAR = 'postdinar';
+    public const TAG_POSTSOPAR = 'postsopar';
+    public const TAG_TODO_EL_DIA = 'todo_el_dia';
+    public const TAG_PERSONALIZADA = 'personalizada';
+
+    public static function tagPresets(): array
+    {
+        return [
+            self::TAG_ENTRADA,
+            self::TAG_DINAR,
+            self::TAG_SOPAR,
+            self::TAG_POSTDINAR,
+            self::TAG_POSTSOPAR,
+            self::TAG_TODO_EL_DIA,
+            self::TAG_PERSONALIZADA,
+        ];
+    }
+
     protected $fillable = [
         'association_id',
         'nombre',
@@ -48,6 +69,7 @@ class Event extends Model
         'repertorio',
         'repertorio_personalizado',
         'descripcion',
+        'tags',
         'importe_cobrado',
         'coste_transporte',
         'porcentaje_banda',
@@ -60,6 +82,7 @@ class Event extends Model
 
     protected $casts = [
         'fecha_hora' => 'datetime',
+        'tags' => 'array',
         'numero_musicos' => 'integer',
         'importe_cobrado' => 'decimal:2',
         'coste_transporte' => 'decimal:2',

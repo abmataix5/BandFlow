@@ -37,6 +37,7 @@ class EventResource extends JsonResource
             'repertorio' => $this->repertorio,
             'repertorio_personalizado' => $this->repertorio_personalizado,
             'descripcion' => $this->descripcion,
+            'tags' => $this->tags ?? [],
             'importe_cobrado' => $this->importe_cobrado ? (float) $this->importe_cobrado : null,
             'coste_transporte' => $this->coste_transporte !== null ? (float) $this->coste_transporte : null,
             'porcentaje_banda' => $this->porcentaje_banda ? (float) $this->porcentaje_banda : null,
