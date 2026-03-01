@@ -49,6 +49,7 @@ class Event extends Model
         'repertorio_personalizado',
         'descripcion',
         'importe_cobrado',
+        'coste_transporte',
         'porcentaje_banda',
         'forma_pago',
         'forma_pago_personalizado',
@@ -61,6 +62,7 @@ class Event extends Model
         'fecha_hora' => 'datetime',
         'numero_musicos' => 'integer',
         'importe_cobrado' => 'decimal:2',
+        'coste_transporte' => 'decimal:2',
         'porcentaje_banda' => 'decimal:2',
         'pagado' => 'boolean',
     ];

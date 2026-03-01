@@ -47,7 +47,13 @@ class EventService
                 $query->where('fecha_hora', '<=', Carbon::parse($params['to']));
             }
         }
-        if (! empty($params['tipo'])) {
+        if (! empty($params['tipos'])) {
+            $tipos = is_array($params['tipos']) ? $params['tipos'] : explode(',', $params['tipos']);
+            $tipos = array_map('trim', array_filter($tipos));
+            if (! empty($tipos)) {
+                $query->whereIn('tipo', $tipos);
+            }
+        } elseif (! empty($params['tipo'])) {
             $query->where('tipo', $params['tipo']);
         }
 
@@ -94,6 +100,7 @@ class EventService
             'repertorio_personalizado' => array_key_exists('repertorio_personalizado', $data) ? $data['repertorio_personalizado'] : $event->repertorio_personalizado,
             'descripcion' => array_key_exists('descripcion', $data) ? $data['descripcion'] : $event->descripcion,
             'importe_cobrado' => array_key_exists('importe_cobrado', $data) ? $data['importe_cobrado'] : $event->importe_cobrado,
+            'coste_transporte' => array_key_exists('coste_transporte', $data) ? $data['coste_transporte'] : $event->coste_transporte,
             'porcentaje_banda' => array_key_exists('porcentaje_banda', $data) ? $data['porcentaje_banda'] : $event->porcentaje_banda,
             'forma_pago' => array_key_exists('forma_pago', $data) ? $data['forma_pago'] : $event->forma_pago,
             'forma_pago_personalizado' => array_key_exists('forma_pago_personalizado', $data) ? $data['forma_pago_personalizado'] : $event->forma_pago_personalizado,

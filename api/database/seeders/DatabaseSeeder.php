@@ -52,5 +52,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(InstrumentSeeder::class);
         $this->call(MemberSeeder::class);
+        $this->call(EventSeeder::class);
     }
 }

@@ -33,6 +33,7 @@ class EventController extends Controller
             'to' => $request->query('to'),
             'filter' => $request->query('filter'),
             'tipo' => $request->query('tipo'),
+            'tipos' => $request->query('tipos'),
             'sort' => $request->query('sort'),
         ]);
 

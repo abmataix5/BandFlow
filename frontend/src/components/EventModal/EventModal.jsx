@@ -10,10 +10,10 @@ import {
   HiLocationMarker,
   HiCollection,
   HiUserGroup,
-  HiAcademicCap,
   HiLibrary,
   HiDocumentText,
 } from 'react-icons/hi'
+import { GiTShirt } from 'react-icons/gi'
 import { MdDirectionsBus } from 'react-icons/md'
 import { createEvent, updateEvent } from '../../services/events/eventService'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -21,13 +21,16 @@ import './EventModal.scss'
 
 const LOCALE_MAP = { es, en: enUS, ca }
 
-const TIPOS = ['ensayo', 'concierto', 'calle', 'personalizado']
+const TIPOS_CALLE = ['calle', 'personalizado']
+const TIPOS_CONCIERTOS_ENSAYOS = ['concierto', 'ensayo', 'personalizado']
 const TRANSPORTES = ['bus', 'coche', 'sin']
 const UNIFORMES = ['verano', 'chaqueta', 'completo', 'camiseta', 'personalizado']
 const REPERTORIOS = ['completo', 'personalizado']
 
-export default function EventModal({ event, association, onClose, onSuccess, token }) {
+export default function EventModal({ event, association, eventType = 'conciertos-ensayos', onClose, onSuccess, token }) {
   const isEdit = !!event
+  const isCalle = eventType === 'calle'
+  const TIPOS = isCalle ? TIPOS_CALLE : TIPOS_CONCIERTOS_ENSAYOS
   const { t, i18n } = useTranslation()
   const dateLocale = LOCALE_MAP[i18n.language] || es
 
@@ -66,7 +69,7 @@ export default function EventModal({ event, association, onClose, onSuccess, tok
       setFechaHora(now)
       setNombre('')
       setLugar('')
-      setTipo('ensayo')
+      setTipo(eventType === 'calle' ? 'calle' : 'concierto')
       setTipoPersonalizado('')
       setNumeroMusicos('')
       setTransporte('')
@@ -76,7 +79,7 @@ export default function EventModal({ event, association, onClose, onSuccess, tok
       setRepertorioPersonalizado('')
       setDescripcion('')
     }
-  }, [event])
+  }, [event, eventType])
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -267,7 +270,7 @@ export default function EventModal({ event, association, onClose, onSuccess, tok
                 <div className="event-modal-field">
                   <label htmlFor="event-uniforme">{t('eventsPage.uniforme')}</label>
                   <div className="event-modal-input-wrap">
-                    <HiAcademicCap className="event-modal-field-icon" aria-hidden />
+                    <GiTShirt className="event-modal-field-icon" aria-hidden />
                     <select id="event-uniforme" value={uniforme} onChange={(e) => setUniforme(e.target.value)}>
                       <option value="">—</option>
                       {UNIFORMES.map((k) => (

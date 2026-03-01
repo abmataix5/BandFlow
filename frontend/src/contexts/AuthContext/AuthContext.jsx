@@ -19,7 +19,15 @@ export function AuthProvider({ children }) {
       const res = await fetch(`${API_URL}/user`, {
         headers: { Authorization: `Bearer ${t}`, Accept: 'application/json' },
       })
-      if (!res.ok) throw new Error()
+      if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem(TOKEN_KEY)
+          localStorage.removeItem(USER_KEY)
+          setToken(null)
+          setUser(null)
+        }
+        throw new Error()
+      }
       const data = await res.json()
       const userData = data.user
       setUser(userData)

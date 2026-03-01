@@ -19,6 +19,7 @@ export default function EventPaymentModal({ event, association, onClose, onSucce
   const [error, setError] = useState('')
   const [members, setMembers] = useState([])
   const [importeCobrado, setImporteCobrado] = useState('')
+  const [costeTransporte, setCosteTransporte] = useState('')
   const [porcentajeBanda, setPorcentajeBanda] = useState('')
   const [formaPago, setFormaPago] = useState('')
   const [formaPagoPersonalizado, setFormaPagoPersonalizado] = useState('')
@@ -29,6 +30,7 @@ export default function EventPaymentModal({ event, association, onClose, onSucce
   useEffect(() => {
     if (event) {
       setImporteCobrado(event.importe_cobrado != null ? String(event.importe_cobrado) : '')
+      setCosteTransporte(event.coste_transporte != null ? String(event.coste_transporte) : '')
       setPorcentajeBanda(event.porcentaje_banda != null ? String(event.porcentaje_banda) : '')
       setFormaPago(event.forma_pago || '')
       setFormaPagoPersonalizado(event.forma_pago_personalizado || '')
@@ -62,6 +64,7 @@ export default function EventPaymentModal({ event, association, onClose, onSucce
     try {
       const payload = {
         importe_cobrado: importeCobrado ? parseFloat(importeCobrado) : null,
+        coste_transporte: hasTransport && costeTransporte ? parseFloat(costeTransporte) : null,
         porcentaje_banda: porcentajeBanda ? parseFloat(porcentajeBanda) : null,
         forma_pago: formaPago || null,
         forma_pago_personalizado: formaPago === 'personalizado' ? formaPagoPersonalizado.trim() || null : null,
@@ -80,6 +83,18 @@ export default function EventPaymentModal({ event, association, onClose, onSucce
   }
 
   if (!event) return null
+
+  const hasTransport = ['bus', 'coche'].includes(event.transporte)
+  const importe = importeCobrado ? parseFloat(importeCobrado) : 0
+  const costeTrans = hasTransport && costeTransporte ? parseFloat(costeTransporte) : 0
+  const pct = porcentajeBanda ? parseFloat(porcentajeBanda) : 0
+  const baseReparto = Math.max(0, importe - costeTrans)
+  const banda = baseReparto * (pct / 100)
+  const musicos = baseReparto - banda
+  const assignedCount = event.members?.length ?? 0
+  const porMusico = assignedCount > 0 ? musicos / assignedCount : 0
+
+  const showSummary = importe > 0
 
   return (
     <div className="event-payment-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
@@ -114,6 +129,29 @@ export default function EventPaymentModal({ event, association, onClose, onSucce
             </div>
           </div>
 
+          {hasTransport ? (
+            <div className="event-payment-modal-field">
+              <label htmlFor="payment-transporte">{t('eventsPage.paymentTransportCost')}</label>
+              <div className="event-payment-modal-input-wrap">
+                <HiCurrencyEuro className="event-payment-modal-field-icon" aria-hidden />
+                <input
+                  id="payment-transporte"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={costeTransporte}
+                  onChange={(e) => setCosteTransporte(e.target.value)}
+                  placeholder="0.00"
+                />
+              </div>
+              <span className="event-payment-modal-hint">{t('eventsPage.paymentTransportCostHint')}</span>
+            </div>
+          ) : (
+            <div className="event-payment-modal-field event-payment-modal-field--no-transport">
+              <span className="event-payment-modal-no-transport">{t('eventsPage.paymentNoTransport')}</span>
+            </div>
+          )}
+
           <div className="event-payment-modal-field">
             <label htmlFor="payment-porcentaje">{t('eventsPage.paymentBandPercentage')}</label>
             <div className="event-payment-modal-input-wrap">
@@ -130,6 +168,42 @@ export default function EventPaymentModal({ event, association, onClose, onSucce
               <span className="event-payment-modal-suffix">%</span>
             </div>
           </div>
+
+          {showSummary && (
+            <div className="event-payment-modal-summary">
+              <h4 className="event-payment-modal-summary-title">{t('eventsPage.paymentSummaryTitle')}</h4>
+              <div className="event-payment-modal-summary-rows">
+                <div className="event-payment-modal-summary-row">
+                  <span>{t('eventsPage.paymentSummaryTotal')}</span>
+                  <span>{importe.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</span>
+                </div>
+                {hasTransport && costeTrans > 0 && (
+                  <div className="event-payment-modal-summary-row event-payment-modal-summary-row--deduct">
+                    <span>{t('eventsPage.paymentSummaryTransport')}</span>
+                    <span>− {costeTrans.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</span>
+                  </div>
+                )}
+                <div className="event-payment-modal-summary-row event-payment-modal-summary-row--base">
+                  <span>{t('eventsPage.paymentSummaryBase')}</span>
+                  <span>{baseReparto.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</span>
+                </div>
+                <div className="event-payment-modal-summary-row event-payment-modal-summary-row--band">
+                  <span>{t('eventsPage.paymentSummaryBand', { pct })}</span>
+                  <span>{banda.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</span>
+                </div>
+                <div className="event-payment-modal-summary-row event-payment-modal-summary-row--musicians">
+                  <span>{t('eventsPage.paymentSummaryMusicians')}</span>
+                  <span>{musicos.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</span>
+                </div>
+                {assignedCount > 0 && (
+                  <div className="event-payment-modal-summary-row event-payment-modal-summary-row--per">
+                    <span>{t('eventsPage.paymentSummaryPerMusician', { count: assignedCount })}</span>
+                    <span>≈ {porMusico.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="event-payment-modal-field">
             <label htmlFor="payment-forma">{t('eventsPage.paymentMethod')}</label>

@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Association;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -13,8 +13,11 @@ return new class extends Migration
             $table->string('invite_code', 12)->nullable()->unique()->after('slug');
         });
 
-        foreach (Association::whereNull('invite_code')->get() as $association) {
-            $association->update(['invite_code' => $this->generateCode()]);
+        $used = [];
+        foreach (DB::table('associations')->whereNull('invite_code')->get() as $association) {
+            $code = $this->generateCode($used);
+            $used[] = $code;
+            DB::table('associations')->where('id', $association->id)->update(['invite_code' => $code]);
         }
     }
 
@@ -25,7 +28,7 @@ return new class extends Migration
         });
     }
 
-    private function generateCode(): string
+    private function generateCode(array &$used): string
     {
         $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         do {
@@ -33,7 +36,7 @@ return new class extends Migration
             for ($i = 0; $i < 6; $i++) {
                 $code .= $chars[random_int(0, strlen($chars) - 1)];
             }
-        } while (Association::where('invite_code', $code)->exists());
+        } while (in_array($code, $used, true));
 
         return $code;
     }

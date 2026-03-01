@@ -27,6 +27,17 @@ class UpdateEventRequest extends FormRequest
             'repertorio_personalizado' => ['nullable', 'required_if:repertorio,personalizado', 'string'],
             'descripcion' => ['nullable', 'string'],
             'importe_cobrado' => ['nullable', 'numeric', 'min:0'],
+            'coste_transporte' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $importe = $this->input('importe_cobrado');
+                    if ($importe !== null && $value !== null && (float) $value > (float) $importe) {
+                        $fail(__('El coste de transporte no puede ser mayor que el importe cobrado.'));
+                    }
+                },
+            ],
             'porcentaje_banda' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'forma_pago' => ['nullable', 'in:transferencia,efectivo,personalizado'],
             'forma_pago_personalizado' => ['nullable', 'required_if:forma_pago,personalizado', 'string', 'max:100'],

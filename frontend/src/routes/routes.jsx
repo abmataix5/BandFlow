@@ -87,7 +87,9 @@ export function AppRoutes() {
       >
         <Route index element={<DashboardPage />} />
         <Route path="miembros" element={<MiembrosPage />} />
-        <Route path="eventos" element={<EventosPage />} />
+        <Route path="eventos" element={<Navigate to="/admin/eventos/conciertos-ensayos" replace />} />
+        <Route path="eventos/calle" element={<EventosPage eventType="calle" />} />
+        <Route path="eventos/conciertos-ensayos" element={<EventosPage eventType="conciertos-ensayos" />} />
         <Route path="eventos/:eventId/asignar" element={<AsignarMusicosPage />} />
         <Route path="eventos/:eventId/pasar-lista" element={<PasarListaPage />} />
         <Route path="solicitudes" element={<SolicitudesPage />} />

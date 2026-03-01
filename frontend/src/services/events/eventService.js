@@ -16,6 +16,7 @@ export async function fetchEvents(token, associationIdOrSlug, params = {}) {
   if (params.to) search.set('to', params.to)
   if (params.filter) search.set('filter', params.filter)
   if (params.tipo) search.set('tipo', params.tipo)
+  if (params.tipos) search.set('tipos', Array.isArray(params.tipos) ? params.tipos.join(',') : params.tipos)
   if (params.sort) search.set('sort', params.sort)
   const qs = search.toString()
   const url = `${API_URL}/associations/${associationIdOrSlug}/events${qs ? `?${qs}` : ''}`

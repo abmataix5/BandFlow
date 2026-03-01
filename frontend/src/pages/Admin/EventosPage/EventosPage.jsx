@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { format, parseISO, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, addMonths, subMonths } from 'date-fns'
+import { format, parseISO, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isToday, addMonths, subMonths, addWeeks, subWeeks } from 'date-fns'
 import { es, enUS, ca } from 'date-fns/locale'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -13,10 +13,12 @@ import {
   HiUserAdd,
   HiViewList,
   HiClipboardList,
-  HiAcademicCap,
   HiCurrencyEuro,
+  HiChevronLeft,
+  HiChevronRight,
 } from 'react-icons/hi'
 import { MdDirectionsBus, MdDirectionsCar } from 'react-icons/md'
+import { GiTShirt } from 'react-icons/gi'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
 import { fetchEvents, deleteEvent } from '../../../services/events/eventService'
@@ -40,12 +42,13 @@ const UNIFORME_LABELS = {
   personalizado: 'uniformePersonalizado',
 }
 
-export default function EventosPage() {
+export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { currentAssociation } = useAssociation()
   const { token } = useAuth()
   const dateLocale = LOCALE_MAP[i18n.language] || es
+  const isCalle = eventType === 'calle'
 
   const [events, setEvents] = useState([])
   const [pagination, setPagination] = useState(null)
@@ -61,6 +64,7 @@ export default function EventosPage() {
   const [viewMode, setViewMode] = useState('list')
   const [listTab, setListTab] = useState('activos')
   const [calendarMonth, setCalendarMonth] = useState(() => new Date())
+  const [calendarViewMode, setCalendarViewMode] = useState('month') // 'month' | 'week'
 
   const isAdmin = ['admin', 'owner'].includes(currentAssociation?.role)
 
@@ -68,15 +72,26 @@ export default function EventosPage() {
     if (!currentAssociation || !token) return
     setLoading(true)
     setError('')
-    const params = viewMode === 'calendar'
-      ? {
-          from: format(startOfMonth(calendarMonth), "yyyy-MM-dd'T'00:00:00"),
-          to: format(endOfMonth(calendarMonth), "yyyy-MM-dd'T'23:59:59"),
-          per_page: 100,
-        }
+    const baseParams = viewMode === 'calendar'
+      ? (() => {
+          const weekStartsOn = 1 // Lunes
+          const start = calendarViewMode === 'week'
+            ? startOfWeek(calendarMonth, { weekStartsOn })
+            : startOfMonth(calendarMonth)
+          const end = calendarViewMode === 'week'
+            ? endOfWeek(calendarMonth, { weekStartsOn })
+            : endOfMonth(calendarMonth)
+          return {
+            from: format(start, "yyyy-MM-dd'T'00:00:00"),
+            to: format(end, "yyyy-MM-dd'T'23:59:59"),
+            per_page: 100,
+          }
+        })()
       : listTab === 'activos'
         ? { page, per_page: perPage, filter: 'activos' }
         : { page, per_page: perPage, filter: 'pasados', sort: 'desc' }
+    const tipoFilter = isCalle ? { tipo: 'calle' } : { tipos: ['concierto', 'ensayo'] }
+    const params = { ...baseParams, ...tipoFilter }
     fetchEvents(token, currentAssociation.slug, params)
       .then(({ events: list, pagination: pag }) => {
         setEvents(list || [])
@@ -92,7 +107,7 @@ export default function EventosPage() {
 
   useEffect(() => {
     loadEvents()
-  }, [currentAssociation?.id, currentAssociation?.slug, token, page, perPage, viewMode, listTab, calendarMonth])
+  }, [currentAssociation?.id, currentAssociation?.slug, token, page, perPage, viewMode, listTab, calendarMonth, calendarViewMode, eventType])
 
   const handleAdd = () => {
     setEditingEvent(null)
@@ -116,6 +131,7 @@ export default function EventosPage() {
   }
 
   const handleOpenPayment = (event) => {
+    if (!isCalle) return
     setPaymentEvent(event)
     setShowPaymentModal(true)
   }
@@ -170,14 +186,29 @@ export default function EventosPage() {
     return t(`eventsPage.${UNIFORME_LABELS[event.uniforme] || ''}`)
   }
 
+  const getFormaPagoLabel = (event) => {
+    if (!event.forma_pago) return null
+    if (event.forma_pago === 'personalizado' && event.forma_pago_personalizado) {
+      return event.forma_pago_personalizado
+    }
+    return t(`eventsPage.paymentMethod${(event.forma_pago || '').charAt(0).toUpperCase() + (event.forma_pago || '').slice(1)}`)
+  }
+
+  const weekStartsOn = 1 // Lunes
+
   const calendarDays = useMemo(() => {
+    if (calendarViewMode === 'week') {
+      const start = startOfWeek(calendarMonth, { weekStartsOn })
+      const end = endOfWeek(calendarMonth, { weekStartsOn })
+      return eachDayOfInterval({ start, end })
+    }
     const start = startOfMonth(calendarMonth)
     const end = endOfMonth(calendarMonth)
     const days = eachDayOfInterval({ start, end })
-    const firstWeekday = start.getDay()
+    const firstWeekday = (start.getDay() - weekStartsOn + 7) % 7
     const pad = Array(firstWeekday).fill(null)
     return [...pad, ...days]
-  }, [calendarMonth])
+  }, [calendarMonth, calendarViewMode])
 
   const eventsByDay = useMemo(() => {
     const map = {}
@@ -219,6 +250,12 @@ export default function EventosPage() {
         <div className="eventos-card-header">
           <h3 className="eventos-card-title">{event.nombre}</h3>
           <span className="eventos-card-tipo">{getTipoLabel(event)}</span>
+          {isCalle && event.importe_cobrado != null && (
+            <span className={`eventos-card-payment-badge ${event.pagado ? 'eventos-card-payment-badge--paid' : 'eventos-card-payment-badge--pending'}`}>
+              <HiCurrencyEuro aria-hidden />
+              {event.pagado ? t('eventsPage.paymentPaid') : t('eventsPage.paymentPending')}
+            </span>
+          )}
         </div>
         <div className="eventos-card-meta">
           <span className="eventos-card-date">
@@ -234,15 +271,17 @@ export default function EventosPage() {
         </div>
         {isAdmin && (
           <div className="eventos-card-actions eventos-card-actions--inline">
-            <button
-              type="button"
-              className="eventos-action-btn eventos-action-btn--payment"
-              onClick={() => handleOpenPayment(event)}
-              title={t('eventsPage.paymentButton')}
-              aria-label={t('eventsPage.paymentButton')}
-            >
-              <HiCurrencyEuro />
-            </button>
+            {isCalle && (
+              <button
+                type="button"
+                className="eventos-action-btn eventos-action-btn--payment"
+                onClick={() => handleOpenPayment(event)}
+                title={t('eventsPage.paymentButton')}
+                aria-label={t('eventsPage.paymentButton')}
+              >
+                <HiCurrencyEuro />
+              </button>
+            )}
             <button
               type="button"
               className="eventos-action-btn eventos-action-btn--assign"
@@ -348,44 +387,75 @@ export default function EventosPage() {
       ) : viewMode === 'calendar' ? (
         <div className="eventos-calendar">
           <div className="eventos-calendar-header">
-            <button
-              type="button"
-              className="eventos-calendar-nav"
-              onClick={() => setCalendarMonth((m) => subMonths(m, 1))}
-              aria-label={t('eventsPage.prevMonth')}
-            >
-              ←
-            </button>
+            <div className="eventos-calendar-header-left">
+              <div className="eventos-calendar-header-nav">
+                <button
+                  type="button"
+                  className="eventos-calendar-nav"
+                  onClick={() => setCalendarMonth((m) => calendarViewMode === 'week' ? subWeeks(m, 1) : subMonths(m, 1))}
+                  aria-label={calendarViewMode === 'week' ? t('eventsPage.prevWeek') : t('eventsPage.prevMonth')}
+                >
+                  <HiChevronLeft aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="eventos-calendar-nav"
+                  onClick={() => setCalendarMonth((m) => calendarViewMode === 'week' ? addWeeks(m, 1) : addMonths(m, 1))}
+                  aria-label={calendarViewMode === 'week' ? t('eventsPage.nextWeek') : t('eventsPage.nextMonth')}
+                >
+                  <HiChevronRight aria-hidden />
+                </button>
+              </div>
+              <div className="eventos-calendar-view-toggle">
+                <button
+                  type="button"
+                  className={`eventos-calendar-view-btn ${calendarViewMode === 'month' ? 'is-active' : ''}`}
+                  onClick={() => setCalendarViewMode('month')}
+                >
+                  {t('eventsPage.viewMonth')}
+                </button>
+                <button
+                  type="button"
+                  className={`eventos-calendar-view-btn ${calendarViewMode === 'week' ? 'is-active' : ''}`}
+                  onClick={() => setCalendarViewMode('week')}
+                >
+                  {t('eventsPage.viewWeek')}
+                </button>
+              </div>
+            </div>
             <h2 className="eventos-calendar-title">
-              {format(calendarMonth, 'MMMM yyyy', { locale: dateLocale })}
+              {calendarViewMode === 'week'
+                ? `${format(startOfWeek(calendarMonth, { weekStartsOn }), 'd MMM', { locale: dateLocale })} – ${format(endOfWeek(calendarMonth, { weekStartsOn }), "d MMM yyyy", { locale: dateLocale })}`
+                : format(calendarMonth, 'MMMM yyyy', { locale: dateLocale })}
             </h2>
             <button
               type="button"
-              className="eventos-calendar-nav"
-              onClick={() => setCalendarMonth((m) => addMonths(m, 1))}
-              aria-label={t('eventsPage.nextMonth')}
+              className="eventos-calendar-nav eventos-calendar-nav--today"
+              onClick={() => setCalendarMonth(new Date())}
+              aria-label={t('eventsPage.today')}
             >
-              →
+              {t('eventsPage.today')}
             </button>
           </div>
           <div className="eventos-calendar-weekdays">
-            {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+            {[1, 2, 3, 4, 5, 6, 0].map((d) => (
               <div key={d} className="eventos-calendar-weekday">
                 {format(new Date(2024, 0, 7 + d), 'EEE', { locale: dateLocale })}
               </div>
             ))}
           </div>
-          <div className="eventos-calendar-grid">
+          <div className={`eventos-calendar-grid ${calendarViewMode === 'week' ? 'eventos-calendar-grid--week' : ''}`}>
             {calendarDays.map((day, i) => {
               if (!day) {
                 return <div key={`empty-${i}`} className="eventos-calendar-day eventos-calendar-day--empty" />
               }
               const key = format(day, 'yyyy-MM-dd')
               const dayEvents = eventsByDay[key] || []
+              const isOtherMonth = calendarViewMode === 'month' && !isSameMonth(day, calendarMonth)
               return (
                 <div
                   key={key}
-                  className={`eventos-calendar-day ${isSameMonth(day, calendarMonth) ? '' : 'eventos-calendar-day--other'}`}
+                  className={`eventos-calendar-day ${isOtherMonth ? 'eventos-calendar-day--other' : ''} ${isToday(day) ? 'eventos-calendar-day--today' : ''}`}
                 >
                   <div className="eventos-calendar-day-num">{format(day, 'd')}</div>
                   <div className="eventos-calendar-day-events">
@@ -457,23 +527,63 @@ export default function EventosPage() {
                   )}
                   {event.uniforme && (
                     <span className="eventos-card-detail eventos-card-detail--uniforme">
-                      <HiAcademicCap aria-hidden />
+                      <GiTShirt aria-hidden />
                       {getUniformeLabel(event)}
                     </span>
                   )}
                 </div>
+                {isCalle && (
+                <div className="eventos-card-payment">
+                  {event.importe_cobrado != null ? (
+                    <>
+                      <span className="eventos-card-payment-item eventos-card-payment-item--amount">
+                        <HiCurrencyEuro aria-hidden />
+                        {Number(event.importe_cobrado).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €
+                      </span>
+                      {['bus', 'coche'].includes(event.transporte) && event.coste_transporte != null && Number(event.coste_transporte) > 0 && (
+                        <span className="eventos-card-payment-item eventos-card-payment-item--transport">
+                          − {Number(event.coste_transporte).toLocaleString('es-ES', { minimumFractionDigits: 2 })} € {t('eventsPage.paymentTransportShort')}
+                        </span>
+                      )}
+                      {event.porcentaje_banda != null && (
+                        <span className="eventos-card-payment-item">
+                          {event.porcentaje_banda}% {t('eventsPage.paymentBandShort')}
+                        </span>
+                      )}
+                      <span className={`eventos-card-payment-status ${event.pagado ? 'eventos-card-payment-status--paid' : 'eventos-card-payment-status--pending'}`}>
+                        <HiCurrencyEuro aria-hidden />
+                        {event.pagado ? t('eventsPage.paymentPaid') : t('eventsPage.paymentPending')}
+                      </span>
+                      {getFormaPagoLabel(event) && (
+                        <span className="eventos-card-payment-item eventos-card-payment-item--method">
+                          {getFormaPagoLabel(event)}
+                        </span>
+                      )}
+                      {event.cobrado_por?.name && (
+                        <span className="eventos-card-payment-item eventos-card-payment-item--collected">
+                          {t('eventsPage.paymentCollectedBy')}: {event.cobrado_por.name}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="eventos-card-payment-empty">{t('eventsPage.paymentNotRegistered')}</span>
+                  )}
+                </div>
+              )}
               </div>
               {isAdmin && (
                 <div className="eventos-card-actions">
-                  <button
-                    type="button"
-                    className="eventos-action-btn eventos-action-btn--payment"
-                    onClick={() => handleOpenPayment(event)}
-                    title={t('eventsPage.paymentButton')}
-                    aria-label={t('eventsPage.paymentButton')}
-                  >
-                    <HiCurrencyEuro />
-                  </button>
+                  {isCalle && (
+                    <button
+                      type="button"
+                      className="eventos-action-btn eventos-action-btn--payment"
+                      onClick={() => handleOpenPayment(event)}
+                      title={t('eventsPage.paymentButton')}
+                      aria-label={t('eventsPage.paymentButton')}
+                    >
+                      <HiCurrencyEuro />
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="eventos-action-btn eventos-action-btn--assign"
@@ -549,6 +659,7 @@ export default function EventosPage() {
         <EventModal
           event={editingEvent}
           association={currentAssociation}
+          eventType={eventType}
           onClose={handleCloseModal}
           onSuccess={() => handleSuccess(!!editingEvent)}
           token={token}

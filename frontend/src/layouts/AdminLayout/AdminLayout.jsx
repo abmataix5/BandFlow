@@ -13,6 +13,8 @@ const PAGE_HEADER_KEYS = {
   '/admin': 'dashboard',
   '/admin/miembros': 'members',
   '/admin/eventos': 'events',
+  '/admin/eventos/calle': 'eventsCalle',
+  '/admin/eventos/conciertos-ensayos': 'eventsConciertosEnsayos',
   '/admin/solicitudes': 'requests',
   '/admin/cuentas': 'finances',
   '/admin/inventario': 'inventory',
@@ -28,7 +30,10 @@ export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const headerKey = PAGE_HEADER_KEYS[location.pathname]
-    || (location.pathname.startsWith('/admin/eventos') ? 'events' : 'dashboard')
+    || (location.pathname.startsWith('/admin/eventos/calle') ? 'eventsCalle'
+    : location.pathname.startsWith('/admin/eventos/conciertos-ensayos') ? 'eventsConciertosEnsayos'
+    : location.pathname.startsWith('/admin/eventos') ? 'events'
+    : 'dashboard')
   const pageTitle = t(`pageHeaders.${headerKey}.title`)
   const pageDesc = t(`pageHeaders.${headerKey}.desc`)
   const [associationDropdownOpen, setAssociationDropdownOpen] = useState(false)

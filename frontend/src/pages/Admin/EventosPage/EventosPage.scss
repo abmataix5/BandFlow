@@ -7,17 +7,14 @@ $bp-mobile: 480px;
   width: 100%;
   min-width: 0;
   padding: 0;
-
-  @media (max-width: $bp-tablet) {
-    padding: 0;
-  }
 }
 
+// ─── Mensajes ─────────────────────────────────────────────────────────────
 .eventos-error {
   padding: 1rem 1.25rem;
   background: v.$admin-error-muted;
   border: 1px solid rgba(220, 38, 38, 0.2);
-  border-radius: 8px;
+  border-radius: v.$admin-radius-sm;
   color: v.$admin-error;
   font-size: 0.875rem;
   margin-bottom: 1rem;
@@ -27,32 +24,44 @@ $bp-mobile: 480px;
   padding: 1rem 1.25rem;
   background: v.$admin-success-muted;
   border: 1px solid rgba(5, 150, 105, 0.2);
-  border-radius: 8px;
+  border-radius: v.$admin-radius-sm;
   color: v.$admin-success;
   font-size: 0.875rem;
   margin-bottom: 1rem;
 }
 
+// ─── Toolbar ──────────────────────────────────────────────────────────────
 .eventos-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+  box-shadow: v.$admin-shadow;
 
   @media (max-width: $bp-mobile) {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.5rem;
+    gap: 0.75rem;
+    padding: 1rem;
   }
 }
 
 .eventos-view-toggle {
-  display: flex;
-  gap: 0.25rem;
+  display: inline-flex;
+  background: v.$admin-bg;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  padding: 0.25rem;
+  gap: 0;
 
   @media (max-width: $bp-mobile) {
+    width: 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
@@ -62,35 +71,39 @@ $bp-mobile: 480px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.8125rem;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: v.$admin-text-muted;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
 
   @media (max-width: $bp-mobile) {
-    padding: 0.5rem 0.5rem;
-    font-size: 0.75rem;
+    padding: 0.625rem;
+    font-size: 0.8125rem;
 
     span {
       display: none;
     }
   }
-  font-weight: 500;
-  color: v.$admin-text-muted;
-  background: v.$admin-bg-surface;
-  border: 1px solid v.$admin-border;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 
   &:hover {
     color: v.$admin-text;
-    border-color: v.$admin-border-strong;
+    background: v.$admin-bg-surface-hover;
   }
 
   &.is-active {
-    background: v.$admin-accent-muted;
-    color: v.$admin-accent;
-    border-color: v.$admin-accent;
+    background: v.$admin-accent;
+    color: white;
+    box-shadow: 0 1px 3px rgba(2, 132, 199, 0.3);
+
+    &:hover {
+      background: v.$admin-accent-hover;
+    }
   }
 
   svg {
@@ -100,39 +113,34 @@ $bp-mobile: 480px;
 }
 
 .eventos-tabs {
-  display: flex;
-  gap: 0.25rem;
-
-  @media (max-width: $bp-mobile) {
-    width: 100%;
-    justify-content: stretch;
-
-    button {
-      flex: 1;
-    }
-  }
+  display: inline-flex;
+  background: v.$admin-bg;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  padding: 0.25rem;
+  gap: 0;
 }
 
 .eventos-tab {
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 500;
   color: v.$admin-text-muted;
-  background: v.$admin-bg-surface;
-  border: 1px solid v.$admin-border;
-  border-radius: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
   cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: all 0.2s ease;
 
   &:hover {
     color: v.$admin-text;
-    border-color: v.$admin-border-strong;
+    background: v.$admin-bg-surface-hover;
   }
 
   &.is-active {
-    background: v.$admin-accent-muted;
-    color: v.$admin-accent;
-    border-color: v.$admin-accent;
+    background: v.$admin-bg-elevated;
+    color: v.$admin-text;
+    box-shadow: v.$admin-shadow;
   }
 }
 
@@ -141,23 +149,25 @@ $bp-mobile: 480px;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.625rem 1rem;
+  padding: 0.625rem 1.25rem;
   font-size: 0.9375rem;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, v.$admin-accent 0%, #0ea5e9 100%);
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
 
   @media (max-width: $bp-mobile) {
     width: 100%;
-    padding: 0.625rem;
+    padding: 0.75rem;
   }
-  font-weight: 500;
-  color: white;
-  background: v.$admin-accent;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.15s ease;
 
   &:hover {
-    background: v.$admin-accent-hover;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
   }
 
   svg {
@@ -166,63 +176,68 @@ $bp-mobile: 480px;
   }
 
   &--empty {
-    margin-top: 1rem;
+    margin-top: 1.25rem;
   }
 }
 
+// ─── Loading ───────────────────────────────────────────────────────────────
 .eventos-loading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
 }
 
 .eventos-loading-card {
-  height: 6rem;
-  background: v.$admin-bg-surface;
-  border-radius: 12px;
-  animation: eventos-pulse 1.5s ease-in-out infinite;
+  height: 7rem;
+  background: linear-gradient(
+    90deg,
+    v.$admin-bg-surface 0%,
+    v.$admin-bg-surface-hover 50%,
+    v.$admin-bg-surface 100%
+  );
+  background-size: 200% 100%;
+  border-radius: v.$admin-radius;
+  animation: eventos-shimmer 1.5s ease-in-out infinite;
 }
 
-@keyframes eventos-pulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
+@keyframes eventos-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
+// ─── Empty state ──────────────────────────────────────────────────────────
 .eventos-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.5rem;
-
-  @media (max-width: $bp-mobile) {
-    padding: 1.5rem 1rem;
-  }
+  padding: 3rem 2rem;
   background: v.$admin-bg-elevated;
-  border: 1px dashed v.$admin-border;
-  border-radius: 12px;
+  border: 2px dashed v.$admin-border;
+  border-radius: v.$admin-radius;
   text-align: center;
 }
 
 .eventos-empty-icon {
-  width: 4rem;
-  height: 4rem;
+  width: 5rem;
+  height: 5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: v.$admin-accent-muted;
+  background: linear-gradient(135deg, v.$admin-accent-muted 0%, rgba(2, 132, 199, 0.08) 100%);
   color: v.$admin-accent;
   border-radius: 50%;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 2px solid rgba(2, 132, 199, 0.2);
 
   svg {
-    width: 2rem;
-    height: 2rem;
+    width: 2.5rem;
+    height: 2.5rem;
   }
 }
 
 .eventos-empty-title {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: v.$admin-text;
   margin: 0 0 0.5rem;
@@ -233,29 +248,33 @@ $bp-mobile: 480px;
   color: v.$admin-text-muted;
   margin: 0;
   max-width: 320px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
+// ─── Lista por meses ──────────────────────────────────────────────────────
 .eventos-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .eventos-month-group {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .eventos-month-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: v.$admin-text-muted;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: v.$admin-text;
   text-transform: capitalize;
-  margin: 0 0 0.25rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid v.$admin-border;
+  margin: 0 0 0.5rem;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(90deg, v.$admin-accent-muted 0%, transparent 100%);
+  border-left: 4px solid v.$admin-accent;
+  border-radius: 0 v.$admin-radius-sm v.$admin-radius-sm 0;
+  letter-spacing: 0.02em;
 }
 
 .eventos-month-events {
@@ -264,26 +283,28 @@ $bp-mobile: 480px;
   gap: 0.75rem;
 }
 
+// ─── Tarjetas de evento ───────────────────────────────────────────────────
 .eventos-card {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem;
+  gap: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 
   @media (max-width: $bp-mobile) {
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem 1rem;
+    gap: 1rem;
+    padding: 1.25rem 1rem;
   }
-  background: v.$admin-bg-elevated;
-  border: 1px solid v.$admin-border;
-  border-radius: 12px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
     border-color: v.$admin-border-strong;
-    box-shadow: v.$admin-shadow;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   }
 }
 
@@ -296,49 +317,79 @@ $bp-mobile: 480px;
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-
-  @media (max-width: $bp-mobile) {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
 .eventos-card-title {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 600;
   color: v.$admin-text;
   margin: 0;
+  line-height: 1.3;
 }
 
 .eventos-card-tipo {
-  font-size: 0.75rem;
-  font-weight: 500;
-  padding: 0.2rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
   background: v.$admin-accent-muted;
   color: v.$admin-accent;
   border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.eventos-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  font-size: 0.875rem;
-  color: v.$admin-text-muted;
-  margin-bottom: 0.5rem;
-
-  span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
+.eventos-card-payment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 
   svg {
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
+  }
+
+  &--paid {
+    background: v.$admin-success-muted;
+    color: v.$admin-success;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+  }
+
+  &--pending {
+    background: rgba(245, 158, 11, 0.25);
+    color: #b45309;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+}
+
+.eventos-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.875rem;
+  color: v.$admin-text-muted;
+  margin-bottom: 0.75rem;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    flex-shrink: 0;
+    opacity: 0.8;
   }
 }
 
@@ -348,14 +399,99 @@ $bp-mobile: 480px;
   gap: 0.5rem;
 }
 
+.eventos-card-payment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid v.$admin-border;
+  font-size: 0.8125rem;
+}
+
+.eventos-card-payment-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: v.$admin-text-muted;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: v.$admin-text-subtle;
+  }
+
+  &--amount {
+    font-weight: 600;
+    color: v.$admin-text;
+  }
+
+  &--method {
+    padding: 0.2rem 0.5rem;
+    background: v.$admin-bg-surface;
+    border-radius: 6px;
+    font-size: 0.75rem;
+  }
+
+  &--collected {
+    font-size: 0.75rem;
+    color: v.$admin-text-subtle;
+  }
+
+  &--transport {
+    color: v.$admin-text-muted;
+    font-size: 0.8125rem;
+  }
+}
+
+.eventos-card-payment-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  &--paid {
+    background: v.$admin-success-muted;
+    color: v.$admin-success;
+    border: 1px solid rgba(22, 163, 74, 0.3);
+  }
+
+  &--pending {
+    background: rgba(245, 158, 11, 0.25);
+    color: #b45309;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+}
+
+.eventos-card-payment-empty {
+  font-size: 0.8125rem;
+  color: v.$admin-text-subtle;
+  font-style: italic;
+}
+
 .eventos-card-detail {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   font-size: 0.75rem;
-  font-weight: 500;
-  padding: 0.2rem 0.5rem;
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
   border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 
   svg {
     width: 0.875rem;
@@ -364,17 +500,17 @@ $bp-mobile: 480px;
   }
 
   &--musicos {
-    background: rgba(59, 130, 246, 0.15);
+    background: rgba(59, 130, 246, 0.12);
     color: #2563eb;
   }
 
   &--transporte {
-    background: rgba(34, 197, 94, 0.15);
+    background: rgba(34, 197, 94, 0.12);
     color: #15803d;
   }
 
   &--uniforme {
-    background: rgba(168, 85, 247, 0.15);
+    background: rgba(168, 85, 247, 0.12);
     color: #7c3aed;
   }
 }
@@ -387,6 +523,8 @@ $bp-mobile: 480px;
   @media (max-width: $bp-mobile) {
     width: 100%;
     justify-content: flex-end;
+    padding-top: 0.5rem;
+    border-top: 1px solid v.$admin-border;
   }
 }
 
@@ -394,23 +532,25 @@ $bp-mobile: 480px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: v.$admin-radius-sm;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: all 0.15s ease;
+  color: v.$admin-text-muted;
 
   svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &:hover {
+    transform: scale(1.05);
   }
 
   &--assign {
-    background: transparent;
-    color: v.$admin-text-muted;
-
     &:hover {
       background: v.$admin-success-muted;
       color: v.$admin-success;
@@ -418,9 +558,6 @@ $bp-mobile: 480px;
   }
 
   &--payment {
-    background: transparent;
-    color: v.$admin-text-muted;
-
     &:hover {
       background: rgba(34, 197, 94, 0.15);
       color: #16a34a;
@@ -428,9 +565,6 @@ $bp-mobile: 480px;
   }
 
   &--rollcall {
-    background: transparent;
-    color: v.$admin-text-muted;
-
     &:hover {
       background: rgba(59, 130, 246, 0.15);
       color: #2563eb;
@@ -438,9 +572,6 @@ $bp-mobile: 480px;
   }
 
   &--edit {
-    background: transparent;
-    color: v.$admin-text-muted;
-
     &:hover {
       background: v.$admin-accent-muted;
       color: v.$admin-accent;
@@ -448,9 +579,6 @@ $bp-mobile: 480px;
   }
 
   &--delete {
-    background: transparent;
-    color: v.$admin-text-muted;
-
     &:hover {
       background: v.$admin-error-muted;
       color: v.$admin-error;
@@ -458,132 +586,236 @@ $bp-mobile: 480px;
   }
 }
 
+// ─── Paginación ────────────────────────────────────────────────────────────
 .eventos-pagination {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
+  padding: 1rem;
 }
 
 .eventos-pagination-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
+  font-weight: 500;
   border: 1px solid v.$admin-border;
-  border-radius: 8px;
-  background: v.$admin-bg-surface;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-elevated;
   color: v.$admin-text;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: all 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: v.$admin-bg-surface-hover;
+    background: v.$admin-accent-muted;
     border-color: v.$admin-accent;
     color: v.$admin-accent;
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
   }
 }
 
 .eventos-pagination-info {
   font-size: 0.875rem;
+  font-weight: 500;
   color: v.$admin-text-muted;
 }
 
+// ─── Calendario ───────────────────────────────────────────────────────────
 .eventos-calendar {
   background: v.$admin-bg-elevated;
   border: 1px solid v.$admin-border;
-  border-radius: 12px;
-  padding: 1rem;
+  border-radius: v.$admin-radius;
+  padding: 1.5rem;
   overflow-x: auto;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 
   @media (max-width: $bp-mobile) {
-    padding: 0.75rem;
-    border-radius: 8px;
+    padding: 1rem;
   }
 }
 
 .eventos-calendar-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  @media (max-width: $bp-mobile) {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+
+    .eventos-calendar-header-left {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .eventos-calendar-view-toggle {
+      order: 3;
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.eventos-calendar-header-left {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.25rem;
+  gap: 0.75rem;
+}
+
+.eventos-calendar-header-nav {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.eventos-calendar-view-toggle {
+  display: flex;
+  background: v.$admin-bg;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  padding: 0.2rem;
+  gap: 0;
+}
+
+.eventos-calendar-view-btn {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: v.$admin-text-muted;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: v.$admin-text;
+    background: v.$admin-bg-surface-hover;
+  }
+
+  &.is-active {
+    background: v.$admin-accent;
+    color: white;
+  }
 }
 
 .eventos-calendar-title {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
   color: v.$admin-text;
   margin: 0;
+  text-align: center;
   text-transform: capitalize;
+  letter-spacing: -0.02em;
+
+  @media (max-width: $bp-mobile) {
+    grid-column: 1 / -1;
+    font-size: 1.25rem;
+  }
+}
+
+.eventos-calendar-header .eventos-calendar-nav--today {
+  justify-self: end;
+
+  @media (max-width: $bp-mobile) {
+    justify-self: stretch;
+  }
 }
 
 .eventos-calendar-nav {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  font-size: 1.25rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: v.$admin-text-muted;
   background: v.$admin-bg-surface;
   border: 1px solid v.$admin-border;
-  border-radius: 8px;
+  border-radius: v.$admin-radius-sm;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: all 0.2s ease;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
 
   &:hover {
+    background: v.$admin-accent-muted;
     color: v.$admin-accent;
     border-color: v.$admin-accent;
+  }
+
+  &--today {
+    font-size: 0.8125rem;
+    padding: 0 1rem;
   }
 }
 
 .eventos-calendar-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0.25rem;
-  margin-bottom: 0.5rem;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .eventos-calendar-weekday {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 700;
   color: v.$admin-text-muted;
   text-align: center;
   text-transform: uppercase;
-
-  @media (max-width: $bp-mobile) {
-    font-size: 0.625rem;
-  }
+  letter-spacing: 0.08em;
+  padding: 0.5rem 0;
 }
 
 .eventos-calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 0.5rem;
-  min-width: 280px;
+  min-width: 320px;
 
   @media (max-width: $bp-mobile) {
-    gap: 0.25rem;
-    min-width: 240px;
+    gap: 0.35rem;
+    min-width: 280px;
+  }
+
+  &--week .eventos-calendar-day {
+    min-height: 12rem;
+
+    @media (max-width: $bp-mobile) {
+      min-height: 10rem;
+    }
+  }
+
+  &--week .eventos-calendar-day-events {
+    max-height: none;
   }
 }
 
 .eventos-calendar-day {
-  min-height: 5rem;
+  min-height: 6.5rem;
   padding: 0.5rem;
-
-  @media (max-width: $bp-mobile) {
-    min-height: 4rem;
-    padding: 0.25rem;
-  }
   background: v.$admin-bg-surface;
   border: 1px solid v.$admin-border;
-  border-radius: 8px;
+  border-radius: v.$admin-radius-sm;
+  transition: all 0.2s ease;
+
+  @media (max-width: $bp-mobile) {
+    min-height: 5.5rem;
+    padding: 0.35rem;
+  }
 
   &--empty {
     background: transparent;
@@ -591,44 +823,93 @@ $bp-mobile: 480px;
   }
 
   &--other {
-    opacity: 0.5;
+    background: rgba(248, 250, 252, 0.5);
+    opacity: 0.6;
+  }
+
+  &--today {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(2, 132, 199, 0.04) 100%);
+    border-color: rgba(2, 132, 199, 0.25);
+    box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.1);
+
+    .eventos-calendar-day-num {
+      background: v.$admin-accent;
+      color: white;
+      font-weight: 700;
+    }
   }
 }
 
 .eventos-calendar-day-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
   font-size: 0.8125rem;
   font-weight: 600;
   color: v.$admin-text-muted;
-  margin-bottom: 0.35rem;
+  background: v.$admin-bg;
+  border-radius: 50%;
+  margin-bottom: 0.5rem;
 }
 
 .eventos-calendar-day-events {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
+  max-height: 4.5rem;
+  overflow-y: auto;
 }
 
 .eventos-calendar-day .eventos-card {
-  padding: 0.75rem 1rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border-left: 3px solid v.$admin-accent;
 
   @media (max-width: $bp-mobile) {
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.6rem;
   }
 }
 
 .eventos-calendar-day .eventos-card-title {
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .eventos-calendar-day .eventos-card-meta {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0;
+  font-size: 0.6875rem;
+  gap: 0.5rem;
+}
+
+.eventos-calendar-day .eventos-card-meta span {
+  display: none;
+}
+
+.eventos-calendar-day .eventos-card-meta .eventos-card-date {
+  display: inline-flex !important;
+  font-size: 0.6875rem;
 }
 
 .eventos-calendar-day .eventos-card-details,
-.eventos-calendar-day .eventos-card-members {
+.eventos-calendar-day .eventos-card-members,
+.eventos-calendar-day .eventos-card-payment-badge {
   display: none;
 }
 
 .eventos-card-actions--inline {
   margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.eventos-calendar-day .eventos-card-actions--inline .eventos-action-btn {
+  width: 1.75rem;
+  height: 1.75rem;
+
+  svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
 }

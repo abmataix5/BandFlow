@@ -198,6 +198,93 @@
   color: v.$admin-text-muted;
 }
 
+.event-payment-modal-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: v.$admin-text-muted;
+  margin-top: 0.25rem;
+}
+
+.event-payment-modal-no-transport {
+  display: block;
+  font-size: 0.8125rem;
+  color: v.$admin-text-muted;
+  padding: 0.5rem 0.75rem;
+  background: v.$admin-bg;
+  border-radius: v.$admin-radius-sm;
+  border: 1px dashed v.$admin-border;
+}
+
+.event-payment-modal-summary {
+  padding: 1rem;
+  background: v.$admin-bg;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  margin: 0.25rem 0;
+}
+
+.event-payment-modal-summary-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: v.$admin-text;
+  margin: 0 0 0.75rem;
+}
+
+.event-payment-modal-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.event-payment-modal-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  color: v.$admin-text-muted;
+
+  span:last-child {
+    font-weight: 600;
+    color: v.$admin-text;
+  }
+
+  &--deduct span:last-child {
+    color: v.$admin-text-muted;
+  }
+
+  &--base {
+    padding-top: 0.5rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid v.$admin-border;
+    font-weight: 500;
+    color: v.$admin-text;
+  }
+
+  &--band span:last-child {
+    color: v.$admin-success;
+  }
+
+  &--musicians {
+    font-weight: 600;
+    color: v.$admin-text;
+
+    span:last-child {
+      font-size: 1rem;
+      color: v.$admin-accent;
+    }
+  }
+
+  &--per {
+    font-size: 0.8125rem;
+    color: v.$admin-text-subtle;
+
+    span:last-child {
+      font-weight: 500;
+      font-size: 0.875rem;
+    }
+  }
+}
+
 .event-payment-modal-input,
 .event-payment-modal-select {
   padding: 0.625rem 0.75rem;
