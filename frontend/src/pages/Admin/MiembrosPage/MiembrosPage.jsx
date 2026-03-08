@@ -1,13 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
-import {
-  fetchMembers,
-  updateMember,
-  deleteMember,
-} from '../../../services/associations/associationService'
-import { fetchInstruments } from '../../../services/instruments/instrumentService'
+import { fetchMembers } from '../../../services/associations/associationService'
+import { useMembers } from '../../../hooks/useMembers'
 import {
   HiMail,
   HiPhone,
@@ -122,73 +118,40 @@ export default function MiembrosPage() {
   const { t, i18n } = useTranslation()
   const { currentAssociation } = useAssociation()
   const { token } = useAuth()
-  const [data, setData] = useState({ summary: { active: 0, inactive: 0, on_leave: 0 }, members: [] })
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [editingMember, setEditingMember] = useState(null)
   const [showAddMemberModal, setShowAddMemberModal] = useState(false)
-  const [modalLoading, setModalLoading] = useState(false)
-  const [modalError, setModalError] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
-  const [instruments, setInstruments] = useState([])
-  const [filterNameInput, setFilterNameInput] = useState('')
-  const [filterName, setFilterName] = useState('')
-  const [filterInstrument, setFilterInstrument] = useState('')
-  const [filterTenure, setFilterTenure] = useState('')
-  const [perPage, setPerPage] = useState(50)
-  const [page, setPage] = useState(1)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [summaryIndex, setSummaryIndex] = useState(0)
-  const filterNameDebounce = useRef(null)
+
+  const {
+    members,
+    summary,
+    pagination,
+    loading,
+    error,
+    instruments,
+    filterNameInput,
+    setFilterNameInput,
+    filterInstrument,
+    setFilterInstrument,
+    filterTenure,
+    setFilterTenure,
+    clearFilters,
+    page,
+    setPage,
+    perPage,
+    setPerPage,
+    editingMember,
+    modalLoading,
+    modalError,
+    successMsg,
+    loadMembers,
+    handleEdit,
+    handleCloseModal,
+    handleSaveMember,
+    handleDelete,
+  } = useMembers(currentAssociation, token, t)
 
   const isAdmin = ['admin', 'owner'].includes(currentAssociation?.role)
-  const pagination = data.pagination
-
-  useEffect(() => {
-    if (token) {
-      fetchInstruments(token).then(setInstruments).catch(() => setInstruments([]))
-    }
-  }, [token])
-
-  const loadMembers = (opts = {}) => {
-    if (!currentAssociation || !token) return
-    setLoading(true)
-    setError('')
-    const params = {
-      per_page: opts.per_page ?? perPage,
-      page: opts.page ?? page,
-      name: filterName.trim() || undefined,
-      instrument_id: filterInstrument || undefined,
-      tenure: filterTenure || undefined,
-    }
-    fetchMembers(token, currentAssociation.slug, params)
-      .then(setData)
-      .catch((err) => {
-        setError(err.message)
-        setData({ summary: { active: 0, inactive: 0, on_leave: 0 }, members: [], pagination: null })
-      })
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => {
-    if (filterNameDebounce.current) clearTimeout(filterNameDebounce.current)
-    filterNameDebounce.current = setTimeout(() => setFilterName(filterNameInput), 350)
-    return () => {
-      if (filterNameDebounce.current) clearTimeout(filterNameDebounce.current)
-    }
-  }, [filterNameInput])
-
-  useEffect(() => {
-    setPage(1)
-  }, [filterName, filterInstrument, filterTenure, perPage])
-
-  useEffect(() => {
-    if (currentAssociation && token) {
-      loadMembers({ page, per_page: perPage })
-    }
-  }, [currentAssociation?.id, currentAssociation?.slug, token, page, perPage, filterName, filterInstrument, filterTenure])
-
-  const { summary, members } = data
   const displayedMembers = members
 
   const getStatusLabel = (status) => {
@@ -196,46 +159,6 @@ export default function MiembrosPage() {
     if (status === 'inactive') return t('membersPage.statusInactive')
     if (status === 'on_leave') return t('membersPage.statusOnLeave')
     return status
-  }
-
-  const handleEdit = (member) => {
-    setModalError('')
-    setEditingMember(member)
-  }
-
-  const handleCloseModal = () => {
-    setEditingMember(null)
-    setModalError('')
-  }
-
-  const handleSaveMember = async (formData) => {
-    if (!token || !currentAssociation || !editingMember) return
-    setModalLoading(true)
-    setModalError('')
-    try {
-      await updateMember(token, currentAssociation.slug, editingMember.id, formData)
-      setSuccessMsg(t('membersPage.updateSuccess'))
-      setTimeout(() => setSuccessMsg(''), 3000)
-      handleCloseModal()
-      loadMembers()
-    } catch (err) {
-      setModalError(err.message)
-    } finally {
-      setModalLoading(false)
-    }
-  }
-
-  const handleDelete = async (member) => {
-    if (!token || !currentAssociation || !window.confirm(t('membersPage.deleteConfirm', { name: member.name }))) return
-    setError('')
-    try {
-      await deleteMember(token, currentAssociation.slug, member.id)
-      setSuccessMsg(t('membersPage.deleteSuccess'))
-      setTimeout(() => setSuccessMsg(''), 3000)
-      loadMembers()
-    } catch (err) {
-      setError(err.message)
-    }
   }
 
   return (
@@ -330,7 +253,7 @@ export default function MiembrosPage() {
                   onClick={async () => {
                     const { members: allMembers } = await fetchMembers(token, currentAssociation.slug, {
                       per_page: 'all',
-                      name: filterNameInput.trim() || undefined,
+                      name: filterNameInput?.trim() || undefined,
                       instrument_id: filterInstrument || undefined,
                       tenure: filterTenure || undefined,
                     })
@@ -392,12 +315,7 @@ export default function MiembrosPage() {
                   <button
                     type="button"
                     className="miembros-filter-clear"
-                    onClick={() => {
-                      setFilterNameInput('')
-                      setFilterName('')
-                      setFilterInstrument('')
-                      setFilterTenure('')
-                    }}
+                    onClick={clearFilters}
                   >
                     {t('membersPage.filterClear')}
                   </button>
@@ -407,19 +325,14 @@ export default function MiembrosPage() {
             )}
           </div>
 
-          {members.length === 0 && (filterName || filterInstrument || filterTenure) ? (
+          {members.length === 0 && (filterNameInput || filterInstrument || filterTenure) ? (
             <div className="miembros-empty miembros-empty--filtered">
               <p className="miembros-empty-title">{t('membersPage.filterNoResults')}</p>
               <p className="miembros-empty-desc">{t('membersPage.filterNoResultsDesc')}</p>
               <button
                 type="button"
                 className="miembros-filter-clear miembros-filter-clear--block"
-                onClick={() => {
-                  setFilterNameInput('')
-                  setFilterName('')
-                  setFilterInstrument('')
-                  setFilterTenure('')
-                }}
+                onClick={clearFilters}
               >
                 {t('membersPage.filterClear')}
               </button>

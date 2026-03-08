@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { format, parseISO, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isToday, addMonths, subMonths, addWeeks, subWeeks } from 'date-fns'
 import { es, enUS, ca } from 'date-fns/locale'
@@ -21,7 +21,7 @@ import { MdDirectionsBus, MdDirectionsCar } from 'react-icons/md'
 import { GiTShirt } from 'react-icons/gi'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
-import { fetchEvents, deleteEvent } from '../../../services/events/eventService'
+import { useEvents } from '../../../hooks/useEvents'
 import EventModal from '../../../components/EventModal/EventModal'
 import EventPaymentModal from '../../../components/EventPaymentModal/EventPaymentModal'
 import './EventosPage.scss'
@@ -56,118 +56,39 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
   const { currentAssociation } = useAssociation()
   const { token } = useAuth()
   const dateLocale = LOCALE_MAP[i18n.language] || es
-  const isCalle = eventType === 'calle'
 
-  const [events, setEvents] = useState([])
-  const [pagination, setPagination] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
-  const [showModal, setShowModal] = useState(false)
-  const [editingEvent, setEditingEvent] = useState(null)
-  const [showPaymentModal, setShowPaymentModal] = useState(false)
-  const [paymentEvent, setPaymentEvent] = useState(null)
-  const [page, setPage] = useState(1)
-  const [perPage, setPerPage] = useState(15)
-  const [viewMode, setViewMode] = useState('list')
-  const [listTab, setListTab] = useState('activos')
-  const [calendarMonth, setCalendarMonth] = useState(() => new Date())
-  const [calendarViewMode, setCalendarViewMode] = useState('month') // 'month' | 'week'
+  const {
+    events,
+    pagination,
+    loading,
+    error,
+    successMsg,
+    showModal,
+    editingEvent,
+    showPaymentModal,
+    paymentEvent,
+    page,
+    setPage,
+    viewMode,
+    setViewMode,
+    listTab,
+    setListTab,
+    calendarMonth,
+    setCalendarMonth,
+    calendarViewMode,
+    setCalendarViewMode,
+    isCalle,
+    handleAdd,
+    handleEdit,
+    handleCloseModal,
+    handleSuccess,
+    handleOpenPayment,
+    handleClosePaymentModal,
+    handlePaymentSuccess,
+    handleDelete,
+  } = useEvents(currentAssociation, token, eventType, t)
 
   const isAdmin = ['admin', 'owner'].includes(currentAssociation?.role)
-
-  const loadEvents = () => {
-    if (!currentAssociation || !token) return
-    setLoading(true)
-    setError('')
-    const baseParams = viewMode === 'calendar'
-      ? (() => {
-          const weekStartsOn = 1 // Lunes
-          const start = calendarViewMode === 'week'
-            ? startOfWeek(calendarMonth, { weekStartsOn })
-            : startOfMonth(calendarMonth)
-          const end = calendarViewMode === 'week'
-            ? endOfWeek(calendarMonth, { weekStartsOn })
-            : endOfMonth(calendarMonth)
-          return {
-            from: format(start, "yyyy-MM-dd'T'00:00:00"),
-            to: format(end, "yyyy-MM-dd'T'23:59:59"),
-            per_page: 100,
-          }
-        })()
-      : listTab === 'activos'
-        ? { page, per_page: perPage, filter: 'activos' }
-        : { page, per_page: perPage, filter: 'pasados', sort: 'desc' }
-    const tipoFilter = isCalle ? { tipo: 'calle' } : { tipos: ['concierto', 'ensayo'] }
-    const params = { ...baseParams, ...tipoFilter }
-    fetchEvents(token, currentAssociation.slug, params)
-      .then(({ events: list, pagination: pag }) => {
-        setEvents(list || [])
-        setPagination(pag || null)
-      })
-      .catch((err) => {
-        setError(err.message)
-        setEvents([])
-        setPagination(null)
-      })
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => {
-    loadEvents()
-  }, [currentAssociation?.id, currentAssociation?.slug, token, page, perPage, viewMode, listTab, calendarMonth, calendarViewMode, eventType])
-
-  const handleAdd = () => {
-    setEditingEvent(null)
-    setShowModal(true)
-  }
-
-  const handleEdit = (event) => {
-    setEditingEvent(event)
-    setShowModal(true)
-  }
-
-  const handleCloseModal = () => {
-    setShowModal(false)
-    setEditingEvent(null)
-  }
-
-  const handleSuccess = (wasEdit) => {
-    setSuccessMsg(wasEdit ? t('eventsPage.updateSuccess') : t('eventsPage.createSuccess'))
-    setTimeout(() => setSuccessMsg(''), 3000)
-    loadEvents()
-  }
-
-  const handleOpenPayment = (event) => {
-    if (!isCalle) return
-    setPaymentEvent(event)
-    setShowPaymentModal(true)
-  }
-
-  const handleClosePaymentModal = () => {
-    setShowPaymentModal(false)
-    setPaymentEvent(null)
-  }
-
-  const handlePaymentSuccess = () => {
-    setSuccessMsg(t('eventsPage.updateSuccess'))
-    setTimeout(() => setSuccessMsg(''), 3000)
-    loadEvents()
-    handleClosePaymentModal()
-  }
-
-  const handleDelete = async (event) => {
-    if (!token || !currentAssociation || !window.confirm(t('eventsPage.deleteConfirm'))) return
-    setError('')
-    try {
-      await deleteEvent(token, currentAssociation.slug, event.id)
-      setSuccessMsg(t('eventsPage.deleteSuccess'))
-      setTimeout(() => setSuccessMsg(''), 3000)
-      loadEvents()
-    } catch (err) {
-      setError(err.message)
-    }
-  }
 
   const formatFecha = (str) => {
     if (!str) return '—'
