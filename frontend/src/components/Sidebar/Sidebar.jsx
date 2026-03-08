@@ -11,6 +11,7 @@ import {
   HiChevronDown,
   HiMusicNote,
   HiLocationMarker,
+  HiTag,
 } from 'react-icons/hi'
 import { useAssociation } from '../../contexts/AssociationContext'
 import { getStorageUrl } from '../../utils/storageUrl'
@@ -21,6 +22,7 @@ const menuPaths = [
   {
     labelKey: 'nav.events',
     icon: HiCalendar,
+    groupKey: 'events',
     children: [
       { path: '/admin/eventos/calle', labelKey: 'nav.eventsCalle', icon: HiLocationMarker },
       { path: '/admin/eventos/conciertos-ensayos', labelKey: 'nav.eventsConciertosEnsayos', icon: HiMusicNote },
@@ -28,7 +30,15 @@ const menuPaths = [
   },
   { path: '/admin/solicitudes', labelKey: 'nav.requests', icon: HiClipboardList },
   { path: '/admin/cuentas', labelKey: 'nav.finances', icon: HiCurrencyDollar },
-  { path: '/admin/inventario', labelKey: 'nav.inventory', icon: HiCube },
+  {
+    labelKey: 'nav.inventory',
+    icon: HiCube,
+    groupKey: 'inventory',
+    children: [
+      { path: '/admin/inventario/instrumentos', labelKey: 'nav.inventoryInstruments', icon: HiMusicNote },
+      { path: '/admin/inventario/categorias', labelKey: 'nav.inventoryCategories', icon: HiTag },
+    ],
+  },
   { path: '/admin/configuracion', labelKey: 'nav.settings', icon: HiCog },
 ]
 
@@ -36,9 +46,21 @@ export default function Sidebar({ isOpen = false, onClose }) {
   const { t } = useTranslation()
   const { currentAssociation } = useAssociation()
   const location = useLocation()
-  const [eventsOpen, setEventsOpen] = useState(() =>
-    location.pathname.startsWith('/admin/eventos')
-  )
+  const [openGroups, setOpenGroups] = useState(() => {
+    const initial = {}
+    menuPaths.forEach((item) => {
+      if (item.groupKey) {
+        initial[item.groupKey] = item.children.some(
+          (c) => location.pathname === c.path || location.pathname.startsWith(c.path + '/')
+        )
+      }
+    })
+    return initial
+  })
+
+  const toggleGroup = (groupKey) =>
+    setOpenGroups((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }))
+
   const logoUrl = currentAssociation?.logo ? getStorageUrl(currentAssociation.logo) : null
 
   return (
@@ -61,20 +83,23 @@ export default function Sidebar({ isOpen = false, onClose }) {
       <nav className="sidebar-nav">
         {menuPaths.map((item) => {
           if (item.children) {
-            const isActive = item.children.some((c) => location.pathname === c.path || location.pathname.startsWith(c.path + '/'))
+            const isOpen = openGroups[item.groupKey] ?? false
+            const isActive = item.children.some(
+              (c) => location.pathname === c.path || location.pathname.startsWith(c.path + '/')
+            )
             return (
               <div key={item.labelKey} className="sidebar-group">
                 <button
                   type="button"
-                  className={`sidebar-group-btn ${isActive ? 'sidebar-group-btn--active' : ''} ${eventsOpen ? 'sidebar-group-btn--open' : ''}`}
-                  onClick={() => setEventsOpen((o) => !o)}
-                  aria-expanded={eventsOpen}
+                  className={`sidebar-group-btn ${isActive ? 'sidebar-group-btn--active' : ''} ${isOpen ? 'sidebar-group-btn--open' : ''}`}
+                  onClick={() => toggleGroup(item.groupKey)}
+                  aria-expanded={isOpen}
                 >
                   <item.icon className="sidebar-link-icon" />
                   <span>{t(item.labelKey)}</span>
                   <HiChevronDown className="sidebar-group-chevron" aria-hidden />
                 </button>
-                <div className={`sidebar-submenu ${eventsOpen ? 'sidebar-submenu--open' : ''}`}>
+                <div className={`sidebar-submenu ${isOpen ? 'sidebar-submenu--open' : ''}`}>
                   {item.children.map((child) => (
                     <NavLink
                       key={child.path}

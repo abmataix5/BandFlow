@@ -75,6 +75,21 @@ class Association extends Model
         return $this->hasMany(Event::class);
     }
 
+    public function inventoryInstruments(): HasMany
+    {
+        return $this->hasMany(InventoryInstrument::class);
+    }
+
+    public function inventoryCategories(): HasMany
+    {
+        return $this->hasMany(InventoryCategory::class);
+    }
+
+    public function inventoryItems(): HasMany
+    {
+        return $this->hasMany(InventoryItem::class);
+    }
+
     public function admins(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'association_user')

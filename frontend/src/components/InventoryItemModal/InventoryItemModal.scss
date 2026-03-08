@@ -1,0 +1,231 @@
+@use '../../styles/admin-vars' as v;
+
+.invim-overlay {
+  position: fixed;
+  inset: 0;
+  background: v.$admin-bg-overlay;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1rem;
+  animation: invim-fadeIn 0.2s ease;
+  @media (max-width: 480px) { padding: 0.5rem; align-items: flex-end; }
+}
+
+@keyframes invim-fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.invim-modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: v.$admin-bg-elevated;
+  border-radius: v.$admin-radius;
+  box-shadow: v.$admin-shadow-lg;
+  animation: invim-slideUp 0.25s ease;
+  @media (max-width: 480px) { border-radius: v.$admin-radius v.$admin-radius 0 0; }
+}
+
+@keyframes invim-slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.invim-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid v.$admin-border;
+  flex-shrink: 0;
+}
+
+.invim-header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.invim-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: v.$admin-accent-muted;
+  color: v.$admin-accent;
+  border-radius: v.$admin-radius-sm;
+  font-size: 1.25rem;
+  svg { width: 1.25rem; height: 1.25rem; }
+}
+
+.invim-header-emoji { font-size: 1.375rem; line-height: 1; }
+
+.invim-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: v.$admin-text;
+  margin: 0 0 0.125rem;
+}
+
+.invim-subtitle {
+  font-size: 0.8125rem;
+  color: v.$admin-text-muted;
+  margin: 0;
+}
+
+.invim-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: transparent;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  color: v.$admin-text-muted;
+  svg { width: 1.125rem; height: 1.125rem; }
+  &:hover { background: v.$admin-bg-surface; color: v.$admin-text; }
+}
+
+.invim-body {
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  @media (max-width: 480px) { padding: 1rem; }
+}
+
+.invim-error {
+  padding: 0.875rem 1rem;
+  background: v.$admin-error-muted;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-radius: v.$admin-radius-sm;
+  color: v.$admin-error;
+  font-size: 0.875rem;
+}
+
+.invim-section-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: v.$admin-text-subtle;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid v.$admin-border;
+}
+
+.invim-row {
+  display: grid;
+  gap: 0.75rem;
+  &--2 { grid-template-columns: 1fr 1fr; }
+  &--3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 500px) {
+    &--2, &--3 { grid-template-columns: 1fr; }
+  }
+}
+
+.invim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.invim-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: v.$admin-text;
+}
+
+.invim-required { color: v.$admin-error; }
+
+.invim-input,
+.invim-select,
+.invim-textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  color: v.$admin-text;
+  background: v.$admin-bg-surface;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &::placeholder { color: v.$admin-text-subtle; }
+  &:focus { border-color: v.$admin-accent; box-shadow: 0 0 0 3px v.$admin-accent-muted; }
+}
+
+.invim-textarea { resize: vertical; min-height: 64px; }
+
+.invim-select { cursor: pointer; }
+
+.invim-attr-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  .invim-input--attr-label { flex: 0 0 40%; }
+  .invim-input--attr-value { flex: 1; }
+}
+
+.invim-attr-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: v.$admin-text-subtle;
+  flex-shrink: 0;
+  border-radius: v.$admin-radius-sm;
+  svg { width: 0.875rem; height: 0.875rem; }
+  &:hover { background: v.$admin-error-muted; color: v.$admin-error; }
+}
+
+.invim-add-attr-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: v.$admin-text-muted;
+  background: transparent;
+  border: 1px dashed v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  align-self: flex-start;
+  svg { width: 0.875rem; height: 0.875rem; }
+  &:hover { border-color: v.$admin-accent; color: v.$admin-accent; }
+}
+
+.invim-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid v.$admin-border;
+  margin-top: 0.25rem;
+}
+
+.invim-btn {
+  padding: 0.625rem 1.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-radius: v.$admin-radius-sm;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &--cancel { background: v.$admin-bg-surface; color: v.$admin-text-muted; &:hover:not(:disabled) { background: v.$admin-border; } }
+  &--save { background: v.$admin-accent; color: #fff; &:hover:not(:disabled) { background: v.$admin-accent-hover; } }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}

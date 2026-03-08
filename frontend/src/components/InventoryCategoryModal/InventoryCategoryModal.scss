@@ -1,0 +1,208 @@
+@use '../../styles/admin-vars' as v;
+
+.invcm-overlay {
+  position: fixed;
+  inset: 0;
+  background: v.$admin-bg-overlay;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1rem;
+  animation: invcm-fadeIn 0.2s ease;
+
+  @media (max-width: 480px) {
+    padding: 0.5rem;
+    align-items: flex-end;
+  }
+}
+
+@keyframes invcm-fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.invcm-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: v.$admin-bg-elevated;
+  border-radius: v.$admin-radius;
+  box-shadow: v.$admin-shadow-lg;
+  animation: invcm-slideUp 0.25s ease;
+
+  @media (max-width: 480px) {
+    border-radius: v.$admin-radius v.$admin-radius 0 0;
+  }
+}
+
+@keyframes invcm-slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.invcm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid v.$admin-border;
+  flex-shrink: 0;
+}
+
+.invcm-header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.invcm-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: v.$admin-accent-muted;
+  color: v.$admin-accent;
+  border-radius: v.$admin-radius-sm;
+  font-size: 1.25rem;
+
+  svg { width: 1.25rem; height: 1.25rem; }
+}
+
+.invcm-header-emoji {
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.invcm-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: v.$admin-text;
+  margin: 0;
+}
+
+.invcm-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  background: transparent;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  color: v.$admin-text-muted;
+  svg { width: 1.125rem; height: 1.125rem; }
+  &:hover { background: v.$admin-bg-surface; color: v.$admin-text; }
+}
+
+.invcm-body {
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.invcm-error {
+  padding: 0.875rem 1rem;
+  background: v.$admin-error-muted;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-radius: v.$admin-radius-sm;
+  color: v.$admin-error;
+  font-size: 0.875rem;
+}
+
+.invcm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.invcm-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: v.$admin-text;
+}
+
+.invcm-required { color: v.$admin-error; }
+
+.invcm-input,
+.invcm-textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  color: v.$admin-text;
+  background: v.$admin-bg-surface;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &::placeholder { color: v.$admin-text-subtle; }
+
+  &:focus {
+    border-color: v.$admin-accent;
+    box-shadow: 0 0 0 3px v.$admin-accent-muted;
+  }
+}
+
+.invcm-textarea { resize: vertical; min-height: 64px; }
+
+.invcm-emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.invcm-emoji-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.25rem;
+  background: v.$admin-bg-surface;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover { border-color: v.$admin-accent; background: v.$admin-accent-muted; }
+  &.is-active { border-color: v.$admin-accent; background: v.$admin-accent-muted; box-shadow: 0 0 0 2px v.$admin-accent; }
+}
+
+.invcm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid v.$admin-border;
+  margin-top: 0.25rem;
+}
+
+.invcm-btn {
+  padding: 0.625rem 1.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-radius: v.$admin-radius-sm;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &--cancel {
+    background: v.$admin-bg-surface;
+    color: v.$admin-text-muted;
+    &:hover:not(:disabled) { background: v.$admin-border; }
+  }
+
+  &--save {
+    background: v.$admin-accent;
+    color: #fff;
+    &:hover:not(:disabled) { background: v.$admin-accent-hover; }
+  }
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}

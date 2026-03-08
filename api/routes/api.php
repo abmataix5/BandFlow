@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AssociationController;
 use App\Http\Controllers\Api\EventController;
+use App\Http\Controllers\Api\InventoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +61,29 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::match(['put', 'patch'], '/associations/{idOrSlug}/events/{eventId}', [EventController::class, 'update']);
     Route::delete('/associations/{idOrSlug}/events/{eventId}', [EventController::class, 'destroy']);
     Route::patch('/associations/{idOrSlug}/events/{eventId}/attendance', [EventController::class, 'updateAttendance']);
+
+    // Inventario - Instrumentos
+    Route::get('/associations/{idOrSlug}/inventory/instruments', [InventoryController::class, 'indexInstruments']);
+    Route::post('/associations/{idOrSlug}/inventory/instruments', [InventoryController::class, 'storeInstrument']);
+    Route::get('/associations/{idOrSlug}/inventory/instruments/{instrumentId}', [InventoryController::class, 'showInstrument']);
+    Route::patch('/associations/{idOrSlug}/inventory/instruments/{instrumentId}', [InventoryController::class, 'updateInstrument']);
+    Route::delete('/associations/{idOrSlug}/inventory/instruments/{instrumentId}', [InventoryController::class, 'destroyInstrument']);
+    Route::post('/associations/{idOrSlug}/inventory/instruments/{instrumentId}/files', [InventoryController::class, 'uploadInstrumentFile']);
+    Route::delete('/associations/{idOrSlug}/inventory/instruments/{instrumentId}/files/{fileId}', [InventoryController::class, 'destroyInstrumentFile']);
+
+    // Inventario - Categorías
+    Route::get('/associations/{idOrSlug}/inventory/categories', [InventoryController::class, 'indexCategories']);
+    Route::post('/associations/{idOrSlug}/inventory/categories', [InventoryController::class, 'storeCategory']);
+    Route::patch('/associations/{idOrSlug}/inventory/categories/{categoryId}', [InventoryController::class, 'updateCategory']);
+    Route::delete('/associations/{idOrSlug}/inventory/categories/{categoryId}', [InventoryController::class, 'destroyCategory']);
+
+    // Inventario - Ítems
+    Route::get('/associations/{idOrSlug}/inventory/categories/{categoryId}/items', [InventoryController::class, 'indexItems']);
+    Route::post('/associations/{idOrSlug}/inventory/categories/{categoryId}/items', [InventoryController::class, 'storeItem']);
+    Route::patch('/associations/{idOrSlug}/inventory/items/{itemId}', [InventoryController::class, 'updateItem']);
+    Route::delete('/associations/{idOrSlug}/inventory/items/{itemId}', [InventoryController::class, 'destroyItem']);
+    Route::post('/associations/{idOrSlug}/inventory/items/{itemId}/files', [InventoryController::class, 'uploadItemFile']);
+    Route::delete('/associations/{idOrSlug}/inventory/items/{itemId}/files/{fileId}', [InventoryController::class, 'destroyItemFile']);
 });
 
 // Rutas solo para administradores

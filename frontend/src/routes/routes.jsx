@@ -94,7 +94,9 @@ export function AppRoutes() {
         <Route path="eventos/:eventId/pasar-lista" element={<PasarListaPage />} />
         <Route path="solicitudes" element={<SolicitudesPage />} />
         <Route path="cuentas" element={<CuentasPage />} />
-        <Route path="inventario" element={<InventarioPage />} />
+        <Route path="inventario" element={<Navigate to="/admin/inventario/instrumentos" replace />} />
+        <Route path="inventario/instrumentos" element={<InventarioPage activeTab="instruments" />} />
+        <Route path="inventario/categorias" element={<InventarioPage activeTab="categories" />} />
         <Route path="configuracion" element={<ConfiguracionPage />} />
       </Route>
 
