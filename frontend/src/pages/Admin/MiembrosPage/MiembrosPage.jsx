@@ -478,7 +478,7 @@ export default function MiembrosPage() {
                         <TenureMedal
                           years={member.tenure_years}
                           months={member.tenure_months}
-                          size={28}
+                          size={24}
                           title={`${t('membersPage.tenureBadge.' + getTenureTier(member.tenure_years, member.tenure_months) + '')} · ${formatTenure(member.tenure_years, member.tenure_months, t)}`}
                         />
                         <span className="miembros-card-tenure-text">
