@@ -39,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by($request->ip()),
             Limit::perMinute(5)->by(Str::lower((string) $request->input('email')).'|'.$request->ip()),
         ]);
+
+        // Asistente de IA: cada pregunta ocupa el modelo durante segundos.
+        RateLimiter::for('assistant', fn (Request $request) => Limit::perMinute(config('assistant.rate_limit'))
+            ->by($request->user()?->id ?: $request->ip()));
     }
 
     /**

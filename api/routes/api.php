@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\AssociationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EventController;
@@ -76,6 +77,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/payouts', [MyBandController::class, 'payouts']);
             Route::get('/payouts/{payoutId}/pdf', [MyBandController::class, 'payoutPdf'])->whereNumber('payoutId');
         });
+
+        // Asistente de IA: las herramientas se limitan al rol de quien pregunta
+        Route::post('/assistant/chat', [AssistantController::class, 'chat'])->middleware('throttle:assistant');
 
         // Lectura: cualquier miembro de la asociación
         Route::get('/', [AssociationController::class, 'show']);

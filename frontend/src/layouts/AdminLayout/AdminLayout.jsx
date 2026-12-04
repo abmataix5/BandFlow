@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { IconMenu } from '../../components/icons'
 import Sidebar from '../../components/Sidebar'
 import Notifications from '../../components/Notifications'
+import Assistant from '../../components/Assistant'
 import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
 import AppLoader from '../../components/AppLoader'
 import './AdminLayout.scss'
@@ -96,6 +97,8 @@ export default function AdminLayout() {
           </Suspense>
         </main>
       </div>
+
+      <Assistant />
     </div>
   )
 }

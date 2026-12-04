@@ -42,6 +42,13 @@ services:
       - DB_DATABASE=flowband_db
       - DB_USERNAME=flowband
       - DB_PASSWORD=flowband_password
+      # Varias peticiones a la vez: una pregunta larga al asistente no bloquea la API
+      - PHP_CLI_SERVER_WORKERS=4
+      # Asistente de IA (Claude): se configura en el .env de la raíz (ver .env.example)
+      - AI_BASE_URL=${AI_BASE_URL:-https://api.anthropic.com/v1}
+      - AI_API_KEY=${AI_API_KEY:-}
+      - AI_MODEL=${AI_MODEL:-claude-haiku-5-5}
+      - AI_TIMEOUT=${AI_TIMEOUT:-60}
     depends_on:
       mysql:
         condition: service_healthy

@@ -1,0 +1,647 @@
+@use '../../styles/admin-vars' as v;
+
+// ─── Botón flotante ────────────────────────────────────────────────────────
+.assistant-fab {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 402;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: v.$admin-accent;
+  color: #fff;
+  font-size: 1.6rem;
+  box-shadow: v.$admin-shadow-accent, v.$admin-shadow-lg;
+  cursor: pointer;
+  transition: background v.$admin-transition, transform v.$admin-transition;
+
+  &:hover {
+    background: v.$admin-accent-hover;
+    transform: scale(1.06);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: v.$admin-focus-ring, v.$admin-shadow-accent;
+  }
+
+  &--open {
+    background: v.$admin-ink;
+
+    &:hover {
+      background: v.$admin-ink;
+    }
+  }
+
+  // Pequeño "pulso" para que se vea que está ahí
+  &:not(&--open)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(14, 122, 90, 0.45);
+    animation: assistant-pulse 2.4s ease-out 3;
+  }
+
+  @media (max-width: v.$bp-sm) {
+    right: 1rem;
+    bottom: 1rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    font-size: 1.4rem;
+
+    // Con el chat a pantalla completa se cierra desde su cabecera
+    &--open {
+      display: none;
+    }
+  }
+}
+
+@keyframes assistant-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(14, 122, 90, 0.45); }
+  70%, 100% { box-shadow: 0 0 0 14px rgba(14, 122, 90, 0); }
+}
+
+// ─── Caja de chat ──────────────────────────────────────────────────────────
+.assistant-panel {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 6rem;
+  z-index: 401;
+  display: flex;
+  flex-direction: column;
+  width: min(25rem, calc(100vw - 3rem));
+  height: min(40rem, calc(100vh - 8rem));
+  overflow: hidden;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+  background: v.$admin-bg;
+  box-shadow: v.$admin-shadow-lg;
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  transform-origin: bottom right;
+  visibility: hidden;
+  transition: opacity 0.2s v.$admin-ease, transform 0.2s v.$admin-ease, visibility 0s linear 0.2s;
+
+  &--open {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition: opacity 0.2s v.$admin-ease, transform 0.2s v.$admin-ease;
+  }
+
+  // En móvil ocupa toda la pantalla; el botón flotante hace de "cerrar"
+  @media (max-width: v.$bp-sm) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  &__header {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 0.75rem 1rem 1.1rem;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(90% 140% at 0% 0%, rgba(14, 122, 90, 0.55) 0%, transparent 65%),
+      v.$admin-ink;
+
+    // El pentagrama de la marca, muy sutil, como en la barra lateral
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto -10% -35% 30%;
+      height: 120%;
+      pointer-events: none;
+      opacity: 0.6;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 112' fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1.5'%3E%3Cpath d='M-8 30c44-26 88-26 132 0s88 26 140 0'/%3E%3Cpath d='M-8 44c44-26 88-26 132 0s88 26 140 0'/%3E%3Cpath d='M-8 58c44-26 88-26 132 0s88 26 140 0'/%3E%3Cpath d='M-8 72c44-26 88-26 132 0s88 26 140 0'/%3E%3Cpath d='M-8 86c44-26 88-26 132 0s88 26 140 0'/%3E%3C/svg%3E")
+        center / 100% 100% no-repeat;
+    }
+
+    > * {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  &__avatar {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, v.$admin-highlight 0%, v.$admin-highlight-strong 100%);
+    color: v.$admin-ink;
+    font-size: 1.35rem;
+    box-shadow: 0 0 0 3px rgba(95, 227, 176, 0.18);
+  }
+
+  &__status-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid v.$admin-ink;
+    border-radius: 50%;
+    background: v.$admin-highlight;
+
+    &--busy {
+      background: v.$admin-brass;
+      animation: assistant-blink 1s ease-in-out infinite;
+    }
+  }
+
+  &__titles {
+    flex: 1;
+    min-width: 0;
+
+    h2 {
+      margin: 0;
+      font-family: v.$admin-font-display;
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+      color: #fff;
+    }
+
+    p {
+      margin: 0.2rem 0 0;
+      overflow: hidden;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.62);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__status {
+    color: v.$admin-highlight;
+    font-weight: 700;
+  }
+
+  &__tools {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.25rem;
+  }
+
+  &__icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: v.$admin-radius-sm;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: background v.$admin-transition, color v.$admin-transition, border-color v.$admin-transition;
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(95, 227, 176, 0.4);
+    }
+  }
+
+  &__messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.85rem;
+    overflow-y: auto;
+    padding: 1.25rem;
+    overscroll-behavior: contain;
+  }
+
+  &__form {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem 1rem;
+    border-top: 1px solid v.$admin-border;
+    background: v.$admin-bg-elevated;
+
+    textarea {
+      flex: 1;
+      min-height: 2.75rem;
+      max-height: 9rem;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid v.$admin-border-strong;
+      border-radius: v.$admin-radius-sm;
+      background: v.$admin-bg;
+      color: v.$admin-text;
+      font: inherit;
+      font-size: 0.925rem;
+      line-height: 1.4;
+      resize: none;
+      field-sizing: content;
+
+      &:focus {
+        outline: none;
+        border-color: v.$admin-accent;
+        box-shadow: v.$admin-focus-ring;
+      }
+    }
+  }
+
+  &__send {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: v.$admin-radius-sm;
+    background: v.$admin-accent;
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background v.$admin-transition;
+
+    &:hover:not(:disabled) {
+      background: v.$admin-accent-hover;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ─── Bienvenida ────────────────────────────────────────────────────────────
+.assistant-welcome {
+  color: v.$admin-text-muted;
+  font-size: 0.9rem;
+  line-height: 1.5;
+
+  p {
+    margin: 0 0 0.85rem;
+  }
+
+  &__hello {
+    color: v.$admin-text;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  &__suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    button {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid v.$admin-border;
+      border-radius: v.$admin-radius-sm;
+      background: v.$admin-bg-elevated;
+      color: v.$admin-text;
+      font: inherit;
+      font-size: 0.875rem;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color v.$admin-transition, background v.$admin-transition;
+
+      &:hover {
+        border-color: v.$admin-accent;
+        background: v.$admin-accent-soft;
+      }
+    }
+  }
+}
+
+// ─── Mensajes ──────────────────────────────────────────────────────────────
+.assistant-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 92%;
+
+  &--user {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+
+  &--assistant {
+    align-self: flex-start;
+  }
+
+  &__bubble {
+    padding: 0.65rem 0.9rem;
+    border-radius: v.$admin-radius;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0;
+      min-height: 0.5em;
+    }
+  }
+
+  &--user &__bubble {
+    border-bottom-right-radius: 4px;
+    background: v.$admin-accent;
+    color: #fff;
+  }
+
+  &--assistant &__bubble {
+    border: 1px solid v.$admin-border;
+    border-bottom-left-radius: 4px;
+    background: v.$admin-bg-elevated;
+    color: v.$admin-text;
+  }
+
+  &--error &__bubble {
+    border-color: v.$admin-error;
+    background: v.$admin-error-muted;
+  }
+
+  &__bubble--typing {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: v.$admin-text-muted;
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: v.$admin-text-subtle;
+  }
+}
+
+.assistant-dots {
+  display: inline-flex;
+  gap: 0.2rem;
+
+  i {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: v.$admin-accent;
+    animation: assistant-dot 1.2s infinite ease-in-out;
+
+    &:nth-child(2) { animation-delay: 0.15s; }
+    &:nth-child(3) { animation-delay: 0.3s; }
+  }
+}
+
+@keyframes assistant-blink {
+  50% { opacity: 0.35; }
+}
+
+@keyframes assistant-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+// ─── Pregunta guiada ───────────────────────────────────────────────────────
+.assistant-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  animation: assistant-ask-in 0.22s v.$admin-ease;
+
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.85rem;
+    border: 1.5px solid v.$admin-accent;
+    border-radius: v.$admin-radius-pill;
+    background: v.$admin-bg-elevated;
+    color: v.$admin-accent-strong;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background v.$admin-transition, color v.$admin-transition, transform v.$admin-transition;
+
+    &:hover:not(:disabled) {
+      background: v.$admin-accent-soft;
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: v.$admin-focus-ring;
+    }
+
+    &--selected {
+      background: v.$admin-accent;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        background: v.$admin-accent-hover;
+      }
+    }
+
+    &--skip {
+      border-style: dashed;
+      border-color: v.$admin-border-strong;
+      color: v.$admin-text-muted;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+
+    input {
+      flex: 1;
+      min-width: 11rem;
+      min-height: 2.5rem;
+      padding: 0.45rem 0.75rem;
+      border: 1.5px solid v.$admin-accent;
+      border-radius: v.$admin-radius-sm;
+      background: v.$admin-bg-elevated;
+      color: v.$admin-text;
+      font: inherit;
+      font-size: 0.9rem;
+
+      &:focus {
+        outline: none;
+        box-shadow: v.$admin-focus-ring;
+      }
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: v.$admin-text-subtle;
+  }
+}
+
+@keyframes assistant-ask-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+// ─── Borrador de evento ────────────────────────────────────────────────────
+.assistant-draft {
+  width: 100%;
+  min-width: 16rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid v.$admin-border-strong;
+  border-left: 3px solid v.$admin-brass;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-elevated;
+  font-size: 0.85rem;
+
+  &--created {
+    border-left-color: v.$admin-accent;
+  }
+
+  &--discarded {
+    opacity: 0.6;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: v.$admin-brass-strong;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__name {
+    margin: 0.35rem 0 0.15rem;
+    font-family: v.$admin-font-display;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: v.$admin-text;
+  }
+
+  &__when {
+    margin: 0;
+    color: v.$admin-text;
+    font-weight: 600;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  &__place {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0.2rem 0 0;
+    color: v.$admin-text-muted;
+  }
+
+  &__rows {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.65rem 0 0;
+
+    div {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: 0.5rem;
+    }
+
+    dt {
+      color: v.$admin-text-muted;
+    }
+
+    dd {
+      margin: 0;
+      color: v.$admin-text;
+      white-space: pre-line;
+    }
+  }
+
+  &__muted {
+    margin: 0.65rem 0 0;
+    color: v.$admin-text-muted;
+    font-size: 0.8rem;
+  }
+
+  &__error {
+    margin: 0.65rem 0 0;
+    color: v.$admin-error;
+    font-weight: 600;
+  }
+
+  &__done {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0.65rem 0 0;
+    color: v.$admin-accent-strong;
+    font-weight: 700;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-panel,
+  .assistant-fab {
+    transition: none;
+  }
+
+  .assistant-dots i,
+  .assistant-ask,
+  .assistant-fab::after,
+  .assistant-panel__status-dot {
+    animation: none;
+  }
+}

@@ -139,6 +139,30 @@ export const IconBell = createIcon('IconBell', (
   </>
 ))
 
+export const IconSparkles = createIcon('IconSparkles', (
+  <>
+    <path d="M10 3.5l1.6 4.4a3 3 0 0 0 1.8 1.8l4.4 1.6-4.4 1.6a3 3 0 0 0-1.8 1.8L10 19.1l-1.6-4.4a3 3 0 0 0-1.8-1.8L2.2 11.3l4.4-1.6a3 3 0 0 0 1.8-1.8z" {...tone} />
+    <path d="M10 3.5l1.6 4.4a3 3 0 0 0 1.8 1.8l4.4 1.6-4.4 1.6a3 3 0 0 0-1.8 1.8L10 19.1l-1.6-4.4a3 3 0 0 0-1.8-1.8L2.2 11.3l4.4-1.6a3 3 0 0 0 1.8-1.8z" />
+    <path d="M18.5 2.5v4M16.5 4.5h4" />
+  </>
+))
+
+/** Corchea: el avatar de Batutín, el asistente. */
+export const IconMusicNote = createIcon('IconMusicNote', (
+  <>
+    <ellipse cx="8.5" cy="17.5" rx="3" ry="2.4" transform="rotate(-20 8.5 17.5)" {...solid} />
+    <path d="M11.3 16.6V4c2.4.6 5.7 2.4 5.7 5.6" />
+  </>
+))
+
+export const IconSend = createIcon('IconSend', (
+  <>
+    <path d="M4 12L20 4l-5 16-3-7z" {...tone} />
+    <path d="M4 12L20 4l-5 16-3-7z" />
+    <path d="M12 13l8-9" />
+  </>
+))
+
 export const IconGlobe = createIcon('IconGlobe', (
   <>
     <circle cx="12" cy="12" r="9" />
