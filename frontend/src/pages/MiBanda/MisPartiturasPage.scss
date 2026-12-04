@@ -1,0 +1,202 @@
+@use '../../styles/admin-vars' as v;
+
+.mp-hint {
+  margin: 0 0 1rem;
+  color: v.$admin-text-muted;
+  font-size: 0.85rem;
+}
+
+.mp-programs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mp-program {
+  padding: 0;
+  overflow: hidden;
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 1rem 1.1rem;
+    border: 0;
+    background: transparent;
+    color: v.$admin-text;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: v.$admin-radius-sm;
+    background: v.$admin-navy-soft;
+    color: v.$admin-navy;
+    font-size: 1.25rem;
+  }
+
+  &__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      font-size: 1rem;
+    }
+
+    small {
+      color: v.$admin-text-muted;
+      font-size: 0.8rem;
+    }
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    color: v.$admin-text-muted;
+    transition: transform v.$admin-transition;
+  }
+
+  &.is-open &__chevron {
+    transform: rotate(180deg);
+  }
+
+  &__body {
+    padding: 0 1.1rem 1rem;
+    border-top: 1px solid v.$admin-border;
+  }
+}
+
+.mp-works {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mp-work {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid v.$admin-border;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  &__n {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: v.$admin-accent-soft;
+    color: v.$admin-accent-strong;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  &__title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      color: v.$admin-text;
+    }
+
+    small {
+      color: v.$admin-text-muted;
+      font-size: 0.78rem;
+    }
+  }
+}
+
+.mp-listen {
+  flex-shrink: 0;
+  color: v.$admin-accent-strong;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mp-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    overflow: hidden;
+    border: 1.5px solid v.$admin-accent;
+    border-radius: v.$admin-radius-pill;
+  }
+}
+
+.mp-part,
+.mp-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  border: 0;
+  background: v.$admin-bg-elevated;
+  color: v.$admin-accent-strong;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: v.$admin-accent-soft;
+  }
+}
+
+.mp-part {
+  padding: 0.35rem 0.6rem 0.35rem 0.85rem;
+}
+
+.mp-download {
+  padding: 0.35rem 0.75rem;
+  border-left: 1px solid v.$admin-accent-muted;
+}
+
+.mp-none {
+  margin: 0.5rem 0 0;
+  color: v.$admin-text-subtle;
+  font-size: 0.8rem;
+}
+
+.mp-search {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-bottom: 0.85rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid v.$admin-border-strong;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-elevated;
+  color: v.$admin-text;
+  font: inherit;
+
+  &:focus {
+    outline: none;
+    border-color: v.$admin-accent;
+    box-shadow: v.$admin-focus-ring;
+  }
+}

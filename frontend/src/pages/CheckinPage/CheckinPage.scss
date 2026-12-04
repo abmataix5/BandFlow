@@ -1,0 +1,124 @@
+@use '../../styles/admin-vars' as v;
+
+.checkin-page {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 1rem;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(14, 122, 90, 0.18) 0%, transparent 60%),
+    v.$admin-bg;
+}
+
+.checkin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 24rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+  background: v.$admin-bg-elevated;
+  box-shadow: v.$admin-shadow-lg;
+  text-align: center;
+}
+
+.checkin-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+
+  h1 {
+    margin: 0.25rem 0 0;
+    font-family: v.$admin-font-display;
+    font-size: 1.6rem;
+    color: v.$admin-text;
+  }
+
+  p {
+    margin: 0;
+    color: v.$admin-text-muted;
+  }
+}
+
+.checkin-icon {
+  font-size: 4rem;
+  animation: checkin-pop 0.35s v.$admin-ease;
+
+  .checkin-state--ok & {
+    color: v.$admin-accent;
+  }
+
+  .checkin-state--error & {
+    color: v.$admin-error;
+  }
+}
+
+.checkin-band {
+  font-weight: 600;
+}
+
+.checkin-event {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-accent-soft;
+  color: v.$admin-text;
+
+  strong {
+    font-size: 1.05rem;
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    color: v.$admin-text-muted;
+    font-size: 0.875rem;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+}
+
+.checkin-note {
+  font-size: 0.825rem;
+}
+
+.checkin-home {
+  width: 100%;
+}
+
+.checkin-spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid v.$admin-accent-soft;
+  border-top-color: v.$admin-accent;
+  border-radius: 50%;
+  animation: checkin-spin 0.8s linear infinite;
+}
+
+@keyframes checkin-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes checkin-pop {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkin-icon,
+  .checkin-spinner {
+    animation: none;
+  }
+}

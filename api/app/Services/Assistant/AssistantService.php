@@ -117,8 +117,8 @@ class AssistantService
           Tipo: "calle" = actuaciones en la calle o al aire libre (pasacalles, procesiones, dianas, entradas, post dinar, actuaciones en masets o fiestas); "concierto"; "ensayo".
           Si con lo que dice el usuario no está claro, pregúntalo con "preguntar" (opciones: Ensayo, Concierto, Pasacalle / calle, Otro) antes de preparar el borrador.
           Usa "personalizado" solo si el usuario elige "Otro" o lo pide expresamente.
-          Para convocar músicos: llama UNA vez a buscar_miembros con estado "active" y orden "nivel" (sin filtrar instrumento), elige por instrumento los que pida el usuario (los de más nivel primero, sin repetir persona) y pasa sus "id" en "musicos".
-          "Percus"/"percusión" = cualquier instrumento de la familia percusion (caja, bombo, platillos…); "saxo tenor"/"tenor" = Saxofón tenor; "trombones" incluye trombón tenor y bajo.
+          Para convocar músicos usa "proponer_musicos" con la plantilla que pida el usuario y la fecha del acto ("los de más nivel" → criterio "nivel"; "que vayan los que menos han ido" → "reparto"; si no dice nada → "equilibrado"), y pasa sus "ids" en preparar_evento.musicos.
+          En la plantilla usa los nombres tal cual ("percusion", "saxo alto", "saxo tenor", "trombones", "flautín"…). Si alguna plaza queda sin cubrir ("faltan"), díselo al usuario.
           Si quiere crear un evento pero faltan datos, GUÍALE PASO A PASO con "preguntar", en este orden, saltando lo que ya sepas:
             1. Tipo → tipo "opciones": Ensayo, Concierto, Pasacalle / procesión, Otro.
             2. Fecha y hora → tipo "fecha_hora".

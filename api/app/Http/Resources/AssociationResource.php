@@ -49,6 +49,7 @@ class AssociationResource extends JsonResource
             'country'        => $this->country,
             'phone'          => $this->phone,
             'email'          => $this->email,
+            'nif'            => $this->nif,
             'role'           => $role,
             // El código de invitación solo lo ven quienes gestionan la asociación.
             'invite_code'    => $this->when(

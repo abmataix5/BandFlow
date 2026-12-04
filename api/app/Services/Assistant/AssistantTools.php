@@ -7,6 +7,7 @@ use App\Models\Association;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\User;
+use App\Services\ConvocationPlanner;
 use App\Services\FinanceService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
@@ -146,6 +147,14 @@ class AssistantTools
         }
 
         if ($this->canManage) {
+            $tools[] = $this->tool('proponer_musicos', 'Convocatoria inteligente: dada la plantilla (cuántos de cada instrumento o familia) y la fecha, propone qué músicos convocar teniendo en cuenta disponibilidad (bajas, otros actos ese día), nivel, asistencia y reparto de actos. Devuelve los "id" para pasarlos a preparar_evento.musicos.', [
+                'plantilla' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                    'instrumento' => ['type' => 'string', 'description' => 'Instrumento o familia: "Trompeta", "saxo alto", "percusion"…'],
+                    'cantidad'    => ['type' => 'integer'],
+                ], 'required' => ['instrumento', 'cantidad']]],
+                'fecha'    => ['type' => 'string', 'description' => 'Fecha del acto YYYY-MM-DD'],
+                'criterio' => ['type' => 'string', 'enum' => ConvocationPlanner::CRITERIA, 'description' => 'equilibrado (por defecto), nivel (los mejores) o reparto (quien ha ido a menos actos)'],
+            ], ['plantilla']);
             $tools[] = $this->tool('avisos_pendientes', 'Avisos sin resolver para la dirección, p. ej. músicos que se han dado de baja de un acto.', []);
             $tools[] = $this->tool(
                 'preparar_evento',
@@ -195,6 +204,7 @@ class AssistantTools
                 'buscar_inventario' => $this->searchInventory($args),
                 'resumen_finanzas'  => $this->financeSummary($args),
                 'avisos_pendientes' => $this->openNotices(),
+                'proponer_musicos'  => $this->proposeMusicians($args),
                 'preparar_evento'   => $this->prepareEvent($args),
                 'preguntar'         => $this->askUser($args),
             };
@@ -415,6 +425,24 @@ class AssistantTools
             'gastos_por_categoria'   => $overview['gastos_por_categoria'],
             'por_mes'                => $overview['meses'],
         ];
+    }
+
+    private function proposeMusicians(array $args): array
+    {
+        $template = collect(is_array($args['plantilla'] ?? null) ? $args['plantilla'] : [])
+            ->filter(fn ($row) => is_array($row) && is_string($row['instrumento'] ?? null) && (int) ($row['cantidad'] ?? 0) > 0)
+            ->map(fn ($row) => ['instrumento' => mb_substr($row['instrumento'], 0, 60), 'cantidad' => min((int) $row['cantidad'], 150)])
+            ->values()->all();
+
+        if ($template === []) {
+            return ['error' => 'Indica la plantilla: [{instrumento, cantidad}, …].'];
+        }
+
+        $proposal = app(ConvocationPlanner::class)->propose(
+            $this->association, $template, (string) ($args['criterio'] ?? 'equilibrado'), date: $this->date($args['fecha'] ?? null),
+        );
+
+        return $proposal + ['ids' => collect($proposal['plazas'])->flatMap(fn ($p) => array_column($p['seleccionados'], 'id'))->all()];
     }
 
     private function openNotices(): array

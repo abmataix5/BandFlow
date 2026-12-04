@@ -324,3 +324,269 @@ $bp-mobile: 480px;
 tr.is-declined td {
   background: rgba(194, 54, 74, 0.06);
 }
+
+// ─── Convocatoria inteligente ──────────────────────────────────────────────
+.smart-conv-open {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 1.5px dashed v.$admin-accent;
+  border-radius: 12px;
+  background: v.$admin-accent-soft;
+  color: v.$admin-accent-strong;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background v.$admin-transition;
+
+  > .fb-icon {
+    flex-shrink: 0;
+    font-size: 1.5rem;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  small {
+    color: v.$admin-text-muted;
+    font-size: 0.825rem;
+  }
+
+  &:hover {
+    background: v.$admin-accent-muted;
+  }
+}
+
+.smart-conv {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid v.$admin-border;
+  border-top: 3px solid v.$admin-accent;
+  border-radius: 12px;
+  background: v.$admin-bg-elevated;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+      font-family: v.$admin-font-display;
+      font-size: 1.25rem;
+      color: v.$admin-text;
+
+      .fb-icon {
+        color: v.$admin-accent;
+      }
+    }
+  }
+
+  &__close,
+  &__remove {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: v.$admin-radius-sm;
+    background: transparent;
+    color: v.$admin-text-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: v.$admin-surface-hover;
+      color: v.$admin-text;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+  }
+
+  &__help {
+    margin: 0.35rem 0 1rem;
+    color: v.$admin-text-muted;
+    font-size: 0.875rem;
+  }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 32rem;
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.5rem;
+
+    input {
+      min-height: 2.5rem;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid v.$admin-border-strong;
+      border-radius: v.$admin-radius-sm;
+      background: v.$admin-bg;
+      color: v.$admin-text;
+      font: inherit;
+      font-size: 0.9rem;
+
+      &:focus {
+        outline: none;
+        border-color: v.$admin-accent;
+        box-shadow: v.$admin-focus-ring;
+      }
+    }
+  }
+
+  &__qty {
+    width: 4.5rem;
+    text-align: center;
+  }
+
+  &__instrument {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__add {
+    align-self: flex-start;
+  }
+
+  &__criteria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.5rem;
+    margin: 1.1rem 0;
+  }
+
+  &__criterion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.7rem 0.85rem;
+    border: 1.5px solid v.$admin-border;
+    border-radius: v.$admin-radius-sm;
+    cursor: pointer;
+    transition: border-color v.$admin-transition, background v.$admin-transition;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    strong {
+      color: v.$admin-text;
+      font-size: 0.9rem;
+    }
+
+    small {
+      color: v.$admin-text-muted;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    &.is-active {
+      border-color: v.$admin-accent;
+      background: v.$admin-accent-soft;
+    }
+
+    &:has(input:focus-visible) {
+      box-shadow: v.$admin-focus-ring;
+    }
+  }
+
+  &__actions,
+  &__apply {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__actions {
+    justify-content: space-between;
+  }
+
+  &__total {
+    color: v.$admin-text-muted;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &__result {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid v.$admin-border;
+  }
+
+  &__coverage {
+    margin: 0 0 1rem;
+    color: v.$admin-accent-strong;
+    font-weight: 700;
+
+    &.is-short {
+      color: v.$admin-brass-strong;
+    }
+  }
+
+  &__slot {
+    margin-bottom: 1rem;
+
+    h3 {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin: 0 0 0.4rem;
+      font-size: 0.95rem;
+      color: v.$admin-text;
+
+      span {
+        color: v.$admin-text-muted;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+    }
+
+    ul {
+      display: grid;
+      gap: 0.3rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.6rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: v.$admin-radius-sm;
+      background: v.$admin-bg;
+      font-size: 0.85rem;
+
+      span {
+        color: v.$admin-text-muted;
+      }
+    }
+  }
+
+  &__missing {
+    margin: 0 0 0.4rem;
+    color: v.$admin-brass-strong;
+    font-size: 0.825rem;
+    font-weight: 600;
+  }
+}

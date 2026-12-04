@@ -840,3 +840,145 @@ $tap: 2.75rem;
     transition-duration: 0.01ms !important;
   }
 }
+
+// ─── QR de asistencia ──────────────────────────────────────────────────────
+.pl-qr-btn {
+  align-self: flex-start;
+  margin-left: auto;
+}
+
+.qr-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(12, 20, 24, 0.72);
+}
+
+.qr-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 96vh;
+  overflow-y: auto;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: v.$admin-radius;
+  background: v.$admin-bg-elevated;
+  box-shadow: v.$admin-shadow-lg;
+  text-align: center;
+
+  &:focus {
+    outline: none;
+  }
+
+  &__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: v.$admin-radius-sm;
+    background: transparent;
+    color: v.$admin-text-muted;
+    font-size: 1.2rem;
+    cursor: pointer;
+
+    &:hover {
+      background: v.$admin-surface-hover;
+      color: v.$admin-text;
+    }
+  }
+
+  &__eyebrow {
+    margin: 0;
+    color: v.$admin-accent-strong;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: v.$admin-font-display;
+    font-size: 1.6rem;
+    color: v.$admin-text;
+  }
+
+  &__code {
+    width: min(100%, 22rem);
+    aspect-ratio: 1;
+    padding: 0.75rem;
+    border: 1px solid v.$admin-border;
+    border-radius: v.$admin-radius;
+    background: #fff;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+  }
+
+  &__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: v.$admin-radius-sm;
+    background: v.$admin-surface;
+  }
+
+  &__instructions,
+  &__validity {
+    margin: 0;
+    color: v.$admin-text-muted;
+    font-size: 0.875rem;
+  }
+
+  &__validity {
+    font-size: 0.78rem;
+  }
+
+  &__counter {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: v.$admin-radius-pill;
+    background: v.$admin-accent-soft;
+    color: v.$admin-accent-strong;
+
+    strong {
+      font-family: v.$admin-font-display;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    span {
+      font-weight: 600;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  &__error {
+    margin: 0;
+    color: v.$admin-error;
+    font-weight: 600;
+  }
+}

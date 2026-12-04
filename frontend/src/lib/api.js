@@ -138,3 +138,36 @@ export const api = {
   patch: (path, body, options) => request(path, { ...options, method: 'PATCH', body }),
   delete: (path, options) => request(path, { ...options, method: 'DELETE' }),
 }
+
+/**
+ * Abre un archivo protegido de la API (p. ej. una partitura) en una pestaña
+ * nueva. La pestaña se abre antes de la descarga para que el navegador no la
+ * bloquee como ventana emergente.
+ * @param {string} path
+ * @param {{ token?: string, errorMessage?: string }} options
+ */
+export async function openFile(path, { token, errorMessage } = {}) {
+  const win = window.open('', '_blank')
+  const headers = { Accept: 'application/pdf, image/*, application/octet-stream, application/json' }
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let response
+  try {
+    response = await fetch(buildUrl(path), { headers })
+  } catch {
+    win?.close()
+    throw new ApiError('No se ha podido conectar con el servidor. Revisa tu conexión.')
+  }
+
+  if (!response.ok) {
+    win?.close()
+    if (response.status === 401 && token) unauthorizedHandler?.()
+    const data = await response.json().catch(() => null)
+    throw new ApiError(data?.message || errorMessage || 'No se ha podido abrir el archivo.', { status: response.status })
+  }
+
+  const url = URL.createObjectURL(await response.blob())
+  if (win) win.location.href = url
+  else window.location.assign(url)
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}

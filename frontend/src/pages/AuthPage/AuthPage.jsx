@@ -18,6 +18,7 @@ import { createJoinRequest, fetchAssociationPublic } from '../../services/associ
 import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
 import Logo from '../../components/Logo'
 import authHero from '../../assets/auth.jpeg'
+import { peekAfterLogin } from '../../utils/afterLogin'
 import './AuthPage.scss'
 
 const STEP = { choice: 'choice', form: 'form' }
@@ -234,7 +235,7 @@ export default function AuthPage() {
           return
         }
       }
-      navigate(userData?.is_admin ? '/admin' : '/')
+      navigate(peekAfterLogin() || (userData?.is_admin ? '/admin' : '/'))
     } catch (err) {
       setError(err.message || 'Algo ha fallado. Inténtalo de nuevo.')
     } finally {

@@ -2,15 +2,21 @@ import { useState, useRef, useEffect } from 'react'
 import { NavLink, Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
+  IconBank,
   IconBox,
+  IconBuilding,
   IconCheck,
+  IconCheckCircle,
   IconChevronDown,
   IconClipboard,
+  IconContract,
   IconCash,
   IconDocument,
   IconEuro,
   IconHome,
+  IconList,
   IconLogout,
+  IconMusicBook,
   IconParade,
   IconPulse,
   IconScore,
@@ -44,6 +50,23 @@ const NAV_SECTIONS = [
     items: [
       { path: '/admin/eventos/calle', labelKey: 'nav.eventsCalle', icon: IconParade },
       { path: '/admin/eventos/conciertos-ensayos', labelKey: 'nav.eventsConciertosEnsayos', icon: IconScore },
+      { path: '/admin/asistencia', labelKey: 'nav.attendance', icon: IconCheckCircle },
+    ],
+  },
+  {
+    labelKey: 'nav.repertoire',
+    access: 'manage',
+    items: [
+      { path: '/admin/repertorio', end: true, labelKey: 'nav.repertoireWorks', icon: IconMusicBook },
+      { path: '/admin/repertorio/programas', labelKey: 'nav.repertoirePrograms', icon: IconList },
+    ],
+  },
+  {
+    labelKey: 'nav.contracting',
+    access: 'manage',
+    items: [
+      { path: '/admin/contratacion', labelKey: 'nav.quotes', icon: IconContract },
+      { path: '/admin/contratacion/clientes', labelKey: 'nav.clients', icon: IconBuilding },
     ],
   },
   {
@@ -62,6 +85,8 @@ const NAV_SECTIONS = [
       { path: '/admin/finanzas/cobros', labelKey: 'nav.collections', icon: IconEuro },
       { path: '/admin/finanzas/pagas', labelKey: 'nav.payouts', icon: IconCash },
       { path: '/admin/finanzas/movimientos', labelKey: 'nav.movements', icon: IconDocument },
+      { path: '/admin/finanzas/socios', labelKey: 'nav.socios', icon: IconUsers },
+      { path: '/admin/finanzas/remesas', labelKey: 'nav.remesas', icon: IconBank },
     ],
   },
   {

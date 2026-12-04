@@ -123,7 +123,8 @@ class AssistantLiveTest extends TestCase
         $amateurs = [];
         $n = 0;
         foreach ($wanted as $instrumentName => $count) {
-            $instrument = Instrument::firstOrCreate(['name' => $instrumentName], ['family' => 'otros']);
+            $family = in_array($instrumentName, ['Caja', 'Bombo'], true) ? 'percusion' : 'viento';
+            $instrument = Instrument::firstOrCreate(['name' => $instrumentName], ['family' => $family]);
             foreach ([...array_fill(0, $count, 'profesional'), 'amateur'] as $level) {
                 $member = $this->createMember($association, userAttributes: ['first_name' => 'Musico'.(++$n), 'last_name' => $instrumentName]);
                 $member->update(['level' => $level]);

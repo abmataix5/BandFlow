@@ -71,7 +71,7 @@ class MyBandService
     {
         $this->responses->autoConfirmDue($association);
         $event = $this->eventsQuery($member)->where('events.id', $eventId)->firstOrFail();
-        $event->load(['members.associationUser.user', 'members.instruments', 'payoutEvent.payout', 'payoutEvent.lines']);
+        $event->load(['members.associationUser.user', 'members.instruments', 'payoutEvent.payout', 'payoutEvent.lines', 'repertoire']);
 
         $lineup = $event->members
             ->map(function (Member $m) use ($member) {
@@ -95,6 +95,7 @@ class MyBandService
         return $this->eventSummary($event) + [
             'descripcion'    => $event->descripcion,
             'repertorio'     => $event->repertorio === Event::REPERTORIO_PERSONALIZADO ? $event->repertorio_personalizado : $event->repertorio,
+            'programa'       => $event->repertoire ? ['id' => $event->repertoire->id, 'nombre' => $event->repertoire->nombre] : null,
             'uniforme_texto' => $event->uniforme === Event::UNIFORME_PERSONALIZADO ? $event->uniforme_personalizado : null,
             'tags'           => $event->tags ?? [],
             'musicos'        => $lineup,

@@ -104,8 +104,11 @@ class Event extends Model
         'uniforme_personalizado',
         'repertorio',
         'repertorio_personalizado',
+        'repertoire_id',
         'descripcion',
         'tags',
+        'plantilla',
+        'checkin_token',
         'importe_cobrado',
         'coste_transporte',
         'num_coches',
@@ -118,9 +121,13 @@ class Event extends Model
         'nota_cobro',
     ];
 
+    /** El código del QR solo lo ve la dirección (vía AttendanceController). */
+    protected $hidden = ['checkin_token'];
+
     protected $casts = [
         'fecha_hora' => 'datetime',
         'tags' => 'array',
+        'plantilla' => 'array',
         'numero_musicos' => 'integer',
         'importe_cobrado' => 'decimal:2',
         'coste_transporte' => 'decimal:2',
@@ -140,6 +147,12 @@ class Event extends Model
         return $this->belongsToMany(Member::class, 'event_member')
             ->withPivot('estado', 'notas', 'asistio', 'conductor', 'motivo', 'respondido_at', 'auto_confirmado')
             ->withTimestamps();
+    }
+
+    /** Repertorio de la biblioteca vinculado al acto (programa con partituras). */
+    public function repertoire(): BelongsTo
+    {
+        return $this->belongsTo(Repertoire::class);
     }
 
     public function cobradoPor(): BelongsTo

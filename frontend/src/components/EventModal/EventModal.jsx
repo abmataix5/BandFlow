@@ -9,6 +9,7 @@ import {
   IconClose,
   IconDocument,
   IconLibrary,
+  IconMusicBook,
   IconPin,
   IconShirt,
   IconStack,
@@ -16,6 +17,7 @@ import {
   IconUsers,
 } from '../icons'
 import { createEvent, updateEvent } from '../../services/events/eventService'
+import { fetchRepertoires } from '../../services/repertoire/repertoireService'
 import 'react-datepicker/dist/react-datepicker.css'
 import './EventModal.scss'
 
@@ -48,9 +50,19 @@ export default function EventModal({ event, association, eventType = 'conciertos
   const [uniformePersonalizado, setUniformePersonalizado] = useState('')
   const [repertorio, setRepertorio] = useState('')
   const [repertorioPersonalizado, setRepertorioPersonalizado] = useState('')
+  const [repertoireId, setRepertoireId] = useState('')
+  const [libraryRepertoires, setLibraryRepertoires] = useState([])
   const [descripcion, setDescripcion] = useState('')
   const [tags, setTags] = useState([])
   const [tagPersonalizada, setTagPersonalizada] = useState('')
+
+  // Programas de la biblioteca de repertorio que se pueden vincular al acto.
+  useEffect(() => {
+    if (!token || !association?.slug) return undefined
+    const controller = new AbortController()
+    fetchRepertoires(token, association.slug, { signal: controller.signal }).then(setLibraryRepertoires).catch(() => {})
+    return () => controller.abort()
+  }, [token, association?.slug])
 
   useEffect(() => {
     if (event) {
@@ -65,6 +77,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
       setUniformePersonalizado(event.uniforme_personalizado || '')
       setRepertorio(event.repertorio || '')
       setRepertorioPersonalizado(event.repertorio_personalizado || '')
+      setRepertoireId(event.repertoire_id ? String(event.repertoire_id) : '')
       setDescripcion(event.descripcion || '')
       const evTags = event.tags || []
       setTags(evTags.filter((t) => !t.startsWith('personalizada:')))
@@ -116,6 +129,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
         uniforme_personalizado: uniforme === 'personalizado' ? uniformePersonalizado.trim() || null : null,
         repertorio: repertorio || null,
         repertorio_personalizado: repertorio === 'personalizado' ? repertorioPersonalizado.trim() || null : null,
+        repertoire_id: repertoireId ? Number(repertoireId) : null,
         descripcion: descripcion.trim() || null,
         tags: (() => {
           const arr = [...tags]
@@ -317,6 +331,20 @@ export default function EventModal({ event, association, eventType = 'conciertos
                   </select>
                 </div>
               </div>
+              {libraryRepertoires.length > 0 && (
+                <div className="event-modal-field">
+                  <label htmlFor="event-programa">{t('repertoire.eventProgram')}</label>
+                  <div className="event-modal-input-wrap">
+                    <IconMusicBook className="event-modal-field-icon" aria-hidden />
+                    <select id="event-programa" value={repertoireId} onChange={(e) => setRepertoireId(e.target.value)}>
+                      <option value="">{t('repertoire.eventProgramNone')}</option>
+                      {libraryRepertoires.map((r) => (
+                        <option key={r.id} value={r.id}>{r.nombre} · {t('repertoire.worksCount', { count: r.num_obras })}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
               {repertorio === 'personalizado' && (
                 <div className="event-modal-field">
                   <label>{t('eventsPage.repertorioPersonalizadoPlaceholder')}</label>

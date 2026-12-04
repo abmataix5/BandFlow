@@ -261,6 +261,13 @@ export default function ConfiguracionPage() {
                   type="email"
                 />
                 <EditableField
+                  label={t('association.nif')}
+                  value={currentAssociation.nif}
+                  icon={IconIdCard}
+                  onSave={(v) => saveField('nif', v)}
+                  placeholder="G12345678"
+                />
+                <EditableField
                   label={t('association.location')}
                   value={currentAssociation.location}
                   icon={IconGlobe}

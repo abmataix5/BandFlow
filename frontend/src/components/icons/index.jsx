@@ -155,6 +155,43 @@ export const IconMusicNote = createIcon('IconMusicNote', (
   </>
 ))
 
+/** Código QR: fichaje de asistencia. */
+export const IconQr = createIcon('IconQr', (
+  <>
+    <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" {...tone} />
+    <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" />
+    <path d="M6.5 6.5h1v1h-1zM16.5 6.5h1v1h-1zM6.5 16.5h1v1h-1z" {...solid} />
+    <path d="M14 14h2.5v2.5M20 14v.01M14 20h.01M17 17h3v3h-3" />
+  </>
+))
+
+/** Libro de partituras: repertorio. */
+export const IconMusicBook = createIcon('IconMusicBook', (
+  <>
+    <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" {...tone} />
+    <path d="M5 19.5v-15A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5 1.5 1.5 0 0 0 6.5 21H19" />
+    <path d="M13.5 13.2V7l3 .9" />
+    <ellipse cx="12" cy="13.3" rx="1.6" ry="1.3" {...solid} />
+  </>
+))
+
+/** Contrato / presupuesto firmado. */
+export const IconContract = createIcon('IconContract', (
+  <>
+    <path d="M6 3h9l4 4v14H6z" {...tone} />
+    <path d="M6 3h9l4 4v14H6zM15 3v4h4" />
+    <path d="M9 10h7M9 13.5h7M9 17.5c1-1.2 1.8-1.2 2.4 0s1.4 1.2 2.2-.2" />
+  </>
+))
+
+/** Banco / remesa de recibos. */
+export const IconBank = createIcon('IconBank', (
+  <>
+    <path d="M3.5 9 12 4l8.5 5z" {...tone} />
+    <path d="M3.5 9 12 4l8.5 5zM5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18" />
+  </>
+))
+
 export const IconSend = createIcon('IconSend', (
   <>
     <path d="M4 12L20 4l-5 16-3-7z" {...tone} />

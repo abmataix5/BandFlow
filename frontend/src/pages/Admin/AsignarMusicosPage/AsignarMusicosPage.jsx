@@ -7,6 +7,7 @@ import { useAuth } from '../../../contexts/AuthContext'
 import { useBackNavigation } from '../../../hooks/useBackNavigation'
 import { fetchEvent, updateEvent } from '../../../services/events/eventService'
 import { fetchMembers } from '../../../services/associations/associationService'
+import SmartConvocation from './SmartConvocation'
 import './AsignarMusicosPage.scss'
 
 const LEVEL_VALUE = { amateur: 1, amateur_plus: 2, profesional: 3, professional: 3 }
@@ -137,6 +138,16 @@ export default function AsignarMusicosPage() {
 
   useEffect(() => () => { if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current) }, [])
 
+  /** Aplica la propuesta de la convocatoria inteligente: añadir o sustituir. */
+  const applyProposal = (ids, mode) => {
+    if (mode === 'replace' && !window.confirm(t('convocation.replaceConfirm'))) return
+    const prev = new Set(assignedIds)
+    const next = mode === 'replace' ? new Set(ids) : new Set([...assignedIds, ...ids])
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current)
+    setAssignedIds(next)
+    saveToApi(next, prev)
+  }
+
   const sortedMembers = useMemo(() => {
     return [...(allMembers || [])].sort((a, b) => {
       const instA = getPrimaryInstrument(a)
@@ -250,6 +261,8 @@ export default function AsignarMusicosPage() {
       </div>
 
       {error && <div className="asignar-musicos-error">{error}</div>}
+
+      {event && <SmartConvocation token={token} slug={currentAssociation?.slug} event={event} onApply={applyProposal} />}
 
       <div className="asignar-musicos-table-wrap">
         <div className="asignar-musicos-table-grid">

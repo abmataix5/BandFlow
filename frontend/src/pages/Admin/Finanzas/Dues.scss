@@ -1,0 +1,234 @@
+@use '../../../styles/admin-vars' as v;
+
+.fin-modal.fin-modal--wide {
+  max-width: 640px;
+}
+
+.dues-help {
+  margin: 0;
+  color: v.$admin-text-muted;
+  font-size: 0.85rem;
+}
+
+.dues-subtitle {
+  margin: 1rem 0 0.5rem;
+  color: v.$admin-text;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.dues-row-3 {
+  grid-template-columns: 1fr 1fr 1.2fr;
+
+  @media (max-width: v.$bp-sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dues-search {
+  min-width: 14rem;
+  min-height: 2.625rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid v.$admin-border-strong;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-elevated;
+  color: v.$admin-text;
+  font: inherit;
+  font-size: 0.9rem;
+
+  &:focus {
+    outline: none;
+    border-color: v.$admin-accent;
+    box-shadow: v.$admin-focus-ring;
+  }
+}
+
+.dues-iban {
+  &--ok input { border-color: v.$admin-accent; }
+  &--bad input { border-color: v.$admin-error; }
+
+  small {
+    color: v.$admin-error;
+    font-size: 0.78rem;
+  }
+}
+
+.dues-mono {
+  font-family: v.$admin-font-mono;
+  font-size: 0.8rem;
+}
+
+.dues-bad {
+  color: v.$admin-error !important;
+}
+
+.dues-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: v.$admin-accent-strong;
+  font-weight: 700;
+}
+
+.dues-row--left td {
+  opacity: 0.55;
+}
+
+.dues-click {
+  cursor: pointer;
+}
+
+.dues-warning {
+  border: 1px solid v.$admin-brass;
+  background: v.$admin-brass-soft;
+  color: v.$admin-brass-strong;
+
+  a,
+  .dues-link {
+    color: inherit;
+    font-weight: 700;
+  }
+}
+
+.dues-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dues-status {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: v.$admin-radius-pill;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &--generada,
+  &--pendiente { background: v.$admin-navy-soft; color: v.$admin-navy; }
+  &--cobrada,
+  &--cobrado { background: v.$admin-accent-soft; color: v.$admin-accent-strong; }
+  &--devuelto { background: v.$admin-error-muted; color: v.$admin-error; }
+}
+
+.dues-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 0.4rem;
+    color: v.$admin-text;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+
+.dues-period {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  border: 1.5px solid v.$admin-border;
+  border-radius: v.$admin-radius-pill;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &.is-active {
+    border-color: v.$admin-accent;
+    background: v.$admin-accent-soft;
+    color: v.$admin-accent-strong;
+    font-weight: 700;
+  }
+}
+
+.dues-preview {
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg;
+
+  &__total {
+    margin: 0;
+    color: v.$admin-accent-strong;
+    font-weight: 700;
+  }
+
+  &__excluded {
+    margin-top: 0.6rem;
+    color: v.$admin-brass-strong;
+    font-size: 0.85rem;
+
+    ul {
+      margin: 0.3rem 0 0;
+      padding-left: 1.1rem;
+    }
+  }
+}
+
+.dues-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: v.$admin-text-muted;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dues-remesa-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-family: v.$admin-font-display;
+    font-size: 1.4rem;
+    color: v.$admin-text;
+  }
+}
+
+.dues-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid v.$admin-border;
+    border-radius: v.$admin-radius-sm;
+    background: v.$admin-bg-elevated;
+    counter-increment: step;
+
+    strong::before {
+      content: counter(step) '. ';
+      color: v.$admin-accent;
+    }
+
+    &.is-done {
+      border-color: v.$admin-accent-muted;
+    }
+  }
+}
+
+.dues-delete {
+  align-self: flex-start;
+  color: v.$admin-error;
+}

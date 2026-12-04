@@ -34,6 +34,8 @@ class CreateEventRequest extends FormRequest
             'uniforme_personalizado'   => ['nullable', 'required_if:uniforme,personalizado', 'string', 'max:255'],
             'repertorio'               => ['nullable', Rule::in(Event::REPERTORIOS)],
             'repertorio_personalizado' => ['nullable', 'required_if:repertorio,personalizado', 'string', 'max:20000'],
+            // Repertorio de la biblioteca; si no es de la asociación se ignora (EventService).
+            'repertoire_id'            => ['nullable', 'integer'],
             'descripcion'              => ['nullable', 'string', 'max:20000'],
             'tags'                     => ['nullable', 'array', 'max:20'],
             'tags.*'                   => ['string', 'max:100'],

@@ -16,7 +16,7 @@ class EventService
     private const DETAIL_FIELDS = [
         'nombre', 'fecha_hora', 'lugar', 'tipo', 'tipo_personalizado', 'numero_musicos',
         'transporte', 'uniforme', 'uniforme_personalizado', 'repertorio',
-        'repertorio_personalizado', 'descripcion', 'tags',
+        'repertorio_personalizado', 'repertoire_id', 'descripcion', 'tags',
     ];
 
     private const PAYMENT_FIELDS = [
@@ -24,7 +24,7 @@ class EventService
         'forma_pago_personalizado', 'pagado', 'cobrado_por_id', 'nota_cobro',
     ];
 
-    private const RELATIONS = ['members.associationUser.user', 'members.instruments', 'cobradoPor.associationUser.user', 'payoutEvent.payout'];
+    private const RELATIONS = ['members.associationUser.user', 'members.instruments', 'cobradoPor.associationUser.user', 'payoutEvent.payout', 'repertoire'];
 
     public function list(Association $association, array $params = []): LengthAwarePaginator
     {
@@ -64,6 +64,8 @@ class EventService
 
     public function create(Association $association, array $data): Event
     {
+        $data = $this->withOwnRepertoire($association, $data);
+
         return DB::transaction(function () use ($association, $data) {
             $event = $association->events()->create(Arr::only($data, self::DETAIL_FIELDS));
 
@@ -77,6 +79,8 @@ class EventService
 
     public function update(Event $event, array $data, Association $association): Event
     {
+        $data = $this->withOwnRepertoire($association, $data);
+
         return DB::transaction(function () use ($event, $data, $association) {
             $attributes = Arr::only($data, [...self::DETAIL_FIELDS, ...self::PAYMENT_FIELDS]);
 
@@ -109,6 +113,16 @@ class EventService
     public function delete(Event $event): void
     {
         $event->delete();
+    }
+
+    /** Un repertorio de otra asociación no se puede vincular: se deja vacío. */
+    private function withOwnRepertoire(Association $association, array $data): array
+    {
+        if (! empty($data['repertoire_id']) && ! $association->repertoires()->whereKey($data['repertoire_id'])->exists()) {
+            $data['repertoire_id'] = null;
+        }
+
+        return $data;
     }
 
     /**

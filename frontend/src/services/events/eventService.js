@@ -59,3 +59,12 @@ export async function updateEventPayment(token, associationIdOrSlug, eventId, pa
   })
   return data.event
 }
+
+/** Convocatoria inteligente: guarda la plantilla y devuelve la propuesta de músicos. */
+export async function proposeConvocation(token, associationIdOrSlug, eventId, { plantilla, criterio }) {
+  const data = await api.post(`${base(associationIdOrSlug)}/${eventId}/proposal`, { plantilla, criterio }, {
+    token,
+    errorMessage: 'No se ha podido calcular la propuesta',
+  })
+  return data.propuesta
+}

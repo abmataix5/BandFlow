@@ -12,6 +12,7 @@ import {
   IconNote,
   IconPin,
   IconScore,
+  IconMusicBook,
   IconShirt,
   IconUsers,
 } from '../../components/icons'
@@ -148,6 +149,9 @@ export default function MiActoPage() {
                   <dt>{event.transporte === 'bus' ? <IconBus aria-hidden /> : <IconCar aria-hidden />}{t('eventsPage.transporte')}</dt>
                   <dd>{transport}{event.conductor && ` · ${t('myBand.youDrive')}`}</dd>
                 </div>
+              )}
+              {event.programa && (
+                <div><dt><IconMusicBook aria-hidden />{t('repertoire.eventProgram')}</dt><dd><Link to={`/mi-banda/partituras?repertorio=${event.programa.id}`}>{event.programa.nombre} · {t('repertoire.seeMyParts')}</Link></dd></div>
               )}
               {event.repertorio && (
                 <div><dt><IconScore aria-hidden />{t('myBand.repertoire')}</dt><dd>{event.repertorio === 'completo' ? t('myBand.fullRepertoire') : event.repertorio}</dd></div>

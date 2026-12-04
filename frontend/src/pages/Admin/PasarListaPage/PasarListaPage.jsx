@@ -13,12 +13,14 @@ import {
   IconEdit,
   IconPin,
   IconSearch,
+  IconQr,
 } from '../../../components/icons'
 import InstrumentIcon from '../../../components/InstrumentIcon/InstrumentIcon'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useBackNavigation } from '../../../hooks/useBackNavigation'
 import { fetchEvent, updateAttendance } from '../../../services/events/eventService'
+import CheckinQrModal from './CheckinQrModal'
 import { compareBySurname, compareInstruments } from '../../../utils/instrumentOrder'
 import './PasarListaPage.scss'
 
@@ -122,6 +124,9 @@ export default function PasarListaPage() {
   const [filter, setFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [editingNote, setEditingNote] = useState(null)
+  const [qrOpen, setQrOpen] = useState(false)
+  // Al cerrar el QR se recarga la lista para ver a quien ha fichado.
+  const [reloadKey, setReloadKey] = useState(0)
   const columnCount = useColumnCount()
 
   // Cambios aún no enviados: { [memberId]: { asistio, notas? } }
@@ -154,7 +159,7 @@ export default function PasarListaPage() {
         setEvent(null)
       })
       .finally(() => setLoading(false))
-  }, [token, currentAssociation?.slug, eventId])
+  }, [token, currentAssociation?.slug, eventId, reloadKey])
 
   const flush = useCallback(async () => {
     clearTimeout(timerRef.current)
@@ -310,6 +315,22 @@ export default function PasarListaPage() {
           </p>
         )}
       </div>
+      {event && (
+        <button type="button" className="fb-btn fb-btn--primary pl-qr-btn" onClick={() => setQrOpen(true)}>
+          <IconQr aria-hidden /> {t('checkin.showQr')}
+        </button>
+      )}
+      {qrOpen && (
+        <CheckinQrModal
+          token={token}
+          slug={currentAssociation?.slug}
+          event={event}
+          onClose={() => {
+            setQrOpen(false)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
     </header>
   )
 

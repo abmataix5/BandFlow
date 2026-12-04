@@ -19,7 +19,7 @@ class AssociationService
         'name', 'type', 'description', 'year_born',
         'location', 'address_line_1', 'address_line_2',
         'city', 'state', 'postal_code', 'country',
-        'phone', 'email',
+        'phone', 'email', 'nif',
     ];
 
     public function __construct(private MemberService $memberService) {}

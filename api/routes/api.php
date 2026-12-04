@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AssistantController;
+use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\ContractingController;
+use App\Http\Controllers\Api\DuesController;
 use App\Http\Controllers\Api\AssociationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EventController;
@@ -16,6 +19,7 @@ use App\Http\Controllers\Api\MyBandController;
 use App\Http\Controllers\Api\NoticeController;
 use App\Http\Controllers\Api\PublicEventsController;
 use App\Http\Controllers\Api\PayoutController;
+use App\Http\Controllers\Api\RepertoireController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -62,6 +66,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/user/password', [AuthController::class, 'updatePassword']);
     Route::get('/instruments', [InstrumentController::class, 'index']);
 
+    // Fichaje con el QR del acto (cualquier miembro de la banda)
+    Route::post('/checkin/{token}', [AttendanceController::class, 'checkIn'])->middleware('throttle:30,1');
+
     Route::get('/associations', [AssociationController::class, 'index']);
     Route::post('/associations', [AssociationController::class, 'store']);
     Route::post('/associations/join-request', [JoinRequestController::class, 'store']);
@@ -91,6 +98,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/inventory/categories', [InventoryCategoryController::class, 'index']);
         Route::get('/inventory/categories/{categoryId}/items', [InventoryItemController::class, 'index']);
 
+        // Repertorio: cada músico ve solo las particellas de sus instrumentos
+        Route::prefix('repertoire')->group(function () {
+            Route::get('/works', [RepertoireController::class, 'works']);
+            Route::get('/works/{workId}', [RepertoireController::class, 'showWork'])->whereNumber('workId');
+            Route::get('/parts/{partId}/file', [RepertoireController::class, 'downloadPart'])->whereNumber('partId');
+            Route::get('/repertoires', [RepertoireController::class, 'repertoires']);
+            Route::get('/repertoires/{repertoireId}', [RepertoireController::class, 'showRepertoire'])->whereNumber('repertoireId');
+        });
+
         // Tesorería: gestión y tesorero
         Route::middleware('can:treasury,association')->group(function () {
             Route::patch('/events/{eventId}/payment', [EventController::class, 'updatePayment'])->whereNumber('eventId');
@@ -102,6 +118,21 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/finances/movements', [FinanceMovementController::class, 'store']);
             Route::patch('/finances/movements/{movementId}', [FinanceMovementController::class, 'update'])->whereNumber('movementId');
             Route::delete('/finances/movements/{movementId}', [FinanceMovementController::class, 'destroy'])->whereNumber('movementId');
+
+            // Socios, cuotas y remesas SEPA
+            Route::get('/socios', [DuesController::class, 'socios']);
+            Route::post('/socios', [DuesController::class, 'storeSocio']);
+            Route::patch('/socios/{socioId}', [DuesController::class, 'updateSocio'])->whereNumber('socioId');
+            Route::delete('/socios/{socioId}', [DuesController::class, 'destroySocio'])->whereNumber('socioId');
+            Route::put('/sepa', [DuesController::class, 'updateSepa']);
+            Route::get('/remesas', [DuesController::class, 'remesas']);
+            Route::post('/remesas/preview', [DuesController::class, 'preview']);
+            Route::post('/remesas', [DuesController::class, 'storeRemesa']);
+            Route::get('/remesas/{remesaId}', [DuesController::class, 'showRemesa'])->whereNumber('remesaId');
+            Route::get('/remesas/{remesaId}/xml', [DuesController::class, 'xml'])->whereNumber('remesaId');
+            Route::post('/remesas/{remesaId}/collect', [DuesController::class, 'collect'])->whereNumber('remesaId');
+            Route::patch('/remesas/{remesaId}/recibos/{receiptId}', [DuesController::class, 'updateReceipt'])->whereNumber(['remesaId', 'receiptId']);
+            Route::delete('/remesas/{remesaId}', [DuesController::class, 'destroyRemesa'])->whereNumber('remesaId');
 
             Route::prefix('payouts')->group(function () {
                 Route::get('/', [PayoutController::class, 'index']);
@@ -136,6 +167,40 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::match(['put', 'patch'], '/events/{eventId}', [EventController::class, 'update']);
             Route::delete('/events/{eventId}', [EventController::class, 'destroy']);
             Route::patch('/events/{eventId}/attendance', [EventController::class, 'updateAttendance']);
+            Route::post('/events/{eventId}/proposal', [EventController::class, 'propose'])->whereNumber('eventId');
+            Route::match(['get', 'post'], '/events/{eventId}/checkin-code', [AttendanceController::class, 'code'])->whereNumber('eventId');
+            Route::get('/attendance/stats', [AttendanceController::class, 'stats']);
+
+            // Contratación: clientes y presupuestos/contratos de actuaciones
+            Route::prefix('contracting')->group(function () {
+                Route::get('/clients', [ContractingController::class, 'clients']);
+                Route::post('/clients', [ContractingController::class, 'storeClient']);
+                Route::get('/clients/{clientId}', [ContractingController::class, 'showClient'])->whereNumber('clientId');
+                Route::patch('/clients/{clientId}', [ContractingController::class, 'updateClient'])->whereNumber('clientId');
+                Route::delete('/clients/{clientId}', [ContractingController::class, 'destroyClient'])->whereNumber('clientId');
+
+                Route::get('/quotes', [ContractingController::class, 'index']);
+                Route::get('/quotes/defaults', [ContractingController::class, 'defaults']);
+                Route::post('/quotes', [ContractingController::class, 'store']);
+                Route::get('/quotes/{quoteId}', [ContractingController::class, 'show'])->whereNumber('quoteId');
+                Route::patch('/quotes/{quoteId}', [ContractingController::class, 'update'])->whereNumber('quoteId');
+                Route::delete('/quotes/{quoteId}', [ContractingController::class, 'destroy'])->whereNumber('quoteId');
+                Route::post('/quotes/{quoteId}/status', [ContractingController::class, 'status'])->whereNumber('quoteId');
+                Route::post('/quotes/{quoteId}/convert', [ContractingController::class, 'convert'])->whereNumber('quoteId');
+                Route::get('/quotes/{quoteId}/pdf', [ContractingController::class, 'pdf'])->whereNumber('quoteId');
+            });
+
+            Route::prefix('repertoire')->group(function () {
+                Route::post('/works', [RepertoireController::class, 'storeWork']);
+                Route::patch('/works/{workId}', [RepertoireController::class, 'updateWork'])->whereNumber('workId');
+                Route::delete('/works/{workId}', [RepertoireController::class, 'destroyWork'])->whereNumber('workId');
+                Route::post('/works/{workId}/parts', [RepertoireController::class, 'storePart'])->whereNumber('workId');
+                Route::delete('/parts/{partId}', [RepertoireController::class, 'destroyPart'])->whereNumber('partId');
+                Route::post('/repertoires', [RepertoireController::class, 'storeRepertoire']);
+                Route::patch('/repertoires/{repertoireId}', [RepertoireController::class, 'updateRepertoire'])->whereNumber('repertoireId');
+                Route::delete('/repertoires/{repertoireId}', [RepertoireController::class, 'destroyRepertoire'])->whereNumber('repertoireId');
+                Route::get('/repertoires/{repertoireId}/sgae', [RepertoireController::class, 'sgae'])->whereNumber('repertoireId');
+            });
 
             // Avisos para la dirección (bajas en actos)
             Route::get('/notices', [NoticeController::class, 'index']);

@@ -1,0 +1,134 @@
+@use '../../../styles/admin-vars' as v;
+
+.att-heading {
+  margin: 0 0 0.9rem;
+  font-family: v.$admin-font-display;
+  font-size: 1.15rem;
+  color: v.$admin-text;
+}
+
+.att-kpi-text {
+  font-size: 1.35rem;
+}
+
+.att-sections {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) 1fr 3.5rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    color: v.$admin-text;
+    font-weight: 600;
+    font-size: 0.9rem;
+
+    small {
+      color: v.$admin-text-muted;
+      font-weight: 500;
+      font-size: 0.75rem;
+    }
+  }
+}
+
+.att-bar {
+  display: block;
+  height: 0.55rem;
+  min-width: 4rem;
+  overflow: hidden;
+  border-radius: v.$admin-radius-pill;
+  background: v.$admin-surface;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 0.4s v.$admin-ease;
+  }
+
+  &--high span { background: v.$admin-accent; }
+  &--mid span { background: v.$admin-brass; }
+  &--low span { background: v.$admin-error; }
+}
+
+.att-pct {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  &--high { color: v.$admin-accent-strong; }
+  &--mid { color: v.$admin-brass-strong; }
+  &--low { color: v.$admin-error; }
+}
+
+.att-cell {
+  display: grid;
+  grid-template-columns: minmax(4rem, 9rem) 3.25rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.att-row--risk td:first-child {
+  box-shadow: inset 3px 0 0 v.$admin-error;
+}
+
+.att-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+
+  .att-heading {
+    margin: 0;
+  }
+}
+
+.att-search {
+  min-width: 14rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid v.$admin-border-strong;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg;
+  color: v.$admin-text;
+  font: inherit;
+  font-size: 0.9rem;
+
+  &:focus {
+    outline: none;
+    border-color: v.$admin-accent;
+    box-shadow: v.$admin-focus-ring;
+  }
+}
+
+.att-footnote {
+  margin: 0.9rem 0 0;
+  color: v.$admin-text-subtle;
+  font-size: 0.78rem;
+}
+
+@media (max-width: v.$bp-sm) {
+  .att-sections li {
+    grid-template-columns: 1fr 3.25rem;
+
+    .att-bar {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+
+  .att-search {
+    width: 100%;
+    min-width: 0;
+  }
+}

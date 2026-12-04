@@ -22,6 +22,10 @@ class Association extends Model
         'location',
         'phone',
         'email',
+        'nif',
+        'sepa_creditor_id',
+        'sepa_iban',
+        'sepa_bic',
         'invite_code',
         'type',
         'description',
@@ -92,6 +96,36 @@ class Association extends Model
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
+    }
+
+    public function socios(): HasMany
+    {
+        return $this->hasMany(Socio::class);
+    }
+
+    public function remesas(): HasMany
+    {
+        return $this->hasMany(Remesa::class);
+    }
+
+    public function clients(): HasMany
+    {
+        return $this->hasMany(Client::class);
+    }
+
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(Quote::class);
+    }
+
+    public function works(): HasMany
+    {
+        return $this->hasMany(Work::class);
+    }
+
+    public function repertoires(): HasMany
+    {
+        return $this->hasMany(Repertoire::class);
     }
 
     public function inventoryInstruments(): HasMany

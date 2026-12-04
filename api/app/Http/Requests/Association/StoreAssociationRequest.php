@@ -33,6 +33,7 @@ class StoreAssociationRequest extends FormRequest
             'country'        => ['nullable', 'string', 'max:100'],
             'phone'          => ['nullable', 'string', 'max:50'],
             'email'          => ['nullable', 'email', 'max:255'],
+            'nif'            => ['nullable', 'string', 'max:20'],
             'logo'           => ['nullable', 'image', 'max:2048'],
             // Página pública de actos: /agenda/{public_slug}
             'public_slug'    => ['nullable', 'string', 'min:3', 'max:80', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $this->uniquePublicSlug()],
