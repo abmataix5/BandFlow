@@ -11,5 +11,9 @@ done
 echo "Ejecutando migraciones..."
 php artisan migrate --force
 
+# Tareas programadas (autoconfirmación de convocatorias, limpieza de tokens…)
+echo "Iniciando programador de tareas..."
+php artisan schedule:work > /dev/null 2>&1 &
+
 echo "Iniciando servidor Laravel..."
 exec php artisan serve --host=0.0.0.0 --port=8000

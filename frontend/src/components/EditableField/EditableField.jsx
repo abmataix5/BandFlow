@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HiPencil, HiCheck, HiX } from 'react-icons/hi'
+import { IconCheck, IconClose, IconEdit } from '../icons'
 import './EditableField.scss'
 
 export default function EditableField({
@@ -108,7 +108,7 @@ export default function EditableField({
             disabled={saving}
             title={t('common.save')}
           >
-            {saving ? <span className="editable-field-spinner" /> : <HiCheck />}
+            {saving ? <span className="editable-field-spinner" /> : <IconCheck />}
           </button>
           <button
             type="button"
@@ -116,7 +116,7 @@ export default function EditableField({
             onClick={handleCancel}
             title={t('common.cancel')}
           >
-            <HiX />
+            <IconClose />
           </button>
         </div>
       </div>
@@ -144,7 +144,7 @@ export default function EditableField({
       </div>
       {!disabled && (
         <div className="editable-field-pencil" aria-hidden>
-          <HiPencil />
+          <IconEdit />
         </div>
       )}
     </button>

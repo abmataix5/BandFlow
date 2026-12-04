@@ -22,9 +22,11 @@ class TestMailCommand extends Command
                 $message->to($email)->subject('Prueba BandFlow');
             });
             $this->info('Correo enviado. Revisa tu inbox en Mailtrap.');
+
             return self::SUCCESS;
         } catch (\Throwable $e) {
             $this->error('Error al enviar: '.$e->getMessage());
+
             return self::FAILURE;
         }
     }

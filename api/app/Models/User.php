@@ -31,7 +31,6 @@ class User extends Authenticatable
         'avatar',
         'locale',
         'timezone',
-        'is_super_admin',
         'is_active',
         'last_login_at',
         'last_login_ip',
@@ -45,6 +44,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'last_login_ip',
     ];
 
     /**
@@ -102,7 +102,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Acceso al panel admin: super_admin o admin de alguna asociación.
+     * Acceso al panel: super_admin, o gestor o tesorero de alguna asociación.
      */
     public function isAdmin(): bool
     {
@@ -111,7 +111,7 @@ class User extends Authenticatable
         }
 
         return $this->associationUsers()
-            ->whereIn('role', [AssociationUser::ROLE_OWNER, AssociationUser::ROLE_ADMIN])
+            ->whereIn('role', AssociationUser::TREASURY_ROLES)
             ->exists();
     }
 
@@ -121,6 +121,6 @@ class User extends Authenticatable
     public function adminAssociations(): BelongsToMany
     {
         return $this->associations()
-            ->wherePivotIn('role', [AssociationUser::ROLE_OWNER, AssociationUser::ROLE_ADMIN]);
+            ->wherePivotIn('role', AssociationUser::MANAGER_ROLES);
     }
 }

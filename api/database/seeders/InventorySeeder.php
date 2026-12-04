@@ -7,16 +7,19 @@ use App\Models\Instrument;
 use App\Models\InventoryCategory;
 use App\Models\InventoryInstrument;
 use App\Models\InventoryItem;
-use App\Models\Member;
 use Illuminate\Database\Seeder;
 
 class InventorySeeder extends Seeder
 {
+    /** Asociación destino. Sin indicar, se usa la asociación de demostración. */
+    public ?Association $association = null;
+
     public function run(): void
     {
-        $association = Association::where('slug', 'flowband-demo')->first();
+        $association = $this->association ?? Association::where('slug', 'flowband-demo')->first();
         if (! $association) {
             $this->command->warn('No se encontró la asociación flowband-demo. Ejecuta DatabaseSeeder primero.');
+
             return;
         }
 
@@ -25,7 +28,7 @@ class InventorySeeder extends Seeder
         InventoryItem::where('association_id', $association->id)->forceDelete();
         InventoryCategory::where('association_id', $association->id)->forceDelete();
 
-        $memberIds = $association->members()->pluck('members.id')->toArray();
+        $memberIds = $association->members()->where('members.status', 'active')->pluck('members.id')->toArray();
         $types     = Instrument::all()->keyBy('name');
 
         // ─── 30 Instruments ───────────────────────────────────────────────────
@@ -53,7 +56,7 @@ class InventorySeeder extends Seeder
             ['Saxofón alto',    'Sax alto 1',   'Yamaha', '030', '2005', null],
             ['Saxofón alto',    'Sax alto 2',   'Selmer', '031', '2010', 'Paris Reference 54.'],
             ['Saxofón tenor',   'Sax tenor 1',  'Yamaha', '032', '2008', null],
-            ['Saxofón barítono','Sax barítono',  'Yanagisawa', '033', '2014', null],
+            ['Saxofón barítono', 'Sax barítono',  'Yanagisawa', '033', '2014', null],
             // Percusión (5)
             ['Timbales',  'Timbales orquestales', 'Ludwig', '040', '1995', 'Set de 4 timbales. Necesita nueva piel en el 23\'.'],
             ['Caja',      'Caja',          'Pearl',  '041', '2003', null],
@@ -77,7 +80,9 @@ class InventorySeeder extends Seeder
             $memberId = ($i % 3 === 0 && ! empty($memberIds))
                 ? $memberIds[$memberIdx % count($memberIds)]
                 : null;
-            if ($i % 3 === 0) $memberIdx++;
+            if ($i % 3 === 0) {
+                $memberIdx++;
+            }
 
             InventoryInstrument::create([
                 'association_id'    => $association->id,
@@ -85,7 +90,7 @@ class InventorySeeder extends Seeder
                 'name'              => $name,
                 'brand'             => $brand,
                 'number'            => $number,
-                'serial_number'     => 'SN-' . strtoupper($brand[0]) . $year . '-' . str_pad($i + 1, 3, '0', STR_PAD_LEFT),
+                'serial_number'     => 'SN-'.strtoupper($brand[0]).$year.'-'.str_pad($i + 1, 3, '0', STR_PAD_LEFT),
                 'purchase_year'     => (int) $year,
                 'description'       => $desc,
                 'assigned_member_id'=> $memberId,

@@ -4,125 +4,106 @@ namespace App\Services;
 
 use App\Models\Association;
 use App\Models\Event;
-use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class EventService
 {
-    public function __construct(private AssociationService $associationService) {}
+    public const PER_PAGE_OPTIONS = [15, 50, 100, 200, 500];
 
-    public function findForUser(User $user, string $idOrSlug): ?Association
-    {
-        return $this->associationService->findForUser($user, $idOrSlug);
-    }
+    private const DETAIL_FIELDS = [
+        'nombre', 'fecha_hora', 'lugar', 'tipo', 'tipo_personalizado', 'numero_musicos',
+        'transporte', 'uniforme', 'uniforme_personalizado', 'repertorio',
+        'repertorio_personalizado', 'descripcion', 'tags',
+    ];
 
-    public function isAdmin(Association $association, User $user): bool
-    {
-        return $this->associationService->isAdmin($association, $user);
-    }
+    private const PAYMENT_FIELDS = [
+        'importe_cobrado', 'coste_transporte', 'num_coches', 'precio_coche', 'porcentaje_banda', 'forma_pago',
+        'forma_pago_personalizado', 'pagado', 'cobrado_por_id', 'nota_cobro',
+    ];
+
+    private const RELATIONS = ['members.associationUser.user', 'members.instruments', 'cobradoPor.associationUser.user', 'payoutEvent.payout'];
 
     public function list(Association $association, array $params = []): LengthAwarePaginator
     {
+        app(EventResponseService::class)->autoConfirmDue($association);
+
         $perPage = (int) ($params['per_page'] ?? 15);
-        $perPage = in_array($perPage, [15, 50, 100, 200, 500], true) ? $perPage : 15;
+        $perPage = in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : 15;
 
-        $sort = ($params['sort'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
         $query = $association->events()
-            ->with(['members.associationUser.user', 'cobradoPor.associationUser.user'])
-            ->orderBy('fecha_hora', $sort);
+            ->with(self::RELATIONS)
+            ->orderBy('fecha_hora', ($params['sort'] ?? 'asc') === 'desc' ? 'desc' : 'asc');
 
-        // Usar hora del servidor para activos/pasados (evita problemas con reloj del cliente)
-        $filter = $params['filter'] ?? null;
-        if ($filter === 'activos') {
-            $query->where('fecha_hora', '>=', Carbon::now());
-        } elseif ($filter === 'pasados') {
-            $query->where('fecha_hora', '<', Carbon::now());
-        } else {
-            if (! empty($params['from'])) {
-                $query->where('fecha_hora', '>=', Carbon::parse($params['from']));
-            }
-            if (! empty($params['to'])) {
-                $query->where('fecha_hora', '<=', Carbon::parse($params['to']));
-            }
-        }
-        if (! empty($params['tipos'])) {
-            $tipos = is_array($params['tipos']) ? $params['tipos'] : explode(',', $params['tipos']);
-            $tipos = array_map('trim', array_filter($tipos));
-            if (! empty($tipos)) {
-                $query->whereIn('tipo', $tipos);
-            }
-        } elseif (! empty($params['tipo'])) {
-            $query->where('tipo', $params['tipo']);
+        // Activos/pasados se calculan con la hora del servidor, no la del cliente.
+        match ($params['filter'] ?? null) {
+            'activos' => $query->where('fecha_hora', '>=', now()),
+            'pasados' => $query->where('fecha_hora', '<', now()),
+            default   => $query
+                ->when($params['from'] ?? null, fn ($q, $from) => $q->where('fecha_hora', '>=', Carbon::parse($from)))
+                ->when($params['to'] ?? null, fn ($q, $to) => $q->where('fecha_hora', '<=', Carbon::parse($to))),
+        };
+
+        $types = $this->normalizeTypes($params['tipos'] ?? $params['tipo'] ?? null);
+
+        if ($types !== []) {
+            $query->whereIn('tipo', $types);
         }
 
         return $query->paginate($perPage);
     }
 
+    public function find(Association $association, int $eventId): Event
+    {
+        app(EventResponseService::class)->autoConfirmDue($association);
+
+        return $association->events()->with(self::RELATIONS)->findOrFail($eventId);
+    }
+
     public function create(Association $association, array $data): Event
     {
-        $event = $association->events()->create([
-            'nombre' => $data['nombre'],
-            'fecha_hora' => $data['fecha_hora'],
-            'lugar' => $data['lugar'] ?? null,
-            'tipo' => $data['tipo'],
-            'tipo_personalizado' => $data['tipo_personalizado'] ?? null,
-            'numero_musicos' => $data['numero_musicos'] ?? null,
-            'transporte' => $data['transporte'] ?? null,
-            'uniforme' => $data['uniforme'] ?? null,
-            'uniforme_personalizado' => $data['uniforme_personalizado'] ?? null,
-            'repertorio' => $data['repertorio'] ?? null,
-            'repertorio_personalizado' => $data['repertorio_personalizado'] ?? null,
-            'descripcion' => $data['descripcion'] ?? null,
-            'tags' => $data['tags'] ?? null,
-        ]);
+        return DB::transaction(function () use ($association, $data) {
+            $event = $association->events()->create(Arr::only($data, self::DETAIL_FIELDS));
 
-        if (! empty($data['members'])) {
-            $this->syncMembers($event, $data['members'], $association);
-        }
+            if (! empty($data['members'])) {
+                $this->syncMembers($event, $data['members'], $association);
+            }
 
-        return $event->fresh(['members.associationUser.user']);
+            return $event->load(self::RELATIONS);
+        });
     }
 
     public function update(Event $event, array $data, Association $association): Event
     {
-        $event->update([
-            'nombre' => $data['nombre'] ?? $event->nombre,
-            'fecha_hora' => $data['fecha_hora'] ?? $event->fecha_hora,
-            'lugar' => array_key_exists('lugar', $data) ? $data['lugar'] : $event->lugar,
-            'tipo' => $data['tipo'] ?? $event->tipo,
-            'tipo_personalizado' => array_key_exists('tipo_personalizado', $data) ? $data['tipo_personalizado'] : $event->tipo_personalizado,
-            'numero_musicos' => array_key_exists('numero_musicos', $data) ? $data['numero_musicos'] : $event->numero_musicos,
-            'transporte' => array_key_exists('transporte', $data) ? $data['transporte'] : $event->transporte,
-            'uniforme' => array_key_exists('uniforme', $data) ? $data['uniforme'] : $event->uniforme,
-            'uniforme_personalizado' => array_key_exists('uniforme_personalizado', $data) ? $data['uniforme_personalizado'] : $event->uniforme_personalizado,
-            'repertorio' => array_key_exists('repertorio', $data) ? $data['repertorio'] : $event->repertorio,
-            'repertorio_personalizado' => array_key_exists('repertorio_personalizado', $data) ? $data['repertorio_personalizado'] : $event->repertorio_personalizado,
-            'descripcion' => array_key_exists('descripcion', $data) ? $data['descripcion'] : $event->descripcion,
-            'tags' => array_key_exists('tags', $data) ? $data['tags'] : $event->tags,
-            'importe_cobrado' => array_key_exists('importe_cobrado', $data) ? $data['importe_cobrado'] : $event->importe_cobrado,
-            'coste_transporte' => array_key_exists('coste_transporte', $data) ? $data['coste_transporte'] : $event->coste_transporte,
-            'porcentaje_banda' => array_key_exists('porcentaje_banda', $data) ? $data['porcentaje_banda'] : $event->porcentaje_banda,
-            'forma_pago' => array_key_exists('forma_pago', $data) ? $data['forma_pago'] : $event->forma_pago,
-            'forma_pago_personalizado' => array_key_exists('forma_pago_personalizado', $data) ? $data['forma_pago_personalizado'] : $event->forma_pago_personalizado,
-            'pagado' => array_key_exists('pagado', $data) ? $data['pagado'] : $event->pagado,
-            'cobrado_por_id' => array_key_exists('cobrado_por_id', $data) ? $data['cobrado_por_id'] : $event->cobrado_por_id,
-            'nota_cobro' => array_key_exists('nota_cobro', $data) ? $data['nota_cobro'] : $event->nota_cobro,
-        ]);
+        return DB::transaction(function () use ($event, $data, $association) {
+            $attributes = Arr::only($data, [...self::DETAIL_FIELDS, ...self::PAYMENT_FIELDS]);
 
-        if (array_key_exists('members', $data)) {
-            $this->syncMembers($event, $data['members'], $association);
-        }
-
-        if (array_key_exists('cobrado_por_id', $data) && $data['cobrado_por_id']) {
-            $memberBelongsToAssociation = $association->members()->where('members.id', $data['cobrado_por_id'])->exists();
-            if (! $memberBelongsToAssociation) {
-                $event->update(['cobrado_por_id' => null]);
+            if (array_key_exists('pagado', $attributes)) {
+                $attributes['pagado'] = (bool) $attributes['pagado'];
             }
-        }
 
-        return $event->fresh(['members.associationUser.user', 'cobradoPor.associationUser.user']);
+            // En coche, el coste de transporte es coches × precio por coche.
+            $transport = $attributes['transporte'] ?? $event->transporte;
+            $carPrice = array_key_exists('precio_coche', $attributes) ? $attributes['precio_coche'] : $event->precio_coche;
+            if ($transport === Event::TRANSPORTE_COCHE && $carPrice !== null) {
+                $cars = array_key_exists('num_coches', $attributes) ? $attributes['num_coches'] : $event->num_coches;
+                $attributes['coste_transporte'] = round((int) $cars * (float) $carPrice, 2);
+            }
+
+            $event->update($attributes);
+
+            if (array_key_exists('members', $data)) {
+                $this->syncMembers($event, $data['members'] ?? [], $association);
+            }
+
+            if (array_key_exists('conductores', $data)) {
+                $this->syncDrivers($event, $data['conductores'] ?? []);
+            }
+
+            return $event->fresh(self::RELATIONS);
+        });
     }
 
     public function delete(Event $event): void
@@ -130,54 +111,111 @@ class EventService
         $event->delete();
     }
 
+    /**
+     * Sincroniza los músicos convocados conservando la asistencia ya registrada.
+     * Los IDs que no pertenecen a la asociación se descartan.
+     */
     public function syncMembers(Event $event, array $members, Association $association): void
     {
-        $memberIds = $association->members()->pluck('members.id')->toArray();
-        $existingPivots = [];
-        foreach ($event->members as $m) {
-            $existingPivots[$m->id] = $m->pivot;
-        }
+        $validIds = $association->members()->pluck('members.id')->flip();
+        $current = $event->members()->get()->keyBy('id');
+
         $sync = [];
 
-        foreach ($members as $m) {
-            $memberId = is_array($m) ? ($m['id'] ?? $m['member_id'] ?? null) : $m;
-            if (! $memberId || ! in_array((int) $memberId, $memberIds, true)) {
+        foreach ($members as $member) {
+            $memberId = (int) (is_array($member) ? ($member['id'] ?? $member['member_id'] ?? 0) : $member);
+
+            if (! $validIds->has($memberId)) {
                 continue;
             }
-            $estado = is_array($m) ? ($m['estado'] ?? 'pendiente') : 'pendiente';
-            $notas = is_array($m) ? ($m['notas'] ?? null) : null;
-            $pivot = ['estado' => $estado, 'notas' => $notas];
-            $existing = $existingPivots[$memberId] ?? null;
-            if ($existing && $existing->asistio !== null) {
-                $pivot['asistio'] = $existing->asistio;
+
+            $given = is_array($member) ? $member : [];
+            $existing = $current->get($memberId);
+
+            // A quien ya estaba convocado se le conserva lo registrado (su respuesta,
+            // la nota de la convocatoria, la asistencia y si conduce) salvo que se
+            // envíe explícitamente. Así reasignar músicos no borra las respuestas.
+            $pivot = [
+                'estado' => array_key_exists('estado', $given) && $given['estado'] !== null
+                    ? $given['estado']
+                    : ($existing?->pivot->estado ?? Event::ESTADO_PENDIENTE),
+                'notas'  => array_key_exists('notas', $given) ? $given['notas'] : $existing?->pivot->notas,
+            ];
+
+            if ($existing) {
+                if ($existing->pivot->asistio !== null) {
+                    $pivot['asistio'] = $existing->pivot->asistio;
+                }
+                $pivot['conductor'] = (bool) $existing->pivot->conductor;
+                $pivot['motivo'] = $existing->pivot->motivo;
+                $pivot['respondido_at'] = $existing->pivot->respondido_at;
+                $pivot['auto_confirmado'] = (bool) $existing->pivot->auto_confirmado;
             }
-            $sync[(int) $memberId] = $pivot;
+
+            $sync[$memberId] = $pivot;
         }
 
         $event->members()->sync($sync);
     }
 
-    public function updateAttendance(Event $event, array $attendance, Association $association): Event
+    /**
+     * Marca quién conduce. Solo pueden conducir músicos convocados al acto.
+     *
+     * @param  list<int>  $memberIds
+     */
+    public function syncDrivers(Event $event, array $memberIds): void
     {
-        $eventMemberIds = $event->members()->pluck('members.id')->toArray();
+        $drivers = array_map('intval', $memberIds);
 
-        foreach ($attendance as $item) {
-            $memberId = is_array($item) ? ($item['id'] ?? $item['member_id'] ?? null) : null;
-            if (! $memberId || ! in_array((int) $memberId, $eventMemberIds, true)) {
-                continue;
-            }
-            if (! array_key_exists('asistio', $item ?? [])) {
-                continue;
-            }
-            $asistio = (bool) $item['asistio'];
-            $notas = isset($item['notas']) ? (is_string($item['notas']) ? trim($item['notas']) : null) : null;
-
-            $event->members()->updateExistingPivot((int) $memberId, [
-                'asistio' => $asistio,
-                'notas' => $notas ?: null,
+        foreach ($event->members()->pluck('members.id') as $memberId) {
+            $event->members()->updateExistingPivot($memberId, [
+                'conductor' => in_array($memberId, $drivers, true),
             ]);
         }
+    }
 
-        return $event->fresh(['members.associationUser.user']);
+    /**
+     * @param  array<int, array{id: int, asistio: bool, notas?: ?string}>  $attendance
+     */
+    public function updateAttendance(Event $event, array $attendance): Event
+    {
+        DB::transaction(function () use ($event, $attendance) {
+            $convened = $event->members()->pluck('members.id')->flip();
+
+            foreach ($attendance as $entry) {
+                $memberId = (int) ($entry['id'] ?? $entry['member_id'] ?? 0);
+
+                if (! $convened->has($memberId) || ! array_key_exists('asistio', $entry)) {
+                    continue;
+                }
+
+                $pivot = ['asistio' => $entry['asistio'] === null ? null : (bool) $entry['asistio']];
+
+                // Las notas solo se tocan si vienen: así marcar asistencia no borra
+                // lo apuntado al convocar (instrumento del acto, refuerzo…).
+                if (array_key_exists('notas', $entry)) {
+                    $notes = is_string($entry['notas']) ? trim($entry['notas']) : '';
+                    $pivot['notas'] = $notes !== '' ? $notes : null;
+                }
+
+                $event->members()->updateExistingPivot($memberId, $pivot);
+            }
+        });
+
+        return $event->fresh(self::RELATIONS);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function normalizeTypes(array|string|null $types): array
+    {
+        if ($types === null || $types === '' || $types === []) {
+            return [];
+        }
+
+        $types = is_array($types) ? $types : explode(',', $types);
+
+        return array_values(array_filter(array_map('trim', $types)));
     }
 }

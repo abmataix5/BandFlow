@@ -1,5 +1,4 @@
-const API_URL = import.meta.env.VITE_APP_API_URL || 'http://localhost:8000/api'
-const API_BASE = API_URL.replace(/\/api\/?$/, '')
+import { API_BASE } from '../lib/api'
 
 /**
  * Convierte una ruta de storage (ej: /storage/associations/logos/xxx.jpg)
@@ -7,9 +6,6 @@ const API_BASE = API_URL.replace(/\/api\/?$/, '')
  */
 export function getStorageUrl(path) {
   if (!path) return null
-  if (path.startsWith('http://') || path.startsWith('https://')) {
-    return path
-  }
-  const normalized = path.startsWith('/') ? path : `/${path}`
-  return `${API_BASE}${normalized}`
+  if (/^https?:\/\//.test(path)) return path
+  return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`
 }

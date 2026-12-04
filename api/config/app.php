@@ -67,7 +67,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Hora local de la banda: las fechas de los actos se guardan y se muestran
+    // en esta zona (antes, en UTC, se veían una hora desplazadas).
+    'timezone' => env('APP_TIMEZONE', 'Europe/Madrid'),
 
     /*
     |--------------------------------------------------------------------------

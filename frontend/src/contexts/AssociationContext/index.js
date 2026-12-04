@@ -1,1 +1,2 @@
-export { AssociationProvider, useAssociation } from './AssociationContext'
+export { AssociationProvider } from './AssociationProvider'
+export { useAssociation } from './useAssociation'

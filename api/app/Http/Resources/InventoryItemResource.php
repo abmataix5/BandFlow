@@ -19,17 +19,9 @@ class InventoryItemResource extends JsonResource
             'serial_number'     => $this->serial_number,
             'purchase_year'     => $this->purchase_year,
             'custom_attributes' => $this->custom_attributes ?? [],
-            'files'   => $this->whenLoaded('files', fn () => $this->files->map(fn ($f) => [
-                'id'            => $f->id,
-                'type'          => $f->type,
-                'url'           => $f->url,
-                'original_name' => $f->original_name,
-                'size'          => $f->size,
-                'mime_type'     => $f->mime_type,
-                'sort_order'    => $f->sort_order,
-            ])->values()->all(), []),
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+            'files'             => $this->whenLoaded('files', fn () => InventoryFileResource::collection($this->files), []),
+            'created_at'        => $this->created_at?->toIso8601String(),
+            'updated_at'        => $this->updated_at?->toIso8601String(),
         ];
     }
 }

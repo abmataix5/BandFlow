@@ -13,27 +13,28 @@ import {
   fetchInventoryItems,
 } from '../../../services/inventory/inventoryService'
 import {
-  HiMusicNote,
-  HiTag,
-  HiPlus,
-  HiPencil,
-  HiTrash,
-  HiChevronDown,
-  HiChevronRight,
-  HiSearch,
-  HiPhotograph,
-  HiPaperClip,
-  HiUser,
-  HiChevronLeft,
-  HiChevronRight as HiChevronRightIcon,
-  HiViewGrid,
-  HiViewList,
-  HiDownload,
-} from 'react-icons/hi'
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+  IconChevronRight as IconChevronRightSmall,
+  IconDownload,
+  IconEdit,
+  IconGrid,
+  IconList,
+  IconNote,
+  IconPaperclip,
+  IconPhoto,
+  IconPlus,
+  IconSearch,
+  IconTag,
+  IconTrash,
+  IconUser,
+} from '../../../components/icons'
 import InventoryInstrumentModal from '../../../components/InventoryInstrumentModal/InventoryInstrumentModal'
 import InventoryCategoryModal from '../../../components/InventoryCategoryModal/InventoryCategoryModal'
 import InventoryItemModal from '../../../components/InventoryItemModal/InventoryItemModal'
 import { getStorageUrl } from '../../../utils/storageUrl'
+import { useScrollRestoration } from '../../../hooks/useScrollRestoration'
 import './InventarioPage.scss'
 
 // ─── CSV Export helpers ─────────────────────────────────────────────────────
@@ -187,17 +188,17 @@ function ImageLightbox({ photos, startIndex, onClose }) {
     <div className="inv-lightbox" onClick={onClose} role="dialog" aria-modal="true">
       <div className="inv-lightbox-inner" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="inv-lightbox-close" onClick={onClose} aria-label="Cerrar">
-          <HiChevronDown style={{ transform: 'rotate(45deg)' }} />
+          <IconChevronDown style={{ transform: 'rotate(45deg)' }} />
         </button>
         {photos.length > 1 && (
           <button type="button" className="inv-lightbox-nav inv-lightbox-nav--prev" onClick={() => setIdx((i) => Math.max(0, i - 1))} disabled={idx === 0} aria-label="Anterior">
-            <HiChevronLeft />
+            <IconChevronLeft />
           </button>
         )}
         <img src={getStorageUrl(photo.url)} alt={photo.original_name} className="inv-lightbox-img" />
         {photos.length > 1 && (
           <button type="button" className="inv-lightbox-nav inv-lightbox-nav--next" onClick={() => setIdx((i) => Math.min(photos.length - 1, i + 1))} disabled={idx === photos.length - 1} aria-label="Siguiente">
-            <HiChevronRightIcon />
+            <IconChevronRightSmall />
           </button>
         )}
         {photos.length > 1 && (
@@ -218,13 +219,13 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
   const {
     instruments, pagination, typeCounts, loading,
     searchInput, setSearchInput, filterTypeId, setFilterTypeId,
-    page, setPage, perPage, setPerPage,
+    setPage, perPage, setPerPage, viewMode, setViewMode,
     editingInstrument, showModal, modalLoading, modalError,
     handleAdd, handleEdit, handleCloseModal, handleSave, handleDelete,
     handleUploadFile, handleDeleteFile,
   } = hook
 
-  const [viewMode, setViewMode] = useState('list')
+  useScrollRestoration(!loading)
 
   const totalCount = Object.values(typeCounts).reduce((s, n) => s + n, 0)
 
@@ -244,13 +245,13 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
         <div className="inv-instr-sidebar">
           {isAdmin && (
             <button type="button" className="inv-add-btn inv-cat-add-btn" onClick={handleAdd}>
-              <HiPlus aria-hidden />
+              <IconPlus aria-hidden />
               <span>{t('inventoryPage.addInstrument')}</span>
             </button>
           )}
 
           <div className="inv-instr-search-wrap">
-            <HiSearch className="inv-search-icon" aria-hidden />
+            <IconSearch className="inv-search-icon" aria-hidden />
             <input
               type="text"
               className="inv-search"
@@ -267,7 +268,7 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
                 className={`inv-instr-type-row ${filterTypeId === '' ? 'is-selected' : ''}`}
                 onClick={() => setFilterTypeId('')}
               >
-                <HiMusicNote className="inv-instr-type-icon" aria-hidden />
+                <IconNote className="inv-instr-type-icon" aria-hidden />
                 <span className="inv-instr-type-name">{t('inventoryPage.filterTypeAll')}</span>
                 <span className="inv-tree-count">{totalCount}</span>
               </button>
@@ -278,7 +279,7 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
                   className={`inv-instr-type-row ${String(filterTypeId) === String(it.id) ? 'is-selected' : ''}`}
                   onClick={() => setFilterTypeId(String(filterTypeId) === String(it.id) ? '' : String(it.id))}
                 >
-                  <HiMusicNote className="inv-instr-type-icon" aria-hidden />
+                  <IconNote className="inv-instr-type-icon" aria-hidden />
                   <span className="inv-instr-type-name">{it.name}</span>
                   <span className="inv-tree-count">{typeCounts[it.id] || 0}</span>
                 </button>
@@ -311,7 +312,7 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
                   }}
                   title={t('inventoryPage.exportCsv')}
                 >
-                  <HiDownload aria-hidden />
+                  <IconDownload aria-hidden />
                   <span>{t('inventoryPage.exportCsv')}</span>
                 </button>
               )}
@@ -322,7 +323,7 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
                 onClick={() => setViewMode('list')}
                 title={t('inventoryPage.viewList')}
               >
-                <HiViewList />
+                <IconList />
               </button>
               <button
                 type="button"
@@ -330,7 +331,7 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
                 onClick={() => setViewMode('grid')}
                 title={t('inventoryPage.viewGrid')}
               >
-                <HiViewGrid />
+                <IconGrid />
               </button>
             </div>
             </div>
@@ -348,12 +349,12 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
             )
           ) : instruments.length === 0 ? (
             <div className="inv-empty">
-              <div className="inv-empty-icon"><HiMusicNote aria-hidden /></div>
+              <div className="inv-empty-icon"><IconNote aria-hidden /></div>
               <p className="inv-empty-title">{t('inventoryPage.instrumentsEmptyTitle')}</p>
               <p className="inv-empty-desc">{t('inventoryPage.instrumentsEmptyDesc')}</p>
               {isAdmin && (
                 <button type="button" className="inv-add-btn inv-add-btn--empty" onClick={handleAdd}>
-                  <HiPlus aria-hidden /><span>{t('inventoryPage.addInstrument')}</span>
+                  <IconPlus aria-hidden /><span>{t('inventoryPage.addInstrument')}</span>
                 </button>
               )}
             </div>
@@ -421,12 +422,12 @@ function InstrumentsSection({ hook, instrumentTypes, members, isAdmin, t, associ
               <div className="inv-pagination-nav">
                 <button type="button" className="inv-pagination-btn" disabled={pagination.current_page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))} aria-label={t('membersPage.prevPage')}>
-                  <HiChevronLeft />
+                  <IconChevronLeft />
                 </button>
                 <span className="inv-pagination-pages">{pagination.current_page} / {pagination.last_page}</span>
                 <button type="button" className="inv-pagination-btn" disabled={pagination.current_page >= pagination.last_page}
                   onClick={() => setPage((p) => Math.min(pagination.last_page, p + 1))} aria-label={t('membersPage.nextPage')}>
-                  <HiChevronRightIcon />
+                  <IconChevronRightSmall />
                 </button>
               </div>
             </div>
@@ -471,7 +472,7 @@ function InstrumentRow({ instrument, isAdmin, t, onEdit, onDelete }) {
         <div className="inv-list-avatar">
           {coverPhoto
             ? <img src={getStorageUrl(coverPhoto.url)} alt={instrument.name} className="inv-list-avatar-img" />
-            : <div className="inv-list-avatar-placeholder"><HiMusicNote /></div>
+            : <div className="inv-list-avatar-placeholder"><IconNote /></div>
           }
         </div>
         <div className="inv-list-name-wrap">
@@ -503,7 +504,7 @@ function InstrumentRow({ instrument, isAdmin, t, onEdit, onDelete }) {
       <div className="inv-list-col inv-list-col--member">
         {(instrument.assigned_member || instrument.assigned_custom_name) ? (
           <span className="inv-list-member">
-            <HiUser className="inv-list-member-icon" aria-hidden />
+            <IconUser className="inv-list-member-icon" aria-hidden />
             {instrument.assigned_member?.name || instrument.assigned_custom_name}
           </span>
         ) : (
@@ -515,10 +516,10 @@ function InstrumentRow({ instrument, isAdmin, t, onEdit, onDelete }) {
       {isAdmin && (
         <div className="inv-list-col inv-list-col--actions">
           <button type="button" className="inv-action-btn inv-action-btn--edit" onClick={() => onEdit(instrument)} title={t('inventoryPage.edit')}>
-            <HiPencil />
+            <IconEdit />
           </button>
           <button type="button" className="inv-action-btn inv-action-btn--delete" onClick={() => onDelete(instrument)} title={t('inventoryPage.delete')}>
-            <HiTrash />
+            <IconTrash />
           </button>
         </div>
       )}
@@ -526,7 +527,7 @@ function InstrumentRow({ instrument, isAdmin, t, onEdit, onDelete }) {
   )
 }
 
-function InstrumentCard({ instrument, isAdmin, t, onEdit, onDelete, onDeleteFile }) {
+function InstrumentCard({ instrument, isAdmin, t, onEdit, onDelete }) {
   const [lightbox, setLightbox] = useState(null) // index or null
   const photos = (instrument.files || []).filter((f) => f.type === 'photo')
   const docs = (instrument.files || []).filter((f) => f.type === 'file')
@@ -549,13 +550,13 @@ function InstrumentCard({ instrument, isAdmin, t, onEdit, onDelete, onDeleteFile
             <img src={getStorageUrl(coverPhoto.url)} alt={instrument.name} className="inv-instrument-card-img" />
             {photos.length > 1 && (
               <span className="inv-instrument-card-photo-count">
-                <HiPhotograph aria-hidden /> {photos.length}
+                <IconPhoto aria-hidden /> {photos.length}
               </span>
             )}
           </>
         ) : (
           <div className="inv-instrument-card-no-img">
-            <HiMusicNote aria-hidden />
+            <IconNote aria-hidden />
           </div>
         )}
         {instrument.number && (
@@ -574,10 +575,10 @@ function InstrumentCard({ instrument, isAdmin, t, onEdit, onDelete, onDeleteFile
           {isAdmin && (
             <div className="inv-instrument-card-actions">
               <button type="button" className="inv-action-btn inv-action-btn--edit" onClick={() => onEdit(instrument)} title={t('inventoryPage.edit')}>
-                <HiPencil />
+                <IconEdit />
               </button>
               <button type="button" className="inv-action-btn inv-action-btn--delete" onClick={() => onDelete(instrument)} title={t('inventoryPage.delete')}>
-                <HiTrash />
+                <IconTrash />
               </button>
             </div>
           )}
@@ -593,7 +594,7 @@ function InstrumentCard({ instrument, isAdmin, t, onEdit, onDelete, onDeleteFile
 
         {(instrument.assigned_member || instrument.assigned_custom_name) && (
           <div className="inv-instrument-card-assigned">
-            <HiUser className="inv-instrument-assigned-icon" aria-hidden />
+            <IconUser className="inv-instrument-assigned-icon" aria-hidden />
             <span>{instrument.assigned_member?.name || instrument.assigned_custom_name}</span>
           </div>
         )}
@@ -616,7 +617,7 @@ function InstrumentCard({ instrument, isAdmin, t, onEdit, onDelete, onDeleteFile
           <div className="inv-files-docs">
             {docs.map((f) => (
               <div key={f.id} className="inv-file-doc">
-                <HiPaperClip aria-hidden />
+                <IconPaperclip aria-hidden />
                 <a href={getStorageUrl(f.url)} target="_blank" rel="noopener noreferrer">{f.original_name}</a>
               </div>
             ))}
@@ -661,6 +662,8 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
   })()
 
   const selectedItems = expandedCategoryId ? (categoryItems[expandedCategoryId] || []) : []
+  // Lista lista para restaurar el scroll: categorías cargadas y, si hay una abierta, sus artículos.
+  useScrollRestoration(!loading && (!expandedCategoryId || categoryItems[expandedCategoryId] !== undefined))
   const selectedLoading = expandedCategoryId ? (itemsLoading[expandedCategoryId] ?? false) : false
 
   if (loading) {
@@ -677,12 +680,12 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
     return (
       <div className="inv-section">
         <div className="inv-empty">
-          <div className="inv-empty-icon"><HiTag aria-hidden /></div>
+          <div className="inv-empty-icon"><IconTag aria-hidden /></div>
           <p className="inv-empty-title">{t('inventoryPage.categoriesEmptyTitle')}</p>
           <p className="inv-empty-desc">{t('inventoryPage.categoriesEmptyDesc')}</p>
           {isAdmin && (
             <button type="button" className="inv-add-btn inv-add-btn--empty" onClick={() => handleAddCategory()}>
-              <HiPlus aria-hidden />
+              <IconPlus aria-hidden />
               <span>{t('inventoryPage.addCategory')}</span>
             </button>
           )}
@@ -703,7 +706,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
           <div className="inv-cat-tree-header">
             {isAdmin && (
               <button type="button" className="inv-add-btn inv-cat-add-btn" onClick={() => handleAddCategory()}>
-                <HiPlus aria-hidden />
+                <IconPlus aria-hidden />
                 <span>{t('inventoryPage.addCategory')}</span>
               </button>
             )}
@@ -732,7 +735,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                 }}
                 title={t('inventoryPage.exportCsv')}
               >
-                <HiDownload aria-hidden />
+                <IconDownload aria-hidden />
                 <span>{t('inventoryPage.exportCsv')}</span>
               </button>
             )}
@@ -757,26 +760,26 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                     >
                       {cat.icon
                         ? <span className="inv-tree-icon" aria-hidden>{cat.icon}</span>
-                        : <HiTag className="inv-tree-icon-default" aria-hidden />
+                        : <IconTag className="inv-tree-icon-default" aria-hidden />
                       }
                       <span className="inv-tree-name">{cat.name}</span>
                       <span className="inv-tree-count">{cat.items_count ?? 0}</span>
                       {hasChildren && (
                         isOpen
-                          ? <HiChevronDown className="inv-tree-chevron" aria-hidden />
-                          : <HiChevronRight className="inv-tree-chevron" aria-hidden />
+                          ? <IconChevronDown className="inv-tree-chevron" aria-hidden />
+                          : <IconChevronRight className="inv-tree-chevron" aria-hidden />
                       )}
                     </button>
                     {isAdmin && (
                       <div className="inv-tree-actions">
                         <button type="button" className="inv-tree-act inv-tree-act--sub" onClick={() => handleAddCategory(cat)} title={t('inventoryPage.addSubcategory')}>
-                          <HiPlus />
+                          <IconPlus />
                         </button>
                         <button type="button" className="inv-tree-act inv-tree-act--edit" onClick={() => handleEditCategory(cat)} title={t('inventoryPage.edit')}>
-                          <HiPencil />
+                          <IconEdit />
                         </button>
                         <button type="button" className="inv-tree-act inv-tree-act--delete" onClick={() => handleDeleteCategory(cat)} title={t('inventoryPage.delete')}>
-                          <HiTrash />
+                          <IconTrash />
                         </button>
                       </div>
                     )}
@@ -797,7 +800,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                             >
                               {sub.icon
                                 ? <span className="inv-tree-icon" aria-hidden>{sub.icon}</span>
-                                : <HiTag className="inv-tree-icon-default" aria-hidden />
+                                : <IconTag className="inv-tree-icon-default" aria-hidden />
                               }
                               <span className="inv-tree-name">{sub.name}</span>
                               <span className="inv-tree-count">{sub.items_count ?? 0}</span>
@@ -805,10 +808,10 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                             {isAdmin && (
                               <div className="inv-tree-actions">
                                 <button type="button" className="inv-tree-act inv-tree-act--edit" onClick={() => handleEditCategory(sub)} title={t('inventoryPage.edit')}>
-                                  <HiPencil />
+                                  <IconEdit />
                                 </button>
                                 <button type="button" className="inv-tree-act inv-tree-act--delete" onClick={() => handleDeleteCategory(sub)} title={t('inventoryPage.delete')}>
-                                  <HiTrash />
+                                  <IconTrash />
                                 </button>
                               </div>
                             )}
@@ -827,7 +830,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
         <div className="inv-cat-panel">
           {!selectedCategory ? (
             <div className="inv-cat-panel-empty">
-              <HiTag aria-hidden />
+              <IconTag aria-hidden />
               <p>{t('inventoryPage.selectCategoryHint')}</p>
             </div>
           ) : (
@@ -841,7 +844,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                     <h3 className="inv-cat-panel-name">{selectedCategory.name}</h3>
                     {selectedCategory._parentName && (
                       <span className="inv-cat-panel-parent">
-                        <HiTag aria-hidden /> {selectedCategory._parentName}
+                        <IconTag aria-hidden /> {selectedCategory._parentName}
                       </span>
                     )}
                   </div>
@@ -849,7 +852,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                 {/* Only show add button for subcategories or root categories without children */}
                 {isAdmin && (selectedCategory._parentName || !(selectedCategory.children?.length > 0)) && (
                   <button type="button" className="inv-add-btn inv-add-btn--sm" onClick={() => handleAddItem(selectedCategory)}>
-                    <HiPlus aria-hidden />
+                    <IconPlus aria-hidden />
                     <span>{t('inventoryPage.addItem')}</span>
                   </button>
                 )}
@@ -872,7 +875,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                         </span>
                         {isAdmin && (
                           <button type="button" className="inv-subcat-add" onClick={() => handleAddItem(selectedCategory)}>
-                            <HiPlus aria-hidden /> {t('inventoryPage.addItem')}
+                            <IconPlus aria-hidden /> {t('inventoryPage.addItem')}
                           </button>
                         )}
                       </div>
@@ -894,12 +897,12 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                             <div className="inv-pagination-nav">
                               <button type="button" className="inv-pagination-btn" disabled={pag.current_page <= 1}
                                 onClick={() => changeCategoryPage(expandedCategoryId, pag.current_page - 1)} aria-label={t('membersPage.prevPage')}>
-                                <HiChevronLeft />
+                                <IconChevronLeft />
                               </button>
                               <span className="inv-pagination-pages">{pag.current_page} / {pag.last_page}</span>
                               <button type="button" className="inv-pagination-btn" disabled={pag.current_page >= pag.last_page}
                                 onClick={() => changeCategoryPage(expandedCategoryId, pag.current_page + 1)} aria-label={t('membersPage.nextPage')}>
-                                <HiChevronRightIcon />
+                                <IconChevronRightSmall />
                               </button>
                             </div>
                           </div>
@@ -921,7 +924,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                           <span className="inv-subcat-divider-count">{subPag?.total ?? subItems.length}</span>
                           {isAdmin && (
                             <button type="button" className="inv-subcat-add" onClick={() => handleAddItem(sub)}>
-                              <HiPlus aria-hidden /> {t('inventoryPage.addItem')}
+                              <IconPlus aria-hidden /> {t('inventoryPage.addItem')}
                             </button>
                           )}
                         </div>
@@ -948,12 +951,12 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                                 <div className="inv-pagination-nav">
                                   <button type="button" className="inv-pagination-btn" disabled={subPag.current_page <= 1}
                                     onClick={() => changeCategoryPage(sub.id, subPag.current_page - 1)} aria-label={t('membersPage.prevPage')}>
-                                    <HiChevronLeft />
+                                    <IconChevronLeft />
                                   </button>
                                   <span className="inv-pagination-pages">{subPag.current_page} / {subPag.last_page}</span>
                                   <button type="button" className="inv-pagination-btn" disabled={subPag.current_page >= subPag.last_page}
                                     onClick={() => changeCategoryPage(sub.id, subPag.current_page + 1)} aria-label={t('membersPage.nextPage')}>
-                                    <HiChevronRightIcon />
+                                    <IconChevronRightSmall />
                                   </button>
                                 </div>
                               </div>
@@ -975,7 +978,7 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                     <p>{t('inventoryPage.itemsEmpty')}</p>
                     {isAdmin && (
                       <button type="button" className="inv-add-btn inv-add-btn--sm" onClick={() => handleAddItem(selectedCategory)}>
-                        <HiPlus aria-hidden />
+                        <IconPlus aria-hidden />
                         <span>{t('inventoryPage.addItem')}</span>
                       </button>
                     )}
@@ -1008,12 +1011,12 @@ function CategoriesSection({ hook, isAdmin, t, association, token, onExportItems
                           <div className="inv-pagination-nav">
                             <button type="button" className="inv-pagination-btn" disabled={pag.current_page <= 1}
                               onClick={() => changeCategoryPage(expandedCategoryId, pag.current_page - 1)} aria-label={t('membersPage.prevPage')}>
-                              <HiChevronLeft />
+                              <IconChevronLeft />
                             </button>
                             <span className="inv-pagination-pages">{pag.current_page} / {pag.last_page}</span>
                             <button type="button" className="inv-pagination-btn" disabled={pag.current_page >= pag.last_page}
                               onClick={() => changeCategoryPage(expandedCategoryId, pag.current_page + 1)} aria-label={t('membersPage.nextPage')}>
-                              <HiChevronRightIcon />
+                              <IconChevronRightSmall />
                             </button>
                           </div>
                         </div>
@@ -1074,7 +1077,7 @@ function ItemCard({ item, category, isAdmin, t, onEdit, onDelete, onUploadFile, 
                   onClick={() => onEdit(item, category)}
                   title={t('inventoryPage.edit')}
                 >
-                  <HiPencil />
+                  <IconEdit />
                 </button>
                 <button
                   type="button"
@@ -1082,7 +1085,7 @@ function ItemCard({ item, category, isAdmin, t, onEdit, onDelete, onUploadFile, 
                   onClick={() => onDelete(item, category)}
                   title={t('inventoryPage.delete')}
                 >
-                  <HiTrash />
+                  <IconTrash />
                 </button>
               </div>
             )}
@@ -1099,9 +1102,9 @@ function ItemCard({ item, category, isAdmin, t, onEdit, onDelete, onUploadFile, 
         )}
         {(item.files || []).length > 0 && (
           <button type="button" className="inv-files-toggle inv-files-toggle--sm" onClick={() => setExpanded((o) => !o)}>
-            <HiPhotograph aria-hidden />
+            <IconPhoto aria-hidden />
             <span>{t('inventoryPage.files')} ({item.files.length})</span>
-            {expanded ? <HiChevronDown aria-hidden /> : <HiChevronRight aria-hidden />}
+            {expanded ? <IconChevronDown aria-hidden /> : <IconChevronRight aria-hidden />}
           </button>
         )}
         {expanded && (
@@ -1113,7 +1116,7 @@ function ItemCard({ item, category, isAdmin, t, onEdit, onDelete, onUploadFile, 
                     <img src={getStorageUrl(f.url)} alt={f.original_name} className="inv-file-photo" />
                     {isAdmin && (
                       <button type="button" className="inv-file-delete" onClick={() => onDeleteFile(item, category, f.id)}>
-                        <HiTrash />
+                        <IconTrash />
                       </button>
                     )}
                   </div>
@@ -1122,11 +1125,11 @@ function ItemCard({ item, category, isAdmin, t, onEdit, onDelete, onUploadFile, 
             )}
             {docs.map((f) => (
               <div key={f.id} className="inv-file-doc">
-                <HiPaperClip aria-hidden />
+                <IconPaperclip aria-hidden />
                 <a href={getStorageUrl(f.url)} target="_blank" rel="noopener noreferrer">{f.original_name}</a>
                 {isAdmin && (
                   <button type="button" className="inv-file-delete" onClick={() => onDeleteFile(item, category, f.id)}>
-                    <HiTrash />
+                    <IconTrash />
                   </button>
                 )}
               </div>
@@ -1136,11 +1139,11 @@ function ItemCard({ item, category, isAdmin, t, onEdit, onDelete, onUploadFile, 
         {isAdmin && (
           <div className="inv-files-upload">
             <label className="inv-upload-btn">
-              <HiPhotograph aria-hidden />
+              <IconPhoto aria-hidden />
               <input type="file" accept="image/*" hidden onChange={handleFileInput('photo')} />
             </label>
             <label className="inv-upload-btn">
-              <HiPaperClip aria-hidden />
+              <IconPaperclip aria-hidden />
               <input type="file" hidden onChange={handleFileInput('file')} />
             </label>
           </div>

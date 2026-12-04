@@ -1,8 +1,9 @@
 @use '../../styles/colors' as c;
+@use '../../styles/admin-vars' as v;
 
 $radius: 12px;
 $radius-sm: 8px;
-$font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 $breakpoint-split: 900px;
 
 .auth-page {
@@ -21,7 +22,9 @@ $breakpoint-split: 900px;
   &--join {
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    background:
+      radial-gradient(70% 60% at 50% 0%, rgba(14, 122, 90, 0.1) 0%, transparent 70%),
+      c.$color-bg;
 
     .auth-panel--form {
       flex: none;
@@ -38,13 +41,13 @@ $breakpoint-split: 900px;
       }
     }
 
-    .auth-mobile-hero {
-      display: none !important;
+    .auth-mobile-logo {
+      display: block;
     }
 
     .auth-card {
       width: 100%;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 24px rgba(12, 20, 24, 0.08);
     }
   }
 }
@@ -58,10 +61,10 @@ $breakpoint-split: 900px;
   .language-selector-btn {
     background: rgba(255, 255, 255, 0.95);
     border-color: c.$color-border;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px rgba(12, 20, 24, 0.08);
 
     &:hover {
-      background: white;
+      background: v.$admin-bg-elevated;
       border-color: c.$color-border-strong;
     }
   }
@@ -70,274 +73,155 @@ $breakpoint-split: 900px;
 // ─── Panel de marca (izquierda en desktop) ─────────────────────────────
 .auth-panel--brand {
   display: none;
-  padding: 3rem 4rem;
-  background: linear-gradient(135deg, c.$color-primary 0%, #0c4a6e 100%);
-  position: relative;
-  overflow: hidden;
 
   @media (min-width: $breakpoint-split) {
+    position: relative;
     display: flex;
     flex: 1;
-    flex-direction: column;
-    justify-content: center;
     min-height: 100vh;
+    min-height: 100dvh;
     overflow: hidden;
+    background: c.$color-ink;
+    color: #fff;
   }
 }
 
 .auth-brand-hero {
   position: absolute;
   inset: 0;
-  z-index: 0;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center 35%;
+    filter: grayscale(1) contrast(1.05);
+    opacity: 0.34;
   }
 
+  // Velo de marca: negro azulado con el verde afinado asomando por abajo.
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(2, 132, 199, 0.82) 0%, rgba(12, 74, 110, 0.88) 50%, rgba(2, 132, 199, 0.75) 100%);
+    background:
+      radial-gradient(90% 70% at 0% 100%, rgba(14, 122, 90, 0.7) 0%, transparent 65%),
+      radial-gradient(70% 60% at 100% 0%, rgba(23, 56, 92, 0.75) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(12, 20, 24, 0.72) 0%, rgba(12, 20, 24, 0.9) 100%);
   }
 }
 
 .auth-brand {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 1000px;
-}
-
-.auth-brand-content {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  align-items: stretch;
+  justify-content: space-between;
+  gap: 2.5rem;
+  width: 100%;
+  max-width: 660px;
+  padding: clamp(2rem, 4vw, 3.5rem);
+}
 
-  @media (min-width: 1100px) {
-    flex-direction: row;
-    gap: 3rem;
-    align-items: center;
-  }
+.auth-brand-home,
+.auth-mobile-logo a {
+  display: inline-flex;
+  align-self: flex-start;
+  text-decoration: none;
 }
 
 .auth-brand-text {
-  flex: 1;
-  min-width: 0;
+  max-width: 34rem;
 }
 
-.auth-brand-logo {
-  font-size: 1.75rem;
+.auth-brand-eyebrow {
+  margin: 0 0 1rem;
+  color: c.$color-highlight;
+  font-family: v.$admin-font-display;
+  font-size: 0.95rem;
   font-weight: 700;
-  color: white;
-  letter-spacing: -0.03em;
-  margin-bottom: 1.5rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .auth-brand-headline {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: white;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  margin: 0 0 1rem;
-  max-width: 420px;
+  margin: 0 0 1.25rem;
+  font-family: v.$admin-font-display;
+  font-size: clamp(2.75rem, 5.2vw, 4.5rem);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
 
-  @media (min-width: 1100px) {
-    font-size: 2rem;
+  em {
+    display: block;
+    color: c.$color-highlight;
+    font-style: inherit;
   }
 }
 
 .auth-brand-tagline {
-  font-size: 1rem;
-  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 2rem;
+  max-width: 30rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 1.05rem;
   line-height: 1.6;
-  max-width: 400px;
-  margin: 0 0 1.75rem;
 }
 
 .auth-brand-benefits {
-  list-style: none;
-  margin: 0 0 1.75rem;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.975rem;
+    font-weight: 500;
+  }
 }
 
 .auth-brand-benefit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-  color: rgba(255, 255, 255, 0.95);
-}
-
-.auth-brand-benefits li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.95);
-  line-height: 1.4;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid rgba(95, 227, 176, 0.28);
+  border-radius: v.$admin-radius-sm;
+  background: rgba(95, 227, 176, 0.1);
+  color: c.$color-highlight;
+  font-size: 1.15rem;
 }
 
 .auth-brand-trust {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
-  margin-bottom: 0;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid c.$color-ink-line;
 }
 
 .auth-brand-trust-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.7);
   font-size: 0.875rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
 
   svg {
-    width: 1.125rem;
-    height: 1.125rem;
-    opacity: 0.9;
+    color: c.$color-highlight;
+    font-size: 1.1rem;
   }
-}
-
-.auth-brand-carousel {
-  flex-shrink: 0;
-  width: 100%;
-  max-width: 400px;
-  position: relative;
-
-  @media (min-width: 1100px) {
-    width: 400px;
-    min-width: 360px;
-  }
-}
-
-.auth-brand-carousel-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 2.25rem;
-  height: 2.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  border-radius: 50%;
-  color: white;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-  z-index: 2;
-
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.35);
-    transform: translateY(-50%) scale(1.05);
-  }
-
-  &--prev {
-    left: 0;
-  }
-
-  &--next {
-    right: 0;
-  }
-}
-
-.auth-brand-carousel-track {
-  position: relative;
-  min-height: 120px;
-  padding: 0 2.75rem;
-}
-
-.auth-brand-quote {
-  margin: 0;
-  padding: 1.5rem 1.75rem;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: $radius;
-  border-left: 3px solid rgba(255, 255, 255, 0.35);
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.4s ease, visibility 0.4s ease;
-
-  &--active {
-    position: relative;
-    opacity: 1;
-    visibility: visible;
-  }
-
-  p {
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.95);
-    line-height: 1.6;
-    margin: 0 0 0.625rem;
-    font-style: italic;
-  }
-
-  cite {
-    font-size: 0.875rem;
-    color: rgba(255, 255, 255, 0.75);
-    font-style: normal;
-  }
-}
-
-.auth-brand-carousel-dots {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  justify-content: center;
-  padding: 0 2.75rem;
-}
-
-.auth-brand-carousel-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.35);
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.25s ease, transform 0.25s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.6);
-  }
-
-  &--active {
-    background: white;
-    transform: scale(1.2);
-  }
-}
-
-.auth-brand-decoration {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    circle at 20% 80%,
-    rgba(255, 255, 255, 0.08) 0%,
-    transparent 50%
-  ),
-  radial-gradient(
-    circle at 80% 20%,
-    rgba(255, 255, 255, 0.06) 0%,
-    transparent 40%
-  );
-  pointer-events: none;
 }
 
 // ─── Panel del formulario ─────────────────────────────────────────────
@@ -351,28 +235,15 @@ $breakpoint-split: 900px;
   min-height: 100vh;
 
   @media (min-width: $breakpoint-split) {
-    flex-direction: row;
+    flex-direction: column;
     padding: 3rem;
-    flex: 0 0 50%;
-    max-width: 560px;
+    flex: 0 0 44%;
+    max-width: 600px;
   }
 }
 
-.auth-mobile-hero {
-  width: 100%;
-  max-width: 420px;
-  height: 140px;
-  border-radius: $radius;
-  overflow: hidden;
+.auth-mobile-logo {
   margin-bottom: 1.5rem;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 35%;
-  }
 
   @media (min-width: $breakpoint-split) {
     display: none;
@@ -386,7 +257,7 @@ $breakpoint-split: 900px;
   background: c.$color-bg-elevated;
   border: 1px solid c.$color-border;
   border-radius: $radius;
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 24px rgba(12, 20, 24, 0.08);
 
   @media (max-width: 480px) {
     padding: 1.5rem 1.25rem;
@@ -403,11 +274,14 @@ $breakpoint-split: 900px;
 }
 
 .auth-title {
-  font-size: 1.5rem;
-  font-weight: 700;
+  margin: 0 0 0.35rem;
   color: c.$color-text;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.25rem;
+  font-family: v.$admin-font-display;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
 .auth-subtitle {
@@ -441,7 +315,7 @@ $breakpoint-split: 900px;
   &:hover {
     border-color: c.$color-primary;
     background: c.$color-primary-subtle;
-    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);
+    box-shadow: 0 2px 8px rgba(14, 122, 90, 0.08);
   }
 
   &:focus-visible {
@@ -609,7 +483,7 @@ $breakpoint-split: 900px;
   padding: 0.875rem 1rem;
   margin-bottom: 1rem;
   background: c.$color-success-muted;
-  border: 1px solid rgba(5, 150, 105, 0.25);
+  border: 1px solid rgba(14, 122, 90, 0.25);
   border-radius: $radius-sm;
   color: c.$color-success;
   font-size: 0.875rem;
@@ -619,7 +493,7 @@ $breakpoint-split: 900px;
 .auth-error {
   padding: 0.875rem 1rem;
   background: c.$color-error-muted;
-  border: 1px solid rgba(220, 38, 38, 0.25);
+  border: 1px solid rgba(194, 54, 74, 0.25);
   border-radius: $radius-sm;
   color: c.$color-error;
   font-size: 0.875rem;
@@ -672,7 +546,7 @@ $breakpoint-split: 900px;
   background: linear-gradient(135deg, rgba(c.$color-primary, 0.06) 0%, rgba(c.$color-primary, 0.02) 100%);
   border: 1px solid rgba(c.$color-primary, 0.2);
   border-radius: $radius;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 12px rgba(12, 20, 24, 0.04);
   margin-bottom: 0.75rem;
 
   &--with-logo {
@@ -699,8 +573,8 @@ $breakpoint-split: 900px;
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
-    background: linear-gradient(135deg, c.$color-primary 0%, #0c4a6e 100%);
-    color: white;
+    background: c.$color-ink;
+    color: #fff;
     border-radius: 12px;
     box-shadow: 0 3px 12px rgba(c.$color-primary, 0.35);
   }
@@ -716,12 +590,12 @@ $breakpoint-split: 900px;
     border-radius: 12px;
     object-fit: cover;
     border: 2px solid rgba(c.$color-primary, 0.2);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(12, 20, 24, 0.08);
   }
 
   &--with-logo .auth-join-badge-visual {
     padding: 0.5rem;
-    background: white;
+    background: v.$admin-bg-elevated;
     border-radius: 16px;
     box-shadow: 0 4px 20px rgba(c.$color-primary, 0.15), 0 0 0 1px rgba(c.$color-primary, 0.08);
   }
@@ -730,7 +604,7 @@ $breakpoint-split: 900px;
     width: 5.5rem;
     height: 5.5rem;
     border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(12, 20, 24, 0.08);
   }
 
   &-text {
@@ -783,7 +657,7 @@ $breakpoint-split: 900px;
   background: c.$color-primary;
   border: none;
   border-radius: $radius-sm;
-  color: white;
+  color: #fff;
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;

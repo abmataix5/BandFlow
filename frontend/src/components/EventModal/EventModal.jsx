@@ -4,17 +4,17 @@ import DatePicker from 'react-datepicker'
 import { es, enUS, ca } from 'date-fns/locale'
 import { format, parseISO, isValid } from 'date-fns'
 import {
-  HiX,
-  HiTag,
-  HiCalendar,
-  HiLocationMarker,
-  HiCollection,
-  HiUserGroup,
-  HiLibrary,
-  HiDocumentText,
-} from 'react-icons/hi'
-import { GiTShirt } from 'react-icons/gi'
-import { MdDirectionsBus } from 'react-icons/md'
+  IconBus,
+  IconCalendar,
+  IconClose,
+  IconDocument,
+  IconLibrary,
+  IconPin,
+  IconShirt,
+  IconStack,
+  IconTag,
+  IconUsers,
+} from '../icons'
 import { createEvent, updateEvent } from '../../services/events/eventService'
 import 'react-datepicker/dist/react-datepicker.css'
 import './EventModal.scss'
@@ -150,12 +150,12 @@ export default function EventModal({ event, association, eventType = 'conciertos
         <div className="event-modal-header">
           <div className="event-modal-header-title">
             <div className="event-modal-header-icon" aria-hidden>
-              <HiCalendar />
+              <IconCalendar />
             </div>
             <h2>{isEdit ? t('eventsPage.updateEvent') : t('eventsPage.createEvent')}</h2>
           </div>
           <button type="button" className="event-modal-close" onClick={onClose} aria-label={t('common.close')}>
-            <HiX />
+            <IconClose />
           </button>
         </div>
         <form onSubmit={handleSubmit} className="event-modal-form">
@@ -164,14 +164,14 @@ export default function EventModal({ event, association, eventType = 'conciertos
           {/* Sección: Información básica */}
           <section className="event-modal-section">
             <h3 className="event-modal-section-title">
-              <HiTag className="event-modal-section-icon" aria-hidden />
+              <IconTag className="event-modal-section-icon" aria-hidden />
               {t('eventsPage.sectionBasic')}
             </h3>
             <div className="event-modal-section-content">
               <div className="event-modal-field">
                 <label htmlFor="event-nombre">{t('eventsPage.nombre')} *</label>
                 <div className="event-modal-input-wrap">
-                  <HiTag className="event-modal-field-icon" aria-hidden />
+                  <IconTag className="event-modal-field-icon" aria-hidden />
                   <input
                     id="event-nombre"
                     type="text"
@@ -185,7 +185,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
               <div className="event-modal-field">
                 <label htmlFor="event-fecha">{t('eventsPage.fechaHora')} *</label>
                 <div className="event-modal-input-wrap event-modal-input-wrap--datepicker">
-                  <HiCalendar className="event-modal-field-icon" aria-hidden />
+                  <IconCalendar className="event-modal-field-icon" aria-hidden />
                   <DatePicker
                     id="event-fecha"
                     selected={fechaHora}
@@ -207,7 +207,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
               <div className="event-modal-field">
                 <label htmlFor="event-lugar">{t('eventsPage.lugar')}</label>
                 <div className="event-modal-input-wrap">
-                  <HiLocationMarker className="event-modal-field-icon" aria-hidden />
+                  <IconPin className="event-modal-field-icon" aria-hidden />
                   <input
                     id="event-lugar"
                     type="text"
@@ -223,7 +223,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
           {/* Sección: Detalles del evento */}
           <section className="event-modal-section">
             <h3 className="event-modal-section-title">
-              <HiCollection className="event-modal-section-icon" aria-hidden />
+              <IconStack className="event-modal-section-icon" aria-hidden />
               {t('eventsPage.sectionDetails')}
             </h3>
             <div className="event-modal-section-content">
@@ -231,7 +231,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
                 <div className="event-modal-field">
                   <label htmlFor="event-tipo">{t('eventsPage.tipo')}</label>
                   <div className="event-modal-input-wrap">
-                    <HiCollection className="event-modal-field-icon" aria-hidden />
+                    <IconStack className="event-modal-field-icon" aria-hidden />
                     <select id="event-tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
                       {TIPOS.map((k) => (
                         <option key={k} value={k}>{tipoLabel(k)}</option>
@@ -257,7 +257,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
                 <div className="event-modal-field">
                   <label htmlFor="event-numero">{t('eventsPage.numeroMusicos')}</label>
                   <div className="event-modal-input-wrap">
-                    <HiUserGroup className="event-modal-field-icon" aria-hidden />
+                    <IconUsers className="event-modal-field-icon" aria-hidden />
                     <input
                       id="event-numero"
                       type="number"
@@ -270,7 +270,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
                 <div className="event-modal-field">
                   <label htmlFor="event-transporte">{t('eventsPage.transporte')}</label>
                   <div className="event-modal-input-wrap">
-                    <MdDirectionsBus className="event-modal-field-icon" aria-hidden />
+                    <IconBus className="event-modal-field-icon" aria-hidden />
                     <select id="event-transporte" value={transporte} onChange={(e) => setTransporte(e.target.value)}>
                       <option value="">—</option>
                       {TRANSPORTES.map((k) => (
@@ -284,7 +284,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
                 <div className="event-modal-field">
                   <label htmlFor="event-uniforme">{t('eventsPage.uniforme')}</label>
                   <div className="event-modal-input-wrap">
-                    <GiTShirt className="event-modal-field-icon" aria-hidden />
+                    <IconShirt className="event-modal-field-icon" aria-hidden />
                     <select id="event-uniforme" value={uniforme} onChange={(e) => setUniforme(e.target.value)}>
                       <option value="">—</option>
                       {UNIFORMES.map((k) => (
@@ -308,7 +308,7 @@ export default function EventModal({ event, association, eventType = 'conciertos
               <div className="event-modal-field">
                 <label htmlFor="event-repertorio">{t('eventsPage.repertorio')}</label>
                 <div className="event-modal-input-wrap">
-                  <HiLibrary className="event-modal-field-icon" aria-hidden />
+                  <IconLibrary className="event-modal-field-icon" aria-hidden />
                   <select id="event-repertorio" value={repertorio} onChange={(e) => setRepertorio(e.target.value)}>
                     <option value="">—</option>
                     {REPERTORIOS.map((k) => (
@@ -362,14 +362,14 @@ export default function EventModal({ event, association, eventType = 'conciertos
           {/* Sección: Descripción */}
           <section className="event-modal-section">
             <h3 className="event-modal-section-title">
-              <HiDocumentText className="event-modal-section-icon" aria-hidden />
+              <IconDocument className="event-modal-section-icon" aria-hidden />
               {t('eventsPage.sectionDescription')}
             </h3>
             <div className="event-modal-section-content">
               <div className="event-modal-field">
                 <label htmlFor="event-desc">{t('eventsPage.descripcion')}</label>
                 <div className="event-modal-input-wrap event-modal-input-wrap--textarea">
-                  <HiDocumentText className="event-modal-field-icon event-modal-field-icon--textarea" aria-hidden />
+                  <IconDocument className="event-modal-field-icon event-modal-field-icon--textarea" aria-hidden />
                   <textarea
                     id="event-desc"
                     value={descripcion}

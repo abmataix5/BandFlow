@@ -1,0 +1,30 @@
+@use '../../styles/admin-vars' as v;
+
+.error-boundary {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  text-align: center;
+  background: v.$admin-bg;
+
+  h1 {
+    margin: 0.5rem 0 0;
+    font-family: v.$admin-font-display;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: v.$admin-text;
+  }
+
+  p {
+    margin: 0 0 0.75rem;
+    max-width: 26rem;
+    color: v.$admin-text-muted;
+  }
+}

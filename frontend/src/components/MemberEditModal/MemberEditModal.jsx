@@ -4,19 +4,20 @@ import DatePicker from 'react-datepicker'
 import { es, enUS, ca } from 'date-fns/locale'
 import { format, parseISO, isValid } from 'date-fns'
 import {
-  HiX,
-  HiStar,
-  HiUser,
-  HiMail,
-  HiPhone,
-  HiBadgeCheck,
-  HiCollection,
-  HiShieldCheck,
-  HiStatusOnline,
-  HiCalendar,
-} from 'react-icons/hi'
+  IconBadgeCheck,
+  IconCalendar,
+  IconClose,
+  IconMail,
+  IconPhone,
+  IconPulse,
+  IconShield,
+  IconStack,
+  IconStar,
+  IconUser,
+} from '../icons'
 import InstrumentIcon from '../InstrumentIcon/InstrumentIcon'
 import { fetchInstruments } from '../../services/instruments/instrumentService'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 import 'react-datepicker/dist/react-datepicker.css'
 import './MemberEditModal.scss'
 
@@ -33,60 +34,37 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
     return isValid(d) ? d : null
   }
   const toYmd = (d) => (d ? format(d, 'yyyy-MM-dd') : '')
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
-  const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
-  const [role, setRole] = useState('member')
-  const [status, setStatus] = useState('active')
-  const [stageName, setStageName] = useState('')
-  const [level, setLevel] = useState('')
-  const [paymentPercentage, setPaymentPercentage] = useState(100)
-  const [membershipSince, setMembershipSince] = useState('')
-  const [leaveUntil, setLeaveUntil] = useState('')
+  // El modal se monta al abrirse: el formulario parte del miembro recibido.
+  const [firstName, setFirstName] = useState(() => member?.first_name ?? member?.name?.split(' ')[0] ?? '')
+  const [lastName, setLastName] = useState(
+    () => member?.last_name ?? member?.name?.split(' ').slice(1).join(' ') ?? '',
+  )
+  const [email, setEmail] = useState(member?.email || '')
+  const [phone, setPhone] = useState(member?.phone || '')
+  const [role, setRole] = useState(['owner', 'admin', 'treasurer'].includes(member?.role) ? member.role : 'member')
+  const [status, setStatus] = useState(member?.status || 'active')
+  const [stageName, setStageName] = useState(member?.stage_name || '')
+  const [level, setLevel] = useState(member?.level || '')
+  const [paymentPercentage, setPaymentPercentage] = useState(member?.payment_percentage ?? 100)
+  const [membershipSince, setMembershipSince] = useState(member?.membership_since || '')
+  const [leaveUntil, setLeaveUntil] = useState(member?.leave_until || '')
   const [instruments, setInstruments] = useState([])
-  const [selectedInstruments, setSelectedInstruments] = useState([])
+  const [selectedInstruments, setSelectedInstruments] = useState(() =>
+    (member?.instruments || []).map((i) => ({ id: i.id, name: i.name, family: i.family, is_primary: i.is_primary })),
+  )
   const [instrumentSearch, setInstrumentSearch] = useState('')
   const [instrumentDropdownOpen, setInstrumentDropdownOpen] = useState(false)
   const [highlightedIndex, setHighlightedIndex] = useState(0)
   const instrumentDropdownRef = useRef(null)
   const instrumentInputRef = useRef(null)
+  const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, !embedded)
 
   useEffect(() => {
     if (token) {
       fetchInstruments(token).then(setInstruments).catch(() => setInstruments([]))
     }
   }, [token])
-
-  useEffect(() => {
-    if (member) {
-      setFirstName(member.first_name ?? member.name?.split(' ')[0] ?? '')
-      setLastName(member.last_name ?? member.name?.split(' ').slice(1).join(' ') ?? '')
-      setEmail(member.email || '')
-      setPhone(member.phone || '')
-      setRole(member.role === 'owner' ? 'owner' : ['admin'].includes(member.role) ? 'admin' : 'member')
-      setStatus(member.status || 'active')
-      setStageName(member.stage_name || '')
-      setLevel(member.level || '')
-      setPaymentPercentage(member.payment_percentage ?? 100)
-      setMembershipSince(member.membership_since || '')
-      setLeaveUntil(member.leave_until || '')
-      setSelectedInstruments((member.instruments || []).map((i) => ({ id: i.id, name: i.name, family: i.family, is_primary: i.is_primary })))
-    } else {
-      setFirstName('')
-      setLastName('')
-      setEmail('')
-      setPhone('')
-      setRole('member')
-      setStatus('active')
-      setStageName('')
-      setLevel('')
-      setPaymentPercentage(100)
-      setMembershipSince('')
-      setLeaveUntil('')
-      setSelectedInstruments([])
-    }
-  }, [member])
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -112,10 +90,6 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
   }, [instruments, selectedInstruments, instrumentSearch])
 
   useEffect(() => {
-    setHighlightedIndex(0)
-  }, [instrumentSearch, filteredInstruments.length])
-
-  useEffect(() => {
     const handleClickOutside = (e) => {
       if (instrumentDropdownRef.current && !instrumentDropdownRef.current.contains(e.target)) {
         setInstrumentDropdownOpen(false)
@@ -129,6 +103,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
     if (!inst || selectedInstruments.some((s) => s.id === inst.id)) return
     setSelectedInstruments((prev) => [...prev, { id: inst.id, name: inst.name, family: inst.family, is_primary: prev.length === 0 }])
     setInstrumentSearch('')
+    setHighlightedIndex(0)
     setInstrumentDropdownOpen(false)
   }
 
@@ -207,7 +182,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
       <div className="member-edit-modal-header">
         <div className="member-edit-modal-header-title">
           <div className="member-edit-modal-header-icon">
-            <HiUser aria-hidden />
+            <IconUser aria-hidden />
           </div>
           <h2 id="member-edit-title">
             {isCreate ? t('membersPage.createMember', 'Crear miembro') : t('membersPage.editMember')}
@@ -215,7 +190,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
         </div>
         {!embedded && (
           <button type="button" className="member-edit-modal-close" onClick={onClose} aria-label={t('common.close')}>
-            <HiX />
+            <IconClose />
           </button>
         )}
       </div>
@@ -226,7 +201,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
 
             <section className="member-edit-modal-section">
               <h3 className="member-edit-modal-section-title">
-                <HiUser className="member-edit-modal-section-icon" aria-hidden />
+                <IconUser className="member-edit-modal-section-icon" aria-hidden />
                 {t('membersPage.sectionPersonal')}
               </h3>
               <div className="member-edit-modal-section-content">
@@ -254,7 +229,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                 <div className="member-edit-modal-field">
                   <label htmlFor="member-email">{t('auth.email')}</label>
                   <div className="member-edit-modal-input-wrap">
-                    <HiMail className="member-edit-modal-field-icon" aria-hidden />
+                    <IconMail className="member-edit-modal-field-icon" aria-hidden />
                     <input
                       id="member-email"
                       type="email"
@@ -267,7 +242,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                 <div className="member-edit-modal-field">
                   <label htmlFor="member-phone">{t('auth.phone')}</label>
                   <div className="member-edit-modal-input-wrap">
-                    <HiPhone className="member-edit-modal-field-icon" aria-hidden />
+                    <IconPhone className="member-edit-modal-field-icon" aria-hidden />
                     <input
                       id="member-phone"
                       type="tel"
@@ -281,14 +256,14 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
 
             <section className="member-edit-modal-section">
               <h3 className="member-edit-modal-section-title">
-                <HiCollection className="member-edit-modal-section-icon" aria-hidden />
+                <IconStack className="member-edit-modal-section-icon" aria-hidden />
                 {t('membersPage.sectionProfile')}
               </h3>
               <div className="member-edit-modal-section-content">
                 <div className="member-edit-modal-field">
                   <label htmlFor="member-stage">{t('membersPage.stageName')}</label>
                   <div className="member-edit-modal-input-wrap">
-                    <HiBadgeCheck className="member-edit-modal-field-icon" aria-hidden />
+                    <IconBadgeCheck className="member-edit-modal-field-icon" aria-hidden />
                     <input
                       id="member-stage"
                       type="text"
@@ -302,7 +277,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                   <div className="member-edit-modal-field">
                     <label htmlFor="member-level">{t('membersPage.level')}</label>
                     <div className="member-edit-modal-input-wrap">
-                      <HiBadgeCheck className="member-edit-modal-field-icon" aria-hidden />
+                      <IconBadgeCheck className="member-edit-modal-field-icon" aria-hidden />
                       <select id="member-level" value={level} onChange={(e) => setLevel(e.target.value)}>
                         <option value="">{t('membersPage.levelPlaceholder')}</option>
                         <option value="amateur">{t('membersPage.levelAmateur')}</option>
@@ -340,7 +315,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                   <div className="member-edit-modal-field">
                     <label htmlFor="member-membership-since">{t('membersPage.membershipSince')}</label>
                     <div className="member-edit-modal-input-wrap member-edit-modal-input-wrap--datepicker">
-                      <HiCalendar className="member-edit-modal-field-icon" aria-hidden />
+                      <IconCalendar className="member-edit-modal-field-icon" aria-hidden />
                       <DatePicker
                         id="member-membership-since"
                         selected={toDate(membershipSince)}
@@ -363,13 +338,14 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
             <div className="member-edit-modal-instruments" ref={instrumentDropdownRef}>
               <div className="member-edit-modal-instruments-add member-edit-modal-instruments-add--search">
                 <div className="member-edit-modal-instrument-search-wrap">
-                  <HiCollection className="member-edit-modal-instrument-search-icon" aria-hidden />
+                  <IconStack className="member-edit-modal-instrument-search-icon" aria-hidden />
                   <input
                     ref={instrumentInputRef}
                     type="text"
                     value={instrumentSearch}
                     onChange={(e) => {
                       setInstrumentSearch(e.target.value)
+                      setHighlightedIndex(0)
                       setInstrumentDropdownOpen(true)
                     }}
                     onFocus={() => setInstrumentDropdownOpen(true)}
@@ -414,7 +390,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                       title={t('membersPage.instrumentsPrimary')}
                       aria-label={t('membersPage.instrumentsPrimary')}
                     >
-                      <HiStar />
+                      <IconStar />
                     </button>
                     <span>{s.name}</span>
                     <button
@@ -423,7 +399,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                       onClick={() => handleRemoveInstrument(s.id)}
                       aria-label={t('common.remove')}
                     >
-                      <HiX />
+                      <IconClose />
                     </button>
                   </span>
                 ))}
@@ -435,7 +411,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
 
             <section className="member-edit-modal-section">
               <h3 className="member-edit-modal-section-title">
-                <HiShieldCheck className="member-edit-modal-section-icon" aria-hidden />
+                <IconShield className="member-edit-modal-section-icon" aria-hidden />
                 {t('membersPage.sectionRole')}
               </h3>
               <div className="member-edit-modal-section-content">
@@ -443,18 +419,20 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                   <div className="member-edit-modal-field">
                     <label htmlFor="member-role">{t('membersPage.role')}</label>
                     <div className="member-edit-modal-input-wrap">
-                      <HiShieldCheck className="member-edit-modal-field-icon" aria-hidden />
+                      <IconShield className="member-edit-modal-field-icon" aria-hidden />
                       <select id="member-role" value={role} onChange={(e) => setRole(e.target.value)}>
                         <option value="member">{t('membersPage.roleMember')}</option>
+                        <option value="treasurer">{t('membersPage.roleTreasurer')}</option>
                         <option value="admin">{t('membersPage.roleAdmin')}</option>
                         {!isCreate && <option value="owner">{t('membersPage.roleOwner')}</option>}
                       </select>
                     </div>
+                    <span className="member-edit-modal-role-hint">{t(`membersPage.roleHint.${role}`)}</span>
                   </div>
                   <div className="member-edit-modal-field">
                     <label htmlFor="member-status">{t('membersPage.status')}</label>
                     <div className="member-edit-modal-input-wrap">
-                      <HiStatusOnline className="member-edit-modal-field-icon" aria-hidden />
+                      <IconPulse className="member-edit-modal-field-icon" aria-hidden />
                       <select id="member-status" value={status} onChange={(e) => setStatus(e.target.value)}>
                         <option value="active">{t('membersPage.statusActive')}</option>
                         <option value="inactive">{t('membersPage.statusInactive')}</option>
@@ -468,7 +446,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                   <div className="member-edit-modal-field">
                     <label htmlFor="member-leave">{t('membersPage.leaveUntilLabel')}</label>
                     <div className="member-edit-modal-input-wrap member-edit-modal-input-wrap--datepicker">
-                      <HiCalendar className="member-edit-modal-field-icon" aria-hidden />
+                      <IconCalendar className="member-edit-modal-field-icon" aria-hidden />
                       <DatePicker
                         id="member-leave"
                         selected={toDate(leaveUntil)}
@@ -491,7 +469,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
                   <div className="member-edit-modal-field member-edit-modal-field--readonly">
                     <label>{t('membersPage.platformJoinedAt')}</label>
                     <div className="member-edit-modal-input-wrap member-edit-modal-input-wrap--readonly">
-                      <HiCalendar className="member-edit-modal-field-icon" aria-hidden />
+                      <IconCalendar className="member-edit-modal-field-icon" aria-hidden />
                       <span className="member-edit-modal-readonly">
                         {new Date(member.joined_at).toLocaleDateString(undefined, {
                           day: 'numeric',
@@ -522,7 +500,7 @@ export default function MemberEditModal({ member, onClose, onSave, onCreate, loa
     return modalContent
   }
   return (
-    <div className="member-edit-modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="member-edit-title">
+    <div ref={dialogRef} className="member-edit-modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="member-edit-title">
       {modalContent}
     </div>
   )

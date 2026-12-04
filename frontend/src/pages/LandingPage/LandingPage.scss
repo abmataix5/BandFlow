@@ -1,0 +1,875 @@
+// FlowBand — Portada pública
+// Página oscura: negro azulado de escenario con el verde menta como único acento.
+@use '../../styles/admin-vars' as v;
+
+$surface: #121c21;
+$surface-2: #18252b;
+$line: rgba(255, 255, 255, 0.09);
+$text: #f3f6f5;
+$text-muted: #a9b6b9; // 8.6:1 sobre el fondo
+$mint: v.$admin-highlight;
+
+.landing {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: v.$admin-ink;
+  color: $text;
+  overflow-x: clip;
+
+  :focus-visible {
+    outline-color: $mint;
+  }
+
+  em {
+    color: $mint;
+    font-style: inherit;
+  }
+}
+
+.landing-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2rem);
+}
+
+.landing-skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: v.$admin-radius-sm;
+  background: $mint;
+  color: v.$admin-ink;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:focus {
+    top: 1rem;
+  }
+}
+
+// ─── Botones ───────────────────────────────────────────────────────────────
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: v.$admin-radius-sm;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background v.$admin-transition,
+    border-color v.$admin-transition,
+    box-shadow v.$admin-transition,
+    transform v.$admin-transition;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &--primary {
+    background: $mint;
+    color: v.$admin-ink;
+    box-shadow: 0 10px 28px rgba(95, 227, 176, 0.22);
+
+    &:hover {
+      background: #7aebc0;
+      box-shadow: 0 12px 32px rgba(95, 227, 176, 0.32);
+    }
+  }
+
+  &--ghost {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: $text;
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  &--sm {
+    min-height: 2.625rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    box-shadow: none;
+  }
+}
+
+// ─── Navegación ────────────────────────────────────────────────────────────
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid $line;
+  background: rgba(12, 20, 24, 0.86);
+  backdrop-filter: blur(12px);
+}
+
+.landing-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 4rem;
+}
+
+.landing-nav-logo {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.landing-nav-links {
+  display: none;
+  gap: 1.5rem;
+  margin-left: 1rem;
+
+  @media (min-width: v.$bp-lg) {
+    display: flex;
+  }
+
+  a {
+    color: $text-muted;
+    font-size: 0.925rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color v.$admin-transition;
+
+    &:hover {
+      color: $text;
+    }
+  }
+}
+
+.landing-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+
+  .language-selector-btn {
+    border-color: $line;
+    background: transparent;
+    color: $text-muted;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: $text;
+    }
+  }
+
+  // En móvil la cabecera se queda con lo esencial: logo, entrar y crear.
+  @media (max-width: v.$bp-sm) {
+    gap: 0.35rem;
+
+    .language-selector,
+    .landing-btn {
+      display: none;
+    }
+  }
+}
+
+.landing-nav-login {
+  padding: 0.55rem 0.75rem;
+  border-radius: v.$admin-radius-sm;
+  color: $text;
+  font-size: 0.925rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background v.$admin-transition;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  @media (max-width: v.$bp-sm) {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+}
+
+// ─── Tipografía compartida ─────────────────────────────────────────────────
+.landing-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  color: $text-muted;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+// Tres líneas de pentagrama en miniatura.
+.landing-eyebrow-mark {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 0.7rem;
+  background: repeating-linear-gradient(180deg, $mint 0 2px, transparent 2px 4.5px);
+  transform: skewX(-18deg);
+}
+
+.landing-title {
+  margin: 0 0 2rem;
+  font-family: v.$admin-font-display;
+  font-size: clamp(2.1rem, 5.4vw, 3.6rem);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.landing-section {
+  padding: clamp(3.5rem, 8vw, 6rem) 0;
+
+  &--band {
+    border-block: 1px solid $line;
+    background: #0a1114;
+  }
+
+  &--tight {
+    padding-top: 0;
+  }
+}
+
+// ─── Portada ───────────────────────────────────────────────────────────────
+.landing-hero {
+  position: relative;
+  padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(3rem, 7vw, 5.5rem);
+  background:
+    radial-gradient(60% 70% at 100% 0%, rgba(23, 56, 92, 0.6) 0%, transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgba(14, 122, 90, 0.32) 0%, transparent 70%);
+}
+
+.landing-hero-inner {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+
+  @media (min-width: v.$bp-lg) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 2rem;
+  }
+}
+
+.landing-hero-title {
+  margin: 0 0 1.5rem;
+  font-family: v.$admin-font-display;
+  font-size: clamp(3.1rem, 10.5vw, 6.4rem);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+}
+
+.landing-hero-lead {
+  max-width: 34rem;
+  margin: 0 0 2rem;
+  color: $text-muted;
+  font-size: clamp(1.02rem, 2vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.landing-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+}
+
+.landing-hero-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: $text;
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  svg {
+    color: $mint;
+    font-size: 1.05rem;
+  }
+}
+
+// ─── Maqueta del panel ─────────────────────────────────────────────────────
+.landing-mockup {
+  position: relative;
+  width: min(100%, 340px);
+  margin: 0 auto;
+  padding: 1.5rem 0;
+}
+
+.landing-mockup-plate {
+  position: absolute;
+  inset: 0 -1.75rem 0 1.75rem;
+  border-radius: 1.5rem;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0 14px, transparent 14px 34px),
+    linear-gradient(160deg, #2fcf95 0%, #0e7a5a 100%);
+  transform: skewX(-9deg);
+
+  @media (max-width: v.$bp-sm) {
+    inset: 0 -0.5rem 0 0.75rem;
+  }
+}
+
+.landing-mockup-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  border: 5px solid #24343b;
+  border-radius: 1.75rem;
+  background: v.$admin-ink;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  transform: rotate(4deg);
+}
+
+.landing-mockup-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.25rem 0;
+
+  > span {
+    font-family: v.$admin-font-display;
+    font-size: 1.5rem;
+    font-style: italic;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .fb-logo-word {
+    display: none;
+  }
+}
+
+.landing-mockup-event {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.1) 0 12px, transparent 12px 30px),
+    linear-gradient(160deg, #5fe3b0 0%, #1fb884 100%);
+  color: v.$admin-ink;
+
+  strong {
+    font-family: v.$admin-font-display;
+    font-size: 1.7rem;
+    font-style: italic;
+    font-weight: 800;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+}
+
+.landing-mockup-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.landing-mockup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+
+  span {
+    padding: 0.2rem 0.55rem;
+    border-radius: v.$admin-radius-pill;
+    background: rgba(12, 20, 24, 0.14);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+}
+
+.landing-mockup-cta {
+  margin-top: 0.2rem;
+  padding: 0.6rem;
+  border-radius: 0.6rem;
+  background: v.$admin-ink;
+  color: $text;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.landing-mockup-row {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid $line;
+  border-radius: 1rem;
+  background: $surface;
+
+  strong {
+    font-family: v.$admin-font-display;
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  > div:first-child span {
+    margin-left: 0.3rem;
+    color: $text-muted;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  &--split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.landing-mockup-muted {
+  color: $text-muted;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.landing-mockup-dots {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+
+  i {
+    flex: 1;
+    height: 1.35rem;
+    border-radius: 0.35rem;
+    background: $surface-2;
+
+    &.is-on {
+      background: $mint;
+    }
+  }
+}
+
+// ─── Cinta ─────────────────────────────────────────────────────────────────
+.landing-ticker {
+  position: relative;
+  z-index: 1;
+  margin: 0 -2rem;
+  overflow: hidden;
+  background: $mint;
+  color: v.$admin-ink;
+  transform: rotate(-1.2deg);
+}
+
+.landing-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: landing-ticker 38s linear infinite;
+}
+
+.landing-ticker-group {
+  display: flex;
+  flex-shrink: 0;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 0;
+    font-family: v.$admin-font-display;
+    font-size: 1.35rem;
+    font-style: italic;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    &::after {
+      content: '';
+      width: 1.1rem;
+      height: 0.7rem;
+      margin: 0 2rem;
+      background: v.$admin-ink;
+      transform: skewX(-18deg);
+    }
+  }
+}
+
+@keyframes landing-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+// ─── Lo esencial: tres tarjetas con demostración ───────────────────────────
+.landing-core {
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: v.$bp-lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.landing-core-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem;
+  border: 1px solid $line;
+  border-radius: v.$admin-radius;
+  background: $surface;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-family: v.$admin-font-display;
+    font-size: 1.65rem;
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0 0 1.5rem;
+    color: $text-muted;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
+.landing-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid $line;
+    border-radius: 0.7rem;
+    background: $surface-2;
+  }
+
+  li.is-on {
+    border-color: rgba(95, 227, 176, 0.4);
+  }
+
+  strong {
+    font-family: v.$admin-font-display;
+    font-size: 1.1rem;
+    font-style: italic;
+    font-weight: 800;
+  }
+}
+
+.landing-demo-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background: rgba(95, 227, 176, 0.12);
+  color: $mint;
+}
+
+.landing-demo-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.landing-demo-number {
+  color: $mint;
+  font-family: v.$admin-font-mono;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.landing-demo-tag {
+  color: $text-muted;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.landing-demo-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.4rem;
+
+  .is-on & {
+    border-color: $mint;
+    background: $mint;
+    color: v.$admin-ink;
+  }
+}
+
+.landing-demo .landing-demo-total {
+  justify-content: space-between;
+  background: v.$admin-ink;
+  color: $text-muted;
+  font-weight: 600;
+
+  strong {
+    color: $text;
+  }
+}
+
+.landing-demo--bars li {
+  .landing-demo-name {
+    flex: 0 0 6.2rem;
+  }
+}
+
+.landing-demo-meter {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: v.$admin-radius-pill;
+  background: v.$admin-ink;
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: $mint;
+  }
+}
+
+// ─── Rejilla de funciones ──────────────────────────────────────────────────
+.landing-features {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: v.$bp-sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: v.$bp-lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.landing-feature {
+  padding: 1.3rem;
+  border: 1px solid $line;
+  border-radius: v.$admin-radius;
+  background: $surface;
+  transition: border-color v.$admin-transition, transform v.$admin-transition;
+
+  &:hover {
+    border-color: rgba(95, 227, 176, 0.35);
+    transform: translateY(-2px);
+  }
+
+  h3 {
+    margin: 0 0 0.4rem;
+    font-family: v.$admin-font-display;
+    font-size: 1.3rem;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    font-size: 0.925rem;
+    line-height: 1.5;
+  }
+}
+
+.landing-feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 1rem;
+  border-radius: 0.7rem;
+  background: rgba(95, 227, 176, 0.12);
+  color: $mint;
+  font-size: 1.25rem;
+}
+
+// ─── Pasos ─────────────────────────────────────────────────────────────────
+.landing-steps {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: v.$bp-lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.landing-step {
+  position: relative;
+  overflow: hidden;
+  padding: 1.4rem;
+  border: 1px solid $line;
+  border-radius: v.$admin-radius;
+  background: $surface;
+
+  h3 {
+    position: relative;
+    margin: 0.35rem 0 0.5rem;
+    font-family: v.$admin-font-display;
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  p {
+    position: relative;
+    max-width: 22rem;
+    margin: 0;
+    color: $text-muted;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
+.landing-step-number {
+  position: absolute;
+  top: -1.4rem;
+  right: 0.4rem;
+  color: rgba(95, 227, 176, 0.13);
+  font-family: v.$admin-font-display;
+  font-size: 7.5rem;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.landing-step-label {
+  position: relative;
+  color: $mint;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+// ─── Cierre ────────────────────────────────────────────────────────────────
+.landing-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(2.5rem, 7vw, 4.5rem) clamp(1.25rem, 5vw, 3rem);
+  border: 1px solid rgba(95, 227, 176, 0.22);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(70% 120% at 50% 120%, rgba(14, 122, 90, 0.55) 0%, transparent 70%),
+    $surface;
+  text-align: center;
+
+  .landing-title {
+    margin-bottom: 1rem;
+  }
+
+  p {
+    max-width: 32rem;
+    margin: 0 0 2rem;
+    color: $text-muted;
+    font-size: 1.05rem;
+  }
+
+  .landing-hero-actions {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+.landing-final-icon {
+  margin-bottom: 1.25rem;
+  color: $mint;
+  font-size: 2.5rem;
+}
+
+// ─── Pie ───────────────────────────────────────────────────────────────────
+.landing-footer {
+  padding: 2.5rem 0 2rem;
+  border-top: 1px solid $line;
+  background: #0a1114;
+  color: $text-muted;
+  font-size: 0.9rem;
+
+  p {
+    max-width: 22rem;
+    margin: 0.85rem 0 0;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  a {
+    color: $text;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: $mint;
+    }
+  }
+}
+
+.landing-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.landing-footer-legal {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid $line;
+  font-size: 0.8rem;
+}

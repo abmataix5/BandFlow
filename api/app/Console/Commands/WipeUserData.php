@@ -16,6 +16,7 @@ class WipeUserData extends Command
     {
         if (! $this->option('force') && ! $this->confirm('¿Borrar TODOS los usuarios y asociaciones? Esta acción no se puede deshacer.')) {
             $this->info('Operación cancelada.');
+
             return 0;
         }
 

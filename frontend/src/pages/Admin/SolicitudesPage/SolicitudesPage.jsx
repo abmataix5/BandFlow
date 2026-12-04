@@ -1,139 +1,168 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { IconCheck, IconClipboard, IconClose } from '../../../components/icons'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
+import { useFlashMessage, useQuery } from '../../../hooks'
 import {
   fetchJoinRequests,
   acceptJoinRequest,
   rejectJoinRequest,
 } from '../../../services/associations/associationService'
+import { getIntlLocale } from '../../../utils/date'
+import { getInitials } from '../../../utils/text'
 import './SolicitudesPage.scss'
 
 const TABS = { pending: 'pending', history: 'history' }
+const NO_REQUESTS = []
+
+const STATUS_BADGES = {
+  accepted: 'fb-badge--success',
+  rejected: 'fb-badge--danger',
+  pending: 'fb-badge--warning',
+}
 
 export default function SolicitudesPage() {
+  const { t, i18n } = useTranslation()
   const { currentAssociation } = useAssociation()
   const { token } = useAuth()
   const [tab, setTab] = useState(TABS.pending)
-  const [requests, setRequests] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [busyId, setBusyId] = useState(null)
+  const [successMsg, notifySuccess] = useFlashMessage()
 
-  const loadRequests = () => {
-    if (!currentAssociation || !token) return
-    setLoading(true)
-    setError('')
-    fetchJoinRequests(token, currentAssociation.slug, tab === TABS.history ? 'all' : 'pending')
-      .then(setRequests)
-      .catch((err) => {
-        setError(err.message)
-        setRequests([])
-      })
-      .finally(() => setLoading(false))
-  }
+  const slug = currentAssociation?.slug ?? null
+  const scope = tab === TABS.history ? 'all' : 'pending'
 
-  useEffect(loadRequests, [currentAssociation?.id, currentAssociation?.slug, token, tab])
+  const query = useQuery(
+    slug && token ? `${slug}:${scope}` : null,
+    (signal) => fetchJoinRequests(token, slug, scope, { signal }),
+    NO_REQUESTS,
+  )
 
-  const handleAccept = async (requestId) => {
-    if (!token || !currentAssociation) return
-    setError('')
+  // Mientras se cambia de pestaña no se muestran filas de la otra.
+  const requests = query.loading
+    ? NO_REQUESTS
+    : query.data.filter((request) => (tab === TABS.pending ? request.status === 'pending' : request.status !== 'pending'))
+
+  const resolve = async (request, action) => {
+    if (!token || !slug) return
+    setActionError('')
+    setBusyId(request.id)
     try {
-      await acceptJoinRequest(token, currentAssociation.slug, requestId)
-      setRequests((prev) => prev.filter((r) => r.id !== requestId))
+      if (action === 'accept') {
+        await acceptJoinRequest(token, slug, request.id)
+        notifySuccess(t('requestsPage.acceptedMsg', { name: request.user?.name }))
+      } else {
+        await rejectJoinRequest(token, slug, request.id)
+        notifySuccess(t('requestsPage.rejectedMsg'))
+      }
+      query.reload()
     } catch (err) {
-      setError(err.message)
+      setActionError(err.message)
+    } finally {
+      setBusyId(null)
     }
   }
 
-  const handleReject = async (requestId) => {
-    if (!token || !currentAssociation) return
-    setError('')
-    try {
-      await rejectJoinRequest(token, currentAssociation.slug, requestId)
-      setRequests((prev) => prev.filter((r) => r.id !== requestId))
-    } catch (err) {
-      setError(err.message)
-    }
+  const formatDate = (isoDate) => {
+    const date = new Date(isoDate)
+    if (Number.isNaN(date.getTime())) return ''
+    return date.toLocaleDateString(getIntlLocale(i18n.language), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
   }
 
-  const pendingRequests = requests.filter((r) => r.status === 'pending')
-  const historyRequests = requests.filter((r) => r.status !== 'pending')
-  const displayRequests = tab === TABS.pending ? pendingRequests : historyRequests
-
-  const formatDate = (str) => {
-    try {
-      const d = new Date(str)
-      return d.toLocaleDateString('es-ES', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    } catch {
-      return str
-    }
-  }
+  const error = actionError || query.error
+  const isPendingTab = tab === TABS.pending
 
   return (
     <div className="solicitudes-page">
-      <div className="solicitudes-tabs">
-        <button
-          type="button"
-          className={`solicitudes-tab ${tab === TABS.pending ? 'solicitudes-tab--active' : ''}`}
-          onClick={() => setTab(TABS.pending)}
-        >
-          Pendientes {pendingRequests.length > 0 && (
-            <span className="solicitudes-badge">{pendingRequests.length}</span>
-          )}
-        </button>
-        <button
-          type="button"
-          className={`solicitudes-tab ${tab === TABS.history ? 'solicitudes-tab--active' : ''}`}
-          onClick={() => setTab(TABS.history)}
-        >
-          Historial
-        </button>
+      <div className="solicitudes-tabs" role="tablist">
+        {[
+          [TABS.pending, t('requestsPage.tabPending')],
+          [TABS.history, t('requestsPage.tabHistory')],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`solicitudes-tab ${tab === key ? 'solicitudes-tab--active' : ''}`}
+            onClick={() => setTab(key)}
+          >
+            {label}
+            {key === TABS.pending && isPendingTab && requests.length > 0 && (
+              <span className="solicitudes-badge">{requests.length}</span>
+            )}
+          </button>
+        ))}
       </div>
 
-      {error && <div className="solicitudes-error">{error}</div>}
+      {successMsg && (
+        <div className="solicitudes-alert solicitudes-alert--success" role="status">
+          {successMsg}
+        </div>
+      )}
+      {error && (
+        <div className="solicitudes-alert solicitudes-alert--error" role="alert">
+          {error}
+        </div>
+      )}
 
-      {loading ? (
-        <p className="solicitudes-muted">Cargando...</p>
-      ) : displayRequests.length === 0 ? (
-        <p className="solicitudes-muted">
-          {tab === TABS.pending ? 'No hay solicitudes pendientes de revisar.' : 'No hay solicitudes en el historial.'}
-        </p>
+      {query.loading ? (
+        <p className="solicitudes-muted">{t('common.loading')}</p>
+      ) : requests.length === 0 ? (
+        <div className="solicitudes-empty">
+          <span className="solicitudes-empty-icon" aria-hidden>
+            <IconClipboard />
+          </span>
+          <h2>{t(isPendingTab ? 'requestsPage.emptyPendingTitle' : 'requestsPage.emptyHistoryTitle')}</h2>
+          <p>{t(isPendingTab ? 'requestsPage.emptyPendingDesc' : 'requestsPage.emptyHistoryDesc')}</p>
+        </div>
       ) : (
         <ul className="solicitudes-list">
-          {displayRequests.map((req) => (
-            <li key={req.id} className={`solicitudes-item solicitudes-item--${req.status}`}>
+          {requests.map((request) => (
+            <li key={request.id} className="solicitudes-item">
+              <span className="solicitudes-avatar" aria-hidden>
+                {getInitials(request.user?.name) || '?'}
+              </span>
               <div className="solicitudes-item-info">
-                <strong>{req.user?.name}</strong>
-                <span>{req.user?.email}</span>
-                <span className="solicitudes-item-date">{formatDate(req.created_at)}</span>
-                {req.status !== 'pending' && (
-                  <span className={`solicitudes-status solicitudes-status--${req.status}`}>
-                    {req.status === 'accepted' ? 'Aceptada' : 'Rechazada'}
-                  </span>
-                )}
+                <strong>{request.user?.name}</strong>
+                <span>{request.user?.email}</span>
+                <span className="solicitudes-item-date">
+                  {t('requestsPage.requestedOn', { date: formatDate(request.created_at) })}
+                </span>
               </div>
-              {req.status === 'pending' && (
+              {request.status === 'pending' ? (
                 <div className="solicitudes-item-actions">
                   <button
                     type="button"
-                    className="solicitudes-btn solicitudes-btn--accept"
-                    onClick={() => handleAccept(req.id)}
+                    className="fb-btn fb-btn--secondary fb-btn--sm"
+                    disabled={busyId === request.id}
+                    onClick={() => resolve(request, 'reject')}
                   >
-                    Aceptar
+                    <IconClose />
+                    {t('requestsPage.reject')}
                   </button>
                   <button
                     type="button"
-                    className="solicitudes-btn solicitudes-btn--reject"
-                    onClick={() => handleReject(req.id)}
+                    className="fb-btn fb-btn--primary fb-btn--sm"
+                    disabled={busyId === request.id}
+                    onClick={() => resolve(request, 'accept')}
                   >
-                    Rechazar
+                    <IconCheck />
+                    {t('requestsPage.accept')}
                   </button>
                 </div>
+              ) : (
+                <span className={`fb-badge ${STATUS_BADGES[request.status] || ''}`}>
+                  {t(`requestsPage.${request.status}`)}
+                </span>
               )}
             </li>
           ))}

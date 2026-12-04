@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HiTag, HiX } from 'react-icons/hi'
+import { IconClose, IconTag } from '../icons'
 import './InventoryCategoryModal.scss'
 
 const EMOJI_OPTIONS = ['📦', '🪑', '🎵', '🎸', '📋', '🔧', '💡', '🎤', '🎹', '🥁', '🎺', '🎻', '📚', '🏫', '🎒']
@@ -9,15 +9,12 @@ const EMPTY_FORM = { name: '', icon: '', description: '' }
 
 export default function InventoryCategoryModal({ category, parent, onClose, onSave, loading, error }) {
   const { t } = useTranslation()
-  const [form, setForm] = useState(EMPTY_FORM)
-
-  useEffect(() => {
-    if (category) {
-      setForm({ name: category.name || '', icon: category.icon || '', description: category.description || '' })
-    } else {
-      setForm(EMPTY_FORM)
-    }
-  }, [category])
+  // El modal se monta al abrirse: el formulario parte de la categoría recibida.
+  const [form, setForm] = useState(() =>
+    category
+      ? { name: category.name || '', icon: category.icon || '', description: category.description || '' }
+      : EMPTY_FORM,
+  )
 
   const set = (field, value) => setForm((prev) => ({ ...prev, [field]: value }))
 
@@ -42,13 +39,13 @@ export default function InventoryCategoryModal({ category, parent, onClose, onSa
               {form.icon ? (
                 <span className="invcm-header-emoji" aria-hidden>{form.icon}</span>
               ) : (
-                <HiTag aria-hidden />
+                <IconTag aria-hidden />
               )}
             </div>
             <h2 className="invcm-title">{title}</h2>
           </div>
           <button type="button" className="invcm-close" onClick={onClose} aria-label={t('common.close')}>
-            <HiX />
+            <IconClose />
           </button>
         </div>
 

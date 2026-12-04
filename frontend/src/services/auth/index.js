@@ -1,1 +1,1 @@
-export { login, register, logout, resetPassword } from './authService'
+export { login, register, logout, fetchCurrentUser, requestPasswordReset, resetPassword } from './authService'

@@ -26,9 +26,11 @@ class DatabaseSeeder extends Seeder
                 'last_name'       => '',
                 'phone'           => null,
                 'password'        => Hash::make('password'),
-                'is_super_admin'  => true,
             ]
         );
+
+        // is_super_admin no es asignable en masa: se establece explícitamente.
+        $admin->forceFill(['is_super_admin' => true])->save();
 
         // Asociación de ejemplo para el admin
         $association = Association::firstOrCreate(

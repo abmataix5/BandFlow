@@ -31,6 +31,6 @@ class InventoryItemFile extends Model
 
     public function getUrlAttribute(): string
     {
-        return '/storage/' . $this->path;
+        return '/storage/'.$this->path;
     }
 }

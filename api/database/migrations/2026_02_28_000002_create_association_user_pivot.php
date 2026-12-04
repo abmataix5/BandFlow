@@ -11,15 +11,15 @@ return new class extends Migration
     {
         if (! Schema::hasTable('association_user')) {
             Schema::create('association_user', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('association_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('role', 20)->default('member'); // owner, admin, member, treasurer, director
-            $table->string('status', 20)->default('active'); // active, invited, suspended
-            $table->timestamp('joined_at')->nullable();
-            $table->timestamps();
+                $table->id();
+                $table->foreignId('association_id')->constrained()->cascadeOnDelete();
+                $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+                $table->string('role', 20)->default('member'); // owner, admin, member, treasurer, director
+                $table->string('status', 20)->default('active'); // active, invited, suspended
+                $table->timestamp('joined_at')->nullable();
+                $table->timestamps();
 
-            $table->unique(['association_id', 'user_id']);
+                $table->unique(['association_id', 'user_id']);
             });
         }
 
@@ -27,22 +27,22 @@ return new class extends Migration
         if (DB::table('association_user')->count() === 0) {
             $processed = [];
             foreach (DB::table('members')->orderBy('association_id')->orderBy('joined_at')->orderBy('created_at')->get() as $member) {
-            $key = $member->association_id . '-' . $member->user_id;
-            if (isset($processed[$member->association_id])) {
-                $role = $member->role;
-            } else {
-                $processed[$member->association_id] = true;
-                $role = ($member->role === 'admin') ? 'owner' : $member->role;
-            }
-            DB::table('association_user')->insert([
-                'association_id' => $member->association_id,
-                'user_id'        => $member->user_id,
-                'role'           => $role,
-                'status'         => $member->status ?? 'active',
-                'joined_at'      => $member->joined_at,
-                'created_at'     => $member->created_at,
-                'updated_at'     => $member->updated_at,
-            ]);
+                $key = $member->association_id.'-'.$member->user_id;
+                if (isset($processed[$member->association_id])) {
+                    $role = $member->role;
+                } else {
+                    $processed[$member->association_id] = true;
+                    $role = ($member->role === 'admin') ? 'owner' : $member->role;
+                }
+                DB::table('association_user')->insert([
+                    'association_id' => $member->association_id,
+                    'user_id'        => $member->user_id,
+                    'role'           => $role,
+                    'status'         => $member->status ?? 'active',
+                    'joined_at'      => $member->joined_at,
+                    'created_at'     => $member->created_at,
+                    'updated_at'     => $member->updated_at,
+                ]);
             }
         }
 

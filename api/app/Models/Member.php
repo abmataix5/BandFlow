@@ -10,11 +10,15 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 class Member extends Model
 {
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_INACTIVE = 'inactive';
+
     public const STATUS_ON_LEAVE = 'on_leave';
 
     public const LEVEL_AMATEUR = 'amateur';
+
     public const LEVEL_AMATEUR_PLUS = 'amateur_plus';
+
     public const LEVEL_PROFESIONAL = 'profesional';
 
     protected $fillable = [
@@ -95,7 +99,7 @@ class Member extends Model
     public function events(): BelongsToMany
     {
         return $this->belongsToMany(Event::class, 'event_member')
-            ->withPivot('estado', 'notas')
+            ->withPivot('estado', 'notas', 'asistio', 'conductor', 'motivo', 'respondido_at', 'auto_confirmado')
             ->withTimestamps();
     }
 }

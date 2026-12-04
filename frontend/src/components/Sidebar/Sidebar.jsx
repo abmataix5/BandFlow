@@ -1,133 +1,208 @@
-import { useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import { NavLink, Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
-  HiUserGroup,
-  HiCalendar,
-  HiCurrencyDollar,
-  HiCube,
-  HiCog,
-  HiClipboardList,
-  HiChevronDown,
-  HiMusicNote,
-  HiLocationMarker,
-  HiTag,
-} from 'react-icons/hi'
+  IconBox,
+  IconCheck,
+  IconChevronDown,
+  IconClipboard,
+  IconCash,
+  IconDocument,
+  IconEuro,
+  IconHome,
+  IconLogout,
+  IconParade,
+  IconPulse,
+  IconScore,
+  IconSettings,
+  IconTag,
+  IconTrumpet,
+  IconUsers,
+} from '../icons'
+import Logo from '../Logo'
+import { useAuth } from '../../contexts/AuthContext'
 import { useAssociation } from '../../contexts/AssociationContext'
 import { getStorageUrl } from '../../utils/storageUrl'
+import { getInitials } from '../../utils/text'
+import { canHandleTreasury, canManage, roleLabelKey } from '../../utils/roles'
 import './Sidebar.scss'
 
-const menuPaths = [
-  { path: '/admin/miembros', labelKey: 'nav.members', icon: HiUserGroup },
+// `access`: 'manage' (propietario y admin) o 'treasury' (además, tesorero).
+const NAV_SECTIONS = [
+  {
+    labelKey: 'nav.groupBand',
+    access: 'manage',
+    items: [
+      { path: '/admin', end: true, labelKey: 'nav.home', icon: IconHome },
+      { path: '/admin/miembros', labelKey: 'nav.members', icon: IconUsers },
+      { path: '/admin/solicitudes', labelKey: 'nav.requests', icon: IconClipboard },
+    ],
+  },
   {
     labelKey: 'nav.events',
-    icon: HiCalendar,
-    groupKey: 'events',
-    children: [
-      { path: '/admin/eventos/calle', labelKey: 'nav.eventsCalle', icon: HiLocationMarker },
-      { path: '/admin/eventos/conciertos-ensayos', labelKey: 'nav.eventsConciertosEnsayos', icon: HiMusicNote },
+    access: 'manage',
+    items: [
+      { path: '/admin/eventos/calle', labelKey: 'nav.eventsCalle', icon: IconParade },
+      { path: '/admin/eventos/conciertos-ensayos', labelKey: 'nav.eventsConciertosEnsayos', icon: IconScore },
     ],
   },
-  { path: '/admin/solicitudes', labelKey: 'nav.requests', icon: HiClipboardList },
-  { path: '/admin/cuentas', labelKey: 'nav.finances', icon: HiCurrencyDollar },
   {
     labelKey: 'nav.inventory',
-    icon: HiCube,
-    groupKey: 'inventory',
-    children: [
-      { path: '/admin/inventario/instrumentos', labelKey: 'nav.inventoryInstruments', icon: HiMusicNote },
-      { path: '/admin/inventario/categorias', labelKey: 'nav.inventoryCategories', icon: HiTag },
+    access: 'manage',
+    items: [
+      { path: '/admin/inventario/instrumentos', labelKey: 'nav.inventoryInstruments', icon: IconTrumpet },
+      { path: '/admin/inventario/categorias', labelKey: 'nav.inventoryCategories', icon: IconTag },
     ],
   },
-  { path: '/admin/configuracion', labelKey: 'nav.settings', icon: HiCog },
+  {
+    labelKey: 'nav.groupTreasury',
+    access: 'treasury',
+    items: [
+      { path: '/admin/finanzas', end: true, labelKey: 'nav.treasurySummary', icon: IconPulse },
+      { path: '/admin/finanzas/cobros', labelKey: 'nav.collections', icon: IconEuro },
+      { path: '/admin/finanzas/pagas', labelKey: 'nav.payouts', icon: IconCash },
+      { path: '/admin/finanzas/movimientos', labelKey: 'nav.movements', icon: IconDocument },
+    ],
+  },
+  {
+    labelKey: 'nav.groupManage',
+    access: 'manage',
+    items: [
+      { path: '/admin/configuracion', labelKey: 'nav.settings', icon: IconSettings },
+    ],
+  },
 ]
+
+function AssociationAvatar({ association, size = 'md' }) {
+  const logoUrl = getStorageUrl(association?.logo)
+
+  return (
+    <span className={`sidebar-avatar sidebar-avatar--${size}`} aria-hidden>
+      {logoUrl ? <img src={logoUrl} alt="" /> : getInitials(association?.name) || <IconBox />}
+    </span>
+  )
+}
 
 export default function Sidebar({ isOpen = false, onClose }) {
   const { t } = useTranslation()
-  const { currentAssociation } = useAssociation()
-  const location = useLocation()
-  const [openGroups, setOpenGroups] = useState(() => {
-    const initial = {}
-    menuPaths.forEach((item) => {
-      if (item.groupKey) {
-        initial[item.groupKey] = item.children.some(
-          (c) => location.pathname === c.path || location.pathname.startsWith(c.path + '/')
-        )
-      }
-    })
-    return initial
-  })
+  const { user, logout } = useAuth()
+  const { currentAssociation, adminAssociations, setCurrentAssociation } = useAssociation()
+  const navigate = useNavigate()
+  const [switcherOpen, setSwitcherOpen] = useState(false)
+  const switcherRef = useRef(null)
 
-  const toggleGroup = (groupKey) =>
-    setOpenGroups((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }))
+  const canSwitch = adminAssociations.length > 1
 
-  const logoUrl = currentAssociation?.logo ? getStorageUrl(currentAssociation.logo) : null
+  useEffect(() => {
+    if (!switcherOpen) return undefined
+
+    const handlePointer = (event) => {
+      if (!switcherRef.current?.contains(event.target)) setSwitcherOpen(false)
+    }
+    const handleKey = (event) => {
+      if (event.key === 'Escape') setSwitcherOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handlePointer)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointer)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [switcherOpen])
+
+  const handleLogout = () => {
+    logout()
+    navigate('/auth')
+  }
+
+  const selectAssociation = (association) => {
+    setCurrentAssociation(association)
+    setSwitcherOpen(false)
+  }
 
   return (
-    <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`}>
-      <div className="sidebar-header">
-        <NavLink to="/admin" className="sidebar-logo" title="FlowBand">
-          {logoUrl ? (
-            <img src={logoUrl} alt={currentAssociation?.name || 'Logo'} className="sidebar-logo-img" />
-          ) : (
-            <>
-              <span className="sidebar-logo-text sidebar-logo-text--short">FB</span>
-              <span className="sidebar-logo-text sidebar-logo-text--full">FlowBand</span>
-            </>
-          )}
-        </NavLink>
-        {currentAssociation?.name && (
-          <span className="sidebar-association-name">{currentAssociation.name}</span>
+    <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`} aria-label={t('nav.adminPanel')}>
+      <div className="sidebar-brand">
+        <Link to="/admin" onClick={onClose} aria-label="FlowBand">
+          <Logo size={34} tone="light" />
+        </Link>
+      </div>
+
+      <div className="sidebar-association" ref={switcherRef}>
+        <button
+          type="button"
+          className="sidebar-association-btn"
+          onClick={() => canSwitch && setSwitcherOpen((open) => !open)}
+          aria-haspopup={canSwitch ? 'listbox' : undefined}
+          aria-expanded={canSwitch ? switcherOpen : undefined}
+          title={canSwitch ? t('nav.changeAssociation') : undefined}
+          data-static={!canSwitch || undefined}
+        >
+          <AssociationAvatar association={currentAssociation} />
+          <span className="sidebar-association-text">
+            <span className="sidebar-association-name">{currentAssociation?.name}</span>
+            <span className="sidebar-association-role">{t(roleLabelKey(currentAssociation?.role))}</span>
+          </span>
+          {canSwitch && <IconChevronDown className="sidebar-association-chevron" />}
+        </button>
+
+        {switcherOpen && (
+          <ul className="sidebar-association-list" role="listbox" aria-label={t('nav.changeAssociation')}>
+            {adminAssociations.map((association) => {
+              const selected = association.id === currentAssociation?.id
+              return (
+                <li key={association.id} role="option" aria-selected={selected}>
+                  <button type="button" onClick={() => selectAssociation(association)}>
+                    <AssociationAvatar association={association} size="sm" />
+                    <span>{association.name}</span>
+                    {selected && <IconCheck />}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         )}
       </div>
+
       <nav className="sidebar-nav">
-        {menuPaths.map((item) => {
-          if (item.children) {
-            const isOpen = openGroups[item.groupKey] ?? false
-            const isActive = item.children.some(
-              (c) => location.pathname === c.path || location.pathname.startsWith(c.path + '/')
-            )
-            return (
-              <div key={item.labelKey} className="sidebar-group">
-                <button
-                  type="button"
-                  className={`sidebar-group-btn ${isActive ? 'sidebar-group-btn--active' : ''} ${isOpen ? 'sidebar-group-btn--open' : ''}`}
-                  onClick={() => toggleGroup(item.groupKey)}
-                  aria-expanded={isOpen}
-                >
-                  <item.icon className="sidebar-link-icon" />
-                  <span>{t(item.labelKey)}</span>
-                  <HiChevronDown className="sidebar-group-chevron" aria-hidden />
-                </button>
-                <div className={`sidebar-submenu ${isOpen ? 'sidebar-submenu--open' : ''}`}>
-                  {item.children.map((child) => (
-                    <NavLink
-                      key={child.path}
-                      to={child.path}
-                      onClick={onClose}
-                      className={({ isActive: active }) => `sidebar-sublink ${active ? 'sidebar-sublink--active' : ''}`}
-                    >
-                      <child.icon className="sidebar-sublink-icon" />
-                      <span>{t(child.labelKey)}</span>
-                    </NavLink>
-                  ))}
-                </div>
-              </div>
-            )
-          }
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              onClick={onClose}
-              className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link--active' : ''}`}
-            >
-              <item.icon className="sidebar-link-icon" />
-              <span>{t(item.labelKey)}</span>
-            </NavLink>
-          )
-        })}
+        {NAV_SECTIONS.filter((section) => (section.access === 'manage' ? canManage(currentAssociation) : canHandleTreasury(currentAssociation))).map((section) => (
+          <div key={section.labelKey} className="sidebar-section">
+            <h2 className="sidebar-section-title">{t(section.labelKey)}</h2>
+            {section.items.map(({ path, end, labelKey, icon: Icon }) => (
+              <NavLink
+                key={path}
+                to={path}
+                end={end}
+                onClick={onClose}
+                className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link--active' : ''}`}
+              >
+                <Icon className="sidebar-link-icon" />
+                <span>{t(labelKey)}</span>
+              </NavLink>
+            ))}
+          </div>
+        ))}
       </nav>
+
+      <div className="sidebar-user">
+        <span className="sidebar-user-avatar" aria-hidden>
+          {getInitials(user?.name) || '·'}
+        </span>
+        <Link to="/mi-banda" className="sidebar-user-text" onClick={onClose} title={t('myBand.goToMyArea')}>
+          <span className="sidebar-user-name">{user?.name}</span>
+          <span className="sidebar-user-email">{t('myBand.myAreaShort')}</span>
+        </Link>
+        <button
+          type="button"
+          className="sidebar-logout"
+          onClick={handleLogout}
+          aria-label={t('nav.logout')}
+          title={t('nav.logout')}
+        >
+          <IconLogout />
+        </button>
+      </div>
     </aside>
   )
 }

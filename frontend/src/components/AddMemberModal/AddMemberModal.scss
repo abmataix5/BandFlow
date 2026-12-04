@@ -40,9 +40,19 @@
 .add-member-modal-header {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid v.$admin-border;
+}
+
+.add-member-modal-title {
+  margin: 0;
+  font-family: v.$admin-font-display;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .add-member-modal-close {
@@ -111,7 +121,7 @@
   border: none;
   border-radius: v.$admin-radius-sm;
   background: v.$admin-accent;
-  color: white;
+  color: #fff;
   cursor: pointer;
   transition: background 0.15s ease;
 
@@ -214,7 +224,7 @@
   &.is-active {
     background: v.$admin-bg-elevated;
     color: v.$admin-accent;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 2px rgba(12, 20, 24, 0.05);
   }
 
   svg {

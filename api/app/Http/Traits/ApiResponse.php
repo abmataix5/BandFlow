@@ -2,6 +2,7 @@
 
 namespace App\Http\Traits;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
 trait ApiResponse
@@ -25,6 +26,11 @@ trait ApiResponse
         return response()->json($response, $status);
     }
 
+    protected function created(mixed $data = null, string $message = ''): JsonResponse
+    {
+        return $this->success($data, $message, 201);
+    }
+
     protected function error(string $message, int $status = 400, mixed $errors = null): JsonResponse
     {
         $response = [
@@ -39,18 +45,20 @@ trait ApiResponse
         return response()->json($response, $status);
     }
 
-    protected function notFound(string $message = 'Resource not found.'): JsonResponse
+    /**
+     * Metadatos de paginación con el formato que consumen los clientes.
+     *
+     * @return array<string, int|null>
+     */
+    protected function paginationMeta(LengthAwarePaginator $paginator): array
     {
-        return $this->error($message, 404);
-    }
-
-    protected function forbidden(string $message = 'Forbidden.'): JsonResponse
-    {
-        return $this->error($message, 403);
-    }
-
-    protected function created(mixed $data = null, string $message = ''): JsonResponse
-    {
-        return $this->success($data, $message, 201);
+        return [
+            'current_page' => $paginator->currentPage(),
+            'last_page'    => $paginator->lastPage(),
+            'per_page'     => $paginator->perPage(),
+            'total'        => $paginator->total(),
+            'from'         => $paginator->firstItem(),
+            'to'           => $paginator->lastItem(),
+        ];
     }
 }

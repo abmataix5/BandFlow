@@ -38,7 +38,7 @@ export default function JoinPage() {
       await createJoinRequest(token, slug.trim())
       setSuccess(true)
       setTimeout(() => {
-        navigate('/', { state: { message: t('home.joinSuccess') }, replace: true })
+        navigate('/mi-banda', { state: { message: t('home.joinSuccess') }, replace: true })
       }, 2000)
     } catch (err) {
       setError(err.message)

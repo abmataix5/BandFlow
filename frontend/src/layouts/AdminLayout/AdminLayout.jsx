@@ -1,150 +1,99 @@
-import { useState, useEffect } from 'react'
-import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { useState, useEffect, Suspense } from 'react'
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { HiMenu, HiX, HiChevronDown, HiLogout } from 'react-icons/hi'
-import { useAuth } from '../../contexts/AuthContext'
-import { useAssociation } from '../../contexts/AssociationContext'
+import { IconMenu } from '../../components/icons'
 import Sidebar from '../../components/Sidebar'
 import Notifications from '../../components/Notifications'
 import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
+import AppLoader from '../../components/AppLoader'
 import './AdminLayout.scss'
 
-const PAGE_HEADER_KEYS = {
-  '/admin': 'dashboard',
-  '/admin/miembros': 'members',
-  '/admin/eventos': 'events',
-  '/admin/eventos/calle': 'eventsCalle',
-  '/admin/eventos/conciertos-ensayos': 'eventsConciertosEnsayos',
-  '/admin/solicitudes': 'requests',
-  '/admin/cuentas': 'finances',
-  '/admin/inventario': 'inventory',
-  '/admin/configuracion': 'settings',
+/** Prefijo de ruta → clave de `pageHeaders` (de más específico a más general). */
+const PAGE_HEADERS = [
+  ['/admin/miembros', 'members'],
+  ['/admin/eventos/calle', 'eventsCalle'],
+  ['/admin/eventos/conciertos-ensayos', 'eventsConciertosEnsayos'],
+  ['/admin/eventos', 'events'],
+  ['/admin/solicitudes', 'requests'],
+  ['/admin/finanzas/pagas', 'payouts'],
+  ['/admin/finanzas/cobros', 'collections'],
+  ['/admin/finanzas/movimientos', 'movements'],
+  ['/admin/finanzas', 'treasury'],
+  ['/admin/inventario', 'inventory'],
+  ['/admin/configuracion', 'settings'],
+]
+
+function headerKeyFor(pathname) {
+  return PAGE_HEADERS.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? 'dashboard'
 }
 
 export default function AdminLayout() {
   const { t } = useTranslation()
-  const { user, logout } = useAuth()
-  const { currentAssociation, adminAssociations, setCurrentAssociation } = useAssociation()
-  const navigate = useNavigate()
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const headerKey = PAGE_HEADER_KEYS[location.pathname]
-    || (location.pathname.startsWith('/admin/eventos/calle') ? 'eventsCalle'
-    : location.pathname.startsWith('/admin/eventos/conciertos-ensayos') ? 'eventsConciertosEnsayos'
-    : location.pathname.startsWith('/admin/eventos') ? 'events'
-    : 'dashboard')
-  const pageTitle = t(`pageHeaders.${headerKey}.title`)
-  const pageDesc = t(`pageHeaders.${headerKey}.desc`)
-  const [associationDropdownOpen, setAssociationDropdownOpen] = useState(false)
+  const headerKey = headerKeyFor(location.pathname)
+  const navigationType = useNavigationType()
 
-  const handleLogout = () => {
-    logout()
-    navigate('/auth')
-  }
-
-  const toggleSidebar = () => setSidebarOpen((prev) => !prev)
+  // Cada página nueva empieza arriba. Al volver atrás (POP) no se toca: cada
+  // listado recupera su propio scroll cuando termina de cargar.
+  useEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0)
+  }, [location.pathname, navigationType])
   const closeSidebar = () => setSidebarOpen(false)
 
+  // Menú móvil: se cierra con Escape y bloquea el scroll del fondo mientras está abierto.
   useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape') closeSidebar()
-    }
-    window.addEventListener('keydown', handleEscape)
-    return () => window.removeEventListener('keydown', handleEscape)
-  }, [])
+    if (!sidebarOpen) return undefined
 
-  useEffect(() => {
-    if (sidebarOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setSidebarOpen(false)
     }
+
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleEscape)
     return () => {
       document.body.style.overflow = ''
+      window.removeEventListener('keydown', handleEscape)
     }
   }, [sidebarOpen])
 
   return (
     <div className="admin-layout">
-      <button
-        type="button"
-        className="admin-menu-btn"
-        onClick={toggleSidebar}
-        aria-label="Abrir menú"
-      >
-        {sidebarOpen ? <HiX /> : <HiMenu />}
-      </button>
       <div
         className={`admin-overlay ${sidebarOpen ? 'admin-overlay--visible' : ''}`}
         onClick={closeSidebar}
-        role="button"
-        tabIndex={-1}
-        aria-label="Cerrar menú"
+        aria-hidden
       />
       <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+
       <div className="admin-main">
         <header className="admin-header">
-          <div className="admin-header-left">
-            <div className="admin-page-title">
-              <h2 className="admin-title">{pageTitle}</h2>
-              <p className="admin-desc">{pageDesc}</p>
-            </div>
-            {adminAssociations.length > 1 && (
-              <div className="admin-association-select">
-                <button
-                  type="button"
-                  className="admin-association-btn"
-                  onClick={() => setAssociationDropdownOpen((o) => !o)}
-                  aria-expanded={associationDropdownOpen}
-                  aria-haspopup="listbox"
-                >
-                  <HiChevronDown />
-                </button>
-                {associationDropdownOpen && (
-                  <>
-                    <div
-                      className="admin-association-backdrop"
-                      onClick={() => setAssociationDropdownOpen(false)}
-                      aria-hidden
-                    />
-                    <ul
-                      className="admin-association-list"
-                      role="listbox"
-                      aria-label="Cambiar asociación"
-                    >
-                      {adminAssociations.map((a) => (
-                        <li key={a.id} role="option">
-                          <button
-                            type="button"
-                            className={`admin-association-item ${currentAssociation?.id === a.id ? 'admin-association-item--active' : ''}`}
-                            onClick={() => {
-                              setCurrentAssociation(a)
-                              setAssociationDropdownOpen(false)
-                            }}
-                          >
-                            {a.name}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
-            )}
+          <button
+            type="button"
+            className="admin-menu-btn"
+            onClick={() => setSidebarOpen(true)}
+            aria-label={t('nav.openMenu')}
+            aria-expanded={sidebarOpen}
+          >
+            <IconMenu />
+          </button>
+
+          <div className="admin-page-title">
+            <h1 className="admin-title">{t(`pageHeaders.${headerKey}.title`)}</h1>
+            <p className="admin-desc">{t(`pageHeaders.${headerKey}.desc`)}</p>
           </div>
-          <div className="admin-header-divider" aria-hidden />
-          <div className="admin-user">
-            <Notifications />
-            <span className="admin-email">{user?.email}</span>
+
+          <div className="admin-header-actions">
             <LanguageSelector />
-            <button onClick={handleLogout} className="admin-logout" aria-label={t('nav.logout')} title={t('nav.logout')}>
-              <HiLogout />
-            </button>
+            <Notifications />
           </div>
         </header>
+
         <main className="admin-content">
-          <Outlet />
+          <Suspense fallback={<AppLoader inline />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

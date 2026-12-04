@@ -4,24 +4,28 @@ namespace Database\Seeders;
 
 use App\Models\Association;
 use App\Models\Event;
-use App\Models\Member;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class EventSeeder extends Seeder
 {
+    /** Asociación destino. Sin indicar, se usa la asociación de demostración. */
+    public ?Association $association = null;
+
     public function run(): void
     {
-        $association = Association::where('slug', 'flowband-demo')->first();
+        $association = $this->association ?? Association::where('slug', 'flowband-demo')->first();
         if (! $association) {
             $this->command->warn('Association not found. Run DatabaseSeeder first.');
+
             return;
         }
 
-        $members = $association->members()->with('associationUser.user')->get();
+        $members = $association->members()->where('members.status', 'active')->with('associationUser.user')->get();
 
         if ($members->count() < 5) {
             $this->command->warn('Need at least 5 members. Run MemberSeeder first.');
+
             return;
         }
 
@@ -49,6 +53,8 @@ class EventSeeder extends Seeder
                 'tags'                    => $data['tags'] ?? null,
                 'importe_cobrado'         => $data['importe_cobrado'] ?? null,
                 'coste_transporte'        => $data['coste_transporte'] ?? null,
+                'num_coches'              => $data['num_coches'] ?? null,
+                'precio_coche'            => $data['precio_coche'] ?? null,
                 'porcentaje_banda'        => $data['porcentaje_banda'] ?? null,
                 'forma_pago'              => $data['forma_pago'] ?? null,
                 'forma_pago_personalizado' => $data['forma_pago_personalizado'] ?? null,
@@ -65,25 +71,28 @@ class EventSeeder extends Seeder
             $estadosPredef = $data['estados'] ?? [];
             foreach ($assignedIds as $i => $memberId) {
                 $estado = $estadosPredef[$i] ?? (rand(0, 10) > 1 ? 'confirmado' : (rand(0, 1) ? 'pendiente' : 'rechazado'));
-                $asistio = $estado === 'confirmado' && in_array($data['tipo'], ['calle', 'concierto'], true)
+                // La asistencia solo se registra en actos que ya han pasado.
+                $asistio = $estado === 'confirmado' && $data['fecha_hora']->isPast()
                     ? (rand(0, 10) > 1)
                     : null;
 
                 $event->members()->attach($memberId, [
-                    'estado'  => $estado,
-                    'notas'   => rand(0, 5) === 0 ? 'Nota de prueba para el músico' : null,
-                    'asistio' => $asistio,
+                    'estado'    => $estado,
+                    'notas'     => rand(0, 5) === 0 ? 'Nota de prueba para el músico' : null,
+                    'asistio'   => $asistio,
+                    // Los primeros convocados conducen los coches del acto.
+                    'conductor' => $i < ($data['conductores'] ?? 0),
                 ]);
             }
         }
 
-        $this->command->info('Created ' . count($eventsData) . ' events with assigned musicians and payments.');
+        $this->command->info('Eventos de ejemplo creados: '.count($eventsData).'.');
     }
 
     private function getEventsData(): array
     {
         $now = Carbon::now();
-        $base = $now->copy()->subMonths(2)->startOfMonth();
+        $base = $now->copy()->subMonth()->startOfMonth();
 
         return [
             // --- CALLE (con cobros) ---
@@ -98,7 +107,7 @@ class EventSeeder extends Seeder
                 'repertorio'        => 'completo',
                 'importe_cobrado'    => 1200.00,
                 'coste_transporte'   => 180.00,
-                'porcentaje_banda'   => 80.00,
+                'porcentaje_banda'   => 10.00,
                 'forma_pago'        => 'transferencia',
                 'pagado'            => true,
                 'cobrado_por_id'     => null, // se asigna en run
@@ -118,8 +127,11 @@ class EventSeeder extends Seeder
                 'repertorio'        => 'personalizado',
                 'repertorio_personalizado' => 'Repertorio nupcial: Wagner, Mendelssohn',
                 'importe_cobrado'    => 800.00,
+                'num_coches'         => 3,
+                'precio_coche'       => 40.00,
                 'coste_transporte'   => 120.00,
-                'porcentaje_banda'   => 75.00,
+                'conductores'        => 3,
+                'porcentaje_banda'   => 15.00,
                 'forma_pago'        => 'efectivo',
                 'pagado'            => true,
                 'cobrado_por_id'     => null,
@@ -139,7 +151,7 @@ class EventSeeder extends Seeder
                 'repertorio'        => 'completo',
                 'importe_cobrado'    => 1500.00,
                 'coste_transporte'   => 200.00,
-                'porcentaje_banda'   => 85.00,
+                'porcentaje_banda'   => 12.00,
                 'forma_pago'        => 'transferencia',
                 'pagado'            => false,
                 'cobrado_por_id'     => null,
@@ -160,7 +172,7 @@ class EventSeeder extends Seeder
                 'tags'              => ['sopar', 'postsopar'],
                 'importe_cobrado'    => 950.00,
                 'coste_transporte'   => 95.00,
-                'porcentaje_banda'   => 80.00,
+                'porcentaje_banda'   => 10.00,
                 'forma_pago'        => 'transferencia',
                 'pagado'            => true,
                 'cobrado_por_id'     => null,
@@ -171,7 +183,7 @@ class EventSeeder extends Seeder
 
             // --- CONCIERTOS (sin cobro) ---
             [
-                'nombre'            => 'Concierto de Navidad',
+                'nombre'            => 'Concierto de Santa Cecilia',
                 'fecha_hora'        => $base->copy()->addMonth()->addDays(20)->setTime(19, 0),
                 'lugar'             => 'Auditorio Municipal',
                 'tipo'              => 'concierto',
@@ -210,7 +222,7 @@ class EventSeeder extends Seeder
 
             // --- ENSAYOS (sin cobro) ---
             [
-                'nombre'            => 'Ensayos programa Navidad',
+                'nombre'            => 'Ensayo programa Santa Cecilia',
                 'fecha_hora'        => $base->copy()->addDays(2)->setTime(18, 0),
                 'lugar'             => 'Local de ensayo',
                 'tipo'              => 'ensayo',
@@ -218,12 +230,12 @@ class EventSeeder extends Seeder
                 'transporte'        => 'sin',
                 'uniforme'          => 'camiseta',
                 'repertorio'        => 'personalizado',
-                'repertorio_personalizado' => 'Villancicos y obras navideñas',
+                'repertorio_personalizado' => 'Pasodobles y obras del concierto de Santa Cecilia',
                 'asignados'         => 12,
             ],
             [
                 'nombre'            => 'Ensayos generales Gala',
-                'fecha_hora'        => $base->copy()->addMonths(2)->setTime(10, 0),
+                'fecha_hora'        => $base->copy()->addMonths(2)->addDays(1)->setTime(10, 0),
                 'lugar'             => 'Teatro Principal - escenario',
                 'tipo'              => 'ensayo',
                 'numero_musicos'     => 40,

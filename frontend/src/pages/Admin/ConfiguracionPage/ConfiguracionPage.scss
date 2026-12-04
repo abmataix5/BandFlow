@@ -17,13 +17,13 @@
 
   &--error {
     background: v.$admin-error-muted;
-    border: 1px solid rgba(220, 38, 38, 0.25);
+    border: 1px solid rgba(194, 54, 74, 0.25);
     color: v.$admin-error;
   }
 
   &--success {
     background: v.$admin-success-muted;
-    border: 1px solid rgba(5, 150, 105, 0.25);
+    border: 1px solid rgba(14, 122, 90, 0.25);
     color: v.$admin-success;
   }
 }
@@ -88,7 +88,7 @@
   border-radius: 50%;
   border: 2px solid v.$admin-bg-elevated;
   background: v.$admin-accent;
-  color: white;
+  color: #fff;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -186,7 +186,7 @@
 
   &--primary {
     background: v.$admin-accent;
-    color: white;
+    color: #fff;
 
     &:hover:not(:disabled) {
       background: v.$admin-accent-hover;
@@ -247,22 +247,22 @@
   }
 
   &--identity {
-    background: rgba(99, 102, 241, 0.1);
-    color: #6366f1;
+    background: rgba(23, 56, 92, 0.1);
+    color: v.$admin-navy;
   }
 
   &--contact {
-    background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
+    background: rgba(14, 122, 90, 0.1);
+    color: v.$admin-success;
   }
 
   &--address {
-    background: rgba(245, 158, 11, 0.1);
-    color: #f59e0b;
+    background: rgba(217, 150, 43, 0.1);
+    color: v.$admin-brass-strong;
   }
 
   &--invite {
-    background: rgba(2, 132, 199, 0.1);
+    background: rgba(14, 122, 90, 0.1);
     color: v.$admin-accent;
   }
 }
@@ -330,7 +330,7 @@
   gap: 0.625rem;
   padding: 0.875rem 1.25rem;
   background: v.$admin-accent-muted;
-  border: 1px solid rgba(2, 132, 199, 0.2);
+  border: 1px solid rgba(14, 122, 90, 0.2);
   border-radius: v.$admin-radius-sm;
   flex-shrink: 0;
 
@@ -346,5 +346,213 @@
     font-weight: 700;
     color: v.$admin-accent;
     letter-spacing: 0.06em;
+  }
+}
+
+// ─── Página pública de actos ──────────────────────────────────────────────
+.configuracion-public {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+  box-shadow: v.$admin-shadow;
+
+  @media (max-width: 640px) {
+    padding: 1rem;
+  }
+}
+
+.configuracion-public-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.configuracion-public-text {
+  flex: 1 1 16rem;
+  min-width: 0;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: v.$admin-text;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: v.$admin-text-muted;
+  }
+}
+
+.configuracion-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem 0.25rem 0.375rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: v.$admin-text-muted;
+  background: v.$admin-bg-surface;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-pill;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid v.$admin-accent;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  &.is-on {
+    color: v.$admin-accent-strong;
+    background: v.$admin-accent-soft;
+    border-color: rgba(14, 122, 90, 0.3);
+  }
+}
+
+.configuracion-switch-track {
+  position: relative;
+  width: 2.5rem;
+  height: 1.5rem;
+  background: v.$admin-border-strong;
+  border-radius: v.$admin-radius-pill;
+  transition: background v.$admin-transition;
+
+  span {
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(12, 20, 24, 0.2);
+    transition: transform v.$admin-transition;
+  }
+
+  .is-on & {
+    background: v.$admin-accent;
+
+    span {
+      transform: translateX(1rem);
+    }
+  }
+}
+
+.configuracion-public-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: v.$admin-text;
+  }
+}
+
+.configuracion-public-input {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  background: v.$admin-bg-surface;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+
+  &:focus-within {
+    border-color: v.$admin-accent;
+    box-shadow: v.$admin-focus-ring;
+  }
+
+  input {
+    flex: 1;
+    min-width: 6rem;
+    min-height: 2.25rem;
+    padding: 0;
+    font-family: v.$admin-font-mono;
+    font-size: 0.9375rem;
+    color: v.$admin-text;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    &[aria-invalid='true'] {
+      color: v.$admin-error;
+    }
+  }
+
+  @media (max-width: 640px) {
+    flex-wrap: wrap;
+    padding: 0.5rem;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+.configuracion-public-prefix {
+  font-family: v.$admin-font-mono;
+  font-size: 0.8125rem;
+  color: v.$admin-text-subtle;
+  white-space: nowrap;
+}
+
+.configuracion-public-hint,
+.configuracion-public-privacy {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: v.$admin-text-muted;
+}
+
+.configuracion-public-privacy {
+  padding: 0.625rem 0.75rem;
+  color: v.$admin-navy;
+  background: v.$admin-navy-soft;
+  border-radius: v.$admin-radius-sm;
+}
+
+.configuracion-public-error {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: v.$admin-error;
+}
+
+.configuracion-public-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  background: v.$admin-accent-soft;
+  border-radius: v.$admin-radius-sm;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: v.$admin-accent;
+  }
+
+  a {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+    color: v.$admin-accent-strong;
   }
 }

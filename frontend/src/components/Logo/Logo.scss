@@ -1,0 +1,38 @@
+@use '../../styles/admin-vars' as v;
+
+.fb-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.fb-logo-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.fb-logo-word {
+  font-family: v.$admin-font-display;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.fb-logo--dark .fb-logo-word {
+  color: v.$admin-ink;
+
+  span {
+    color: v.$admin-accent;
+  }
+}
+
+.fb-logo--light .fb-logo-word {
+  color: #fff;
+
+  span {
+    color: v.$admin-highlight;
+  }
+}

@@ -1,184 +1,1074 @@
 @use '../../../styles/admin-vars' as v;
+@use '../../../styles/mixins' as m;
 
 $bp-mobile: 480px;
 $bp-tablet: 768px;
+$tap: 2.75rem; // 44px: tamaño mínimo cómodo para tocar
 
 .miembros-page {
   width: 100%;
   min-width: 0;
+}
 
-  @media (max-width: $bp-mobile) {
-    padding: 0 0.5rem;
+// Solo para lectores de pantalla
+.miembros-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Foco visible y consistente en todos los controles de la página
+.miembros-page :is(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid v.$admin-accent;
+  outline-offset: 2px;
+}
+
+// ─── Avisos ───────────────────────────────────────────────────────────
+.miembros-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: v.$admin-radius-sm;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+
+  &--error {
+    background: v.$admin-error-muted;
+    border: 1px solid rgba(194, 54, 74, 0.25);
+    color: v.$admin-error;
+  }
+
+  &--success {
+    background: v.$admin-success-muted;
+    border: 1px solid rgba(14, 122, 90, 0.25);
+    color: v.$admin-success;
   }
 }
 
-// ─── Mensajes ───────────────────────────────────────────────────────
-.miembros-error {
-  padding: 1rem 1.25rem;
-  background: v.$admin-error-muted;
-  border: 1px solid rgba(220, 38, 38, 0.2);
+.miembros-alert-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border: none;
   border-radius: v.$admin-radius-sm;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(194, 54, 74, 0.12);
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.miembros-inline-error {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
   color: v.$admin-error;
-  font-size: 0.875rem;
-  margin-bottom: 1.25rem;
 }
 
-.miembros-success {
-  padding: 1rem 1.25rem;
-  background: v.$admin-success-muted;
-  border: 1px solid rgba(5, 150, 105, 0.2);
-  border-radius: v.$admin-radius-sm;
-  color: v.$admin-success;
-  font-size: 0.875rem;
-  margin-bottom: 1.25rem;
-}
-
-.miembros-muted {
-  font-size: 0.9375rem;
-  color: v.$admin-text-muted;
-  margin: 0;
-}
-
-// ─── Toolbar ───────────────────────────────────────────────────────
-.miembros-toolbar {
+// ─── Pestañas de estado ───────────────────────────────────────────────
+.miembros-status-tabs {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin-bottom: 1rem;
-  padding: 0.75rem 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  // Deja ver el foco y la sombra aunque el contenedor haga scroll
+  padding: 3px;
+  margin-inline: -3px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // Móvil: las cuatro a la vista, con el número grande (sustituye a las tarjetas de resumen)
+  @media (max-width: $bp-mobile) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+    overflow: visible;
+  }
+}
+
+.miembros-status-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  min-height: $tap;
+  padding: 0.5rem 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: v.$admin-text-muted;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-pill;
+  cursor: pointer;
+  transition: background v.$admin-transition, border-color v.$admin-transition, color v.$admin-transition;
+
+  &:hover {
+    border-color: v.$admin-border-strong;
+    color: v.$admin-text;
+  }
+
+  &.is-active {
+    background: v.$admin-ink;
+    border-color: v.$admin-ink;
+    color: #fff;
+
+    .miembros-status-tab-count {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+  }
+
+  @media (max-width: $bp-mobile) {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    padding: 0.5rem 0.25rem;
+    border-radius: v.$admin-radius-sm;
+
+    .miembros-status-tab-label {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.75rem;
+    }
+
+    .miembros-status-tab-count {
+      padding: 0;
+      font-size: 1.125rem;
+      background: none;
+    }
+
+    &.is-active .miembros-status-tab-count {
+      background: none;
+    }
+
+    .miembros-status-tab-dot {
+      display: none;
+    }
+  }
+}
+
+.miembros-status-tab-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: v.$admin-text-subtle;
+
+  .miembros-status-tab--active & { background: v.$admin-success; }
+  .miembros-status-tab--on_leave & { background: v.$admin-brass; }
+  .miembros-status-tab--inactive & { background: v.$admin-error; }
+  .miembros-status-tab--all & { display: none; }
+}
+
+.miembros-status-tab-count {
+  min-width: 1.5rem;
+  padding: 0.0625rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: v.$admin-text;
+  background: v.$admin-bg-surface;
+  border-radius: v.$admin-radius-pill;
+}
+
+// ─── Barra de herramientas ────────────────────────────────────────────
+.miembros-toolbar {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
   background: v.$admin-bg-elevated;
   border: 1px solid v.$admin-border;
   border-radius: v.$admin-radius;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-
-  @media (max-width: $bp-tablet) {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 1rem;
-  }
+  box-shadow: v.$admin-shadow;
 }
 
-// ─── Filtros ───────────────────────────────────────────────────────
-.miembros-filters-wrap {
+.miembros-toolbar-main {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.miembros-filters-toggle {
-  display: none;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 1rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: v.$admin-text;
-  background: v.$admin-bg-surface;
-  border: 1px solid v.$admin-border;
-  border-radius: v.$admin-radius-sm;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-
-  &:hover {
-    background: v.$admin-bg-surface-hover;
-    border-color: v.$admin-accent;
-    color: v.$admin-accent;
-  }
-
-  svg:last-child {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-left: auto;
-  }
 
   @media (max-width: $bp-tablet) {
-    display: flex;
-  }
-
-  &.has-active {
-    border-color: v.$admin-accent;
-    color: v.$admin-accent;
-
-    .miembros-filters-icon {
-      color: v.$admin-accent;
-    }
+    flex-wrap: wrap;
   }
 }
 
-.miembros-filters {
+.miembros-toolbar-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
+  gap: 0.5rem;
+  margin-left: auto;
 
   @media (max-width: $bp-tablet) {
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 1rem;
-    background: v.$admin-bg-surface;
-    border: 1px solid v.$admin-border;
-    border-radius: v.$admin-radius-sm;
-    margin-top: -0.25rem;
+    flex: 1;
+    min-width: 0;
 
-    &.is-open {
-      display: flex;
+    .miembros-add-btn {
+      flex: 1;
+      min-width: 0;
+      justify-content: center;
+      padding-inline: 0.75rem;
+      overflow: hidden;
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
   }
 }
 
-.miembros-filters-icon {
+// En móvil la exportación queda como icono (el texto sigue para lectores de pantalla)
+.miembros-btn-text {
+  @media (max-width: $bp-mobile) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+.miembros-add-btn {
+  @include m.btn-primary;
+  min-height: $tap;
+  white-space: nowrap;
+}
+
+.miembros-export-btn {
+  @include m.btn-secondary;
+  position: relative;
+  min-height: $tap;
+  white-space: nowrap;
+
+  @media (max-width: $bp-mobile) {
+    min-width: $tap;
+    padding-inline: 0.75rem;
+  }
+}
+
+// Buscador
+.miembros-search {
+  position: relative;
+  flex: 1 1 18rem;
+  min-width: 0;
+  max-width: 32rem;
+
+  @media (max-width: $bp-tablet) {
+    max-width: none;
+    flex-basis: 100%;
+  }
+}
+
+.miembros-search-icon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
   width: 1.125rem;
   height: 1.125rem;
-  color: v.$admin-text-muted;
-  flex-shrink: 0;
+  transform: translateY(-50%);
+  color: v.$admin-text-subtle;
+  pointer-events: none;
 }
 
-.miembros-filter-input {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
+.miembros-search-input {
+  width: 100%;
+  min-height: $tap;
+  padding: 0.5rem 2.75rem 0.5rem 2.5rem;
+  font: inherit;
+  font-size: 1rem; // 16px: evita el zoom automático en iOS
+  color: v.$admin-text;
+  background: v.$admin-bg-surface;
   border: 1px solid v.$admin-border;
   border-radius: v.$admin-radius-sm;
-  background: v.$admin-bg-surface;
-  color: v.$admin-text;
-  min-width: 10rem;
-
-  @media (max-width: $bp-tablet) {
-    min-width: 0;
-    width: 100%;
-  }
+  transition: border-color v.$admin-transition, box-shadow v.$admin-transition, background v.$admin-transition;
 
   &::placeholder {
     color: v.$admin-text-subtle;
   }
 
-  &:focus {
+  // Se usa nuestro botón de borrar, no el del navegador
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  &:focus,
+  &:focus-visible {
     outline: none;
+    background: v.$admin-bg-elevated;
     border-color: v.$admin-accent;
-    box-shadow: 0 0 0 2px v.$admin-accent-muted;
+    box-shadow: v.$admin-focus-ring;
   }
 }
 
-.miembros-filter-select {
+.miembros-search-kbd {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  kbd {
+    display: inline-block;
+    min-width: 1.375rem;
+    padding: 0.0625rem 0.375rem;
+    font-family: v.$admin-font-mono;
+    font-size: 0.75rem;
+    text-align: center;
+    color: v.$admin-text-muted;
+    background: v.$admin-bg-elevated;
+    border: 1px solid v.$admin-border-strong;
+    border-radius: 6px;
+  }
+
+  // En pantallas táctiles el atajo de teclado no aporta
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.miembros-search-clear {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  background: transparent;
+  color: v.$admin-text-muted;
+  cursor: pointer;
+
+  &:hover {
+    background: v.$admin-bg-surface-hover;
+    color: v.$admin-text;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+// Botón de filtros: solo en móvil/tablet
+.miembros-filters-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  min-height: $tap;
   padding: 0.5rem 0.75rem;
+  font: inherit;
   font-size: 0.875rem;
+  font-weight: 600;
+  color: v.$admin-text;
+  background: v.$admin-bg-surface;
   border: 1px solid v.$admin-border;
   border-radius: v.$admin-radius-sm;
-  background: v.$admin-bg-surface;
-  color: v.$admin-text;
   cursor: pointer;
-  min-width: 8rem;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  &.has-active {
+    border-color: v.$admin-accent;
+    color: v.$admin-accent;
+  }
 
   @media (max-width: $bp-tablet) {
-    min-width: 0;
-    width: 100%;
+    display: inline-flex;
   }
+}
+
+.miembros-filters-badge {
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+  color: #fff;
+  background: v.$admin-accent;
+  border-radius: v.$admin-radius-pill;
+}
+
+.miembros-filters-chevron {
+  transition: transform v.$admin-transition;
+
+  @media (max-width: $bp-mobile) {
+    display: none;
+  }
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}
+
+// Panel de filtros: en línea en escritorio, plegable en móvil
+.miembros-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 14rem)) 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid v.$admin-border;
+
+  @media (max-width: $bp-tablet) {
+    display: none;
+    grid-template-columns: 1fr;
+
+    &.is-open {
+      display: grid;
+    }
+  }
+
+  @media (min-width: $bp-mobile + 1px) and (max-width: $bp-tablet) {
+    &.is-open {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+.miembros-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: v.$admin-text-muted;
+  }
+}
+
+.miembros-field--action {
+  justify-content: flex-end;
+
+  // Escritorio: al extremo derecho, alineado con "Añadir miembro"
+  @media (min-width: $bp-tablet + 1px) {
+    align-items: flex-end;
+  }
+}
+
+.miembros-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: $tap;
+  padding: 0.5rem 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: v.$admin-text;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border-strong;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  transition: background v.$admin-transition, border-color v.$admin-transition, color v.$admin-transition;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &:hover:not(:disabled) {
+    color: v.$admin-error;
+    border-color: v.$admin-error;
+    background: v.$admin-error-muted;
+  }
+
+  // Sigue visible para saber que existe, pero apagado si no hay nada que quitar
+  &:disabled {
+    color: v.$admin-text-subtle;
+    border-color: v.$admin-border;
+    cursor: not-allowed;
+  }
+}
+
+.miembros-clear-btn-count {
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+  color: #fff;
+  background: v.$admin-accent;
+  border-radius: v.$admin-radius-pill;
+}
+
+.miembros-select {
+  width: 100%;
+  min-height: $tap;
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: v.$admin-text;
+  background-color: v.$admin-bg-surface;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7280'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 1rem;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  appearance: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: v.$admin-border-strong;
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border-color: v.$admin-accent;
+    box-shadow: v.$admin-focus-ring;
+  }
+
+  &--compact {
+    width: auto;
+    min-height: 2.5rem;
+  }
+}
+
+// ─── Filtros activos ──────────────────────────────────────────────────
+.miembros-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.miembros-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 100%;
+  padding: 0.125rem 0.125rem 0.125rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: v.$admin-accent-strong;
+  background: v.$admin-accent-soft;
+  border: 1px solid rgba(14, 122, 90, 0.25);
+  border-radius: v.$admin-radius-pill;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.miembros-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(14, 122, 90, 0.15);
+  }
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+.miembros-chips .miembros-chips-clear {
+  @media (min-width: $bp-tablet + 1px) {
+    display: none;
+  }
+}
+
+.miembros-chips-clear {
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: v.$admin-text-muted;
+  background: transparent;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:hover {
+    color: v.$admin-accent;
+  }
+
+  &--block {
+    margin-top: 0.75rem;
+  }
+}
+
+// ─── Resultados ───────────────────────────────────────────────────────
+.miembros-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0 0.625rem;
+  padding: 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: v.$admin-text-muted;
+  scroll-margin-top: calc(#{v.$admin-header-height} + 1rem);
 
   &:focus {
     outline: none;
-    border-color: v.$admin-accent;
+  }
+}
+
+.miembros-results-count {
+  font-weight: 700;
+  color: v.$admin-text;
+}
+
+.miembros-results-updating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
+
+.miembros-spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid v.$admin-border-strong;
+  border-top-color: v.$admin-accent;
+  border-radius: 50%;
+  animation: miembros-spin 0.7s linear infinite;
+}
+
+@keyframes miembros-spin {
+  to { transform: rotate(360deg); }
+}
+
+// ─── Listado ──────────────────────────────────────────────────────────
+.miembros-list-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: opacity v.$admin-transition;
+
+  &.is-refreshing {
+    opacity: 0.6;
+  }
+}
+
+.miembros-group-title {
+  position: sticky;
+  top: v.$admin-header-height;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: v.$admin-text;
+  background: v.$admin-bg;
+}
+
+.miembros-group--letter .miembros-group-title {
+  font-family: v.$admin-font-display;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.miembros-group-icon {
+  width: 1rem;
+  height: 1rem;
+  color: v.$admin-accent;
+}
+
+.miembros-group-count {
+  padding: 0 0.45rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: v.$admin-text-muted;
+  background: v.$admin-bg-surface;
+  border-radius: v.$admin-radius-pill;
+}
+
+// Dos columnas en pantallas anchas: el doble de músicos a la vista. Se usan
+// columnas de texto (no una cuadrícula) para que el orden baje por la columna
+// izquierda y siga por la derecha, en vez de ir en zigzag de lado a lado.
+.miembros-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    margin-bottom: 0.375rem;
+    break-inside: avoid;
+  }
+
+  @media (min-width: 1100px) {
+    column-count: 2;
+    column-gap: 0.375rem;
+  }
+}
+
+.miembros-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-left: 3px solid transparent;
+  border-radius: v.$admin-radius-sm;
+  transition: border-color v.$admin-transition, box-shadow v.$admin-transition;
+
+  &:hover,
+  &:focus-within {
+    border-color: v.$admin-border-strong;
+    box-shadow: v.$admin-shadow;
+  }
+
+  // Excedencia y baja se distinguen de un vistazo sin bajar el contraste del texto
+  &--on_leave {
+    border-left-color: v.$admin-brass;
+  }
+
+  &--inactive {
+    border-left-color: v.$admin-error;
+  }
+
+  @media (max-width: $bp-mobile) {
+    gap: 0.625rem;
+    padding: 0.5rem 0.25rem 0.5rem 0.625rem;
+  }
+}
+
+.miembros-row-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: v.$admin-accent-strong;
+  background: v.$admin-accent-soft;
+  border-radius: 50%;
+
+  .miembros-row--on_leave & {
+    color: v.$admin-brass-strong;
+    background: v.$admin-brass-soft;
+  }
+
+  .miembros-row--inactive & {
+    color: v.$admin-error;
+    background: v.$admin-error-muted;
+  }
+}
+
+.miembros-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.miembros-row-line {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.miembros-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: v.$admin-text;
+
+  &--button {
+    padding: 0;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    text-align: left;
+    color: v.$admin-text;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+
+    // Toda la fila abre la edición (objetivo táctil grande); enlaces y botones quedan por encima.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: v.$admin-radius-sm;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid v.$admin-accent;
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .miembros-row:hover &--button {
+    color: v.$admin-accent;
+  }
+}
+
+.miembros-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 0.875rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: v.$admin-text-muted;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.miembros-row-instruments {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.miembros-row-instrument {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+
+  &.is-primary {
+    font-weight: 600;
+    color: v.$admin-accent-strong;
+  }
+}
+
+.miembros-row-instrument-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  color: v.$admin-accent;
+}
+
+.miembros-row-link,
+.miembros-row-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.miembros-row-link {
+  position: relative;
+  z-index: 1;
+  border-radius: 4px;
+
+  &:hover {
+    color: v.$admin-accent;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.miembros-row-meta-item--payment {
+  font-weight: 600;
+  color: v.$admin-accent-strong;
+}
+
+.miembros-row-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.miembros-row-meta-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  color: v.$admin-text-subtle;
+}
+
+.miembros-row-tenure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: v.$admin-text-muted;
+
+  @media (max-width: $bp-mobile) {
+    .miembros-row-tenure-text {
+      display: none;
+    }
+  }
+}
+
+.miembros-role {
+  flex-shrink: 0;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 5px;
+
+  &--admin {
+    background: v.$admin-accent-muted;
+    color: v.$admin-accent-strong;
+  }
+
+  &--owner {
+    background: v.$admin-navy-soft;
+    color: v.$admin-navy;
+  }
+
+  &--treasurer {
+    background: v.$admin-brass-soft;
+    color: v.$admin-brass-strong;
+  }
+}
+
+.miembros-status {
+  flex-shrink: 0;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 5px;
+
+  &--inactive {
+    background: v.$admin-error-muted;
+    color: v.$admin-error;
+  }
+
+  &--on_leave {
+    background: v.$admin-brass-soft;
+    color: v.$admin-brass-strong;
+  }
+}
+
+.miembros-status-date {
+  font-weight: 400;
+
+  @media (max-width: $bp-mobile) {
+    display: none;
+  }
+}
+
+.miembros-row-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.125rem;
+
+  // En móvil se edita tocando la fila; el lápiz solo quitaría sitio al nombre.
+  @media (max-width: $bp-mobile) {
+    .miembros-action-btn--edit {
+      display: none;
+    }
+  }
+}
+
+.miembros-row:has(.miembros-row-name--button) {
+  cursor: pointer;
+}
+
+.miembros-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: v.$admin-text-subtle;
+  background: transparent;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  transition: background v.$admin-transition, color v.$admin-transition;
+
+  svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+
+  &--edit:hover {
+    background: v.$admin-accent-muted;
+    color: v.$admin-accent;
+  }
+
+  &--delete:hover {
+    background: v.$admin-error-muted;
+    color: v.$admin-error;
+  }
+
+  @media (pointer: coarse) {
+    width: 2.5rem;
+    height: 2.75rem;
   }
 }
 
@@ -188,59 +1078,35 @@ $bp-tablet: 768px;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem 1rem;
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid v.$admin-border;
 
   @media (max-width: $bp-tablet) {
     flex-direction: column;
-    align-items: stretch;
-    text-align: center;
   }
-}
-
-.miembros-pagination-per-page {
-  @media (max-width: $bp-tablet) {
-    justify-content: center;
-  }
-}
-
-.miembros-pagination-per-page {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-
-  label {
-    font-size: 0.875rem;
-    color: v.$admin-text-muted;
-  }
-}
-
-.miembros-pagination-info {
-  font-size: 0.875rem;
-  color: v.$admin-text-muted;
 }
 
 .miembros-pagination-nav {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.375rem;
 }
 
 .miembros-pagination-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.75rem;
-  height: 2.75rem;
+  min-width: $tap;
+  height: $tap;
   padding: 0 0.5rem;
+  color: v.$admin-text;
+  background: v.$admin-bg-elevated;
   border: 1px solid v.$admin-border;
   border-radius: v.$admin-radius-sm;
-  background: v.$admin-bg-elevated;
-  color: v.$admin-text;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background v.$admin-transition, border-color v.$admin-transition, color v.$admin-transition;
 
   &:hover:not(:disabled) {
     background: v.$admin-accent-muted;
@@ -254,325 +1120,67 @@ $bp-tablet: 768px;
   }
 
   svg {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .miembros-pagination-double {
+    margin-left: -0.625rem;
   }
 }
 
 .miembros-pagination-pages {
+  min-width: 7.5rem;
   font-size: 0.875rem;
-  font-weight: 500;
-  color: v.$admin-text-muted;
-  min-width: 4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: center;
-}
-
-.miembros-filter-clear {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: v.$admin-text-muted;
-  background: transparent;
-  border: 1px solid v.$admin-border;
-  border-radius: v.$admin-radius-sm;
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
-
-  &:hover {
-    color: v.$admin-accent;
-    border-color: v.$admin-accent;
-  }
-
-  &--block {
-    margin-top: 0.5rem;
-  }
-}
-
-.miembros-toolbar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-
-  @media (max-width: $bp-tablet) {
-    flex-direction: column;
-    width: 100%;
-
-    .miembros-add-btn,
-    .miembros-export-btn {
-      width: 100%;
-      justify-content: center;
-    }
-  }
-}
-
-.miembros-add-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: white;
-  background: linear-gradient(135deg, v.$admin-accent 0%, #0ea5e9 100%);
-  border: none;
-  border-radius: v.$admin-radius-sm;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
-
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
-  }
-
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-}
-
-.miembros-export-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: white;
-  background: linear-gradient(135deg, v.$admin-success 0%, #10b981 100%);
-  border: none;
-  border-radius: v.$admin-radius-sm;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
-
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
-  }
-
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-}
-
-// ─── Loading skeleton ───────────────────────────────────────────────
-.miembros-loading {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-
-.miembros-loading-summary {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.miembros-loading-card {
-  height: 5rem;
-  background: v.$admin-bg-surface;
-  border-radius: v.$admin-radius;
-  animation: miembros-pulse 1.5s ease-in-out infinite;
-}
-
-.miembros-loading-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.miembros-loading-member {
-  height: 5.5rem;
-  background: v.$admin-bg-surface;
-  border-radius: v.$admin-radius;
-  animation: miembros-pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes miembros-pulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-
-// ─── Resumen ───────────────────────────────────────────────────────
-.miembros-summary-wrap {
-  margin-bottom: 1.25rem;
-  position: relative;
-
-  @media (max-width: $bp-mobile) {
-    margin-bottom: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
-
-.miembros-summary-carousel-btn {
-  display: none;
-
-  @media (max-width: $bp-mobile) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    border: 1px solid v.$admin-border;
-    border-radius: v.$admin-radius-sm;
-    background: v.$admin-bg-surface;
-    color: v.$admin-text-muted;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-
-    &:hover {
-      background: v.$admin-bg-surface-hover;
-      border-color: v.$admin-accent;
-      color: v.$admin-accent;
-    }
-
-    svg {
-      width: 1.25rem;
-      height: 1.25rem;
-    }
-  }
-}
-
-// Desktop/tablet: grid de 3 tarjetas | Mobile: viewport con overflow
-.miembros-summary-viewport {
-  @media (min-width: $bp-mobile + 1px) {
-    display: contents;
-  }
-
-  @media (max-width: $bp-mobile) {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-  }
-}
-
-.miembros-summary-track {
-  @media (min-width: $bp-mobile + 1px) {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-  }
-
-  @media (max-width: $bp-tablet) and (min-width: $bp-mobile + 1px) {
-    grid-template-columns: 1fr;
-  }
-
-  @media (max-width: $bp-mobile) {
-    display: flex;
-    flex-direction: row;
-    width: 300%;
-    transition: transform 0.3s ease;
-    will-change: transform;
-  }
-}
-
-.miembros-summary-card {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.875rem 1.25rem;
-  background: v.$admin-bg-elevated;
-  border: 1px solid v.$admin-border;
-  border-radius: v.$admin-radius;
-  box-shadow: v.$admin-shadow;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    border-color: v.$admin-border-strong;
-    box-shadow: v.$admin-shadow-lg;
-  }
-
-  @media (max-width: $bp-mobile) {
-    flex: 0 0 33.333%;
-    width: 33.333%;
-    min-width: 0;
-    padding: 0.75rem 1rem;
-  }
-}
-
-.miembros-summary-icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: v.$admin-radius-sm;
-
-  svg {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
-}
-
-.miembros-summary-card--active .miembros-summary-icon {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-}
-
-.miembros-summary-card--inactive .miembros-summary-icon {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-}
-
-.miembros-summary-card--leave .miembros-summary-icon {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-}
-
-.miembros-summary-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.miembros-summary-value {
-  font-size: 1.25rem;
-  font-weight: 700;
   color: v.$admin-text;
-  line-height: 1;
-  letter-spacing: -0.02em;
 }
 
-.miembros-summary-label {
-  font-size: 0.8125rem;
-  color: v.$admin-text-muted;
+.miembros-pagination-per-page {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  label {
+    font-size: 0.875rem;
+    color: v.$admin-text-muted;
+  }
 }
 
-// ─── Empty state ───────────────────────────────────────────────────────
+// ─── Vacío ────────────────────────────────────────────────────────────
 .miembros-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3rem 2rem;
-  background: v.$admin-bg-elevated;
-  border: 1px dashed v.$admin-border;
-  border-radius: v.$admin-radius;
+  gap: 0.25rem;
+  padding: 3rem 1.5rem;
   text-align: center;
+  background: v.$admin-bg-elevated;
+  border: 1px dashed v.$admin-border-strong;
+  border-radius: v.$admin-radius;
+
+  .miembros-add-btn {
+    margin-top: 1rem;
+  }
+
+  &--filtered {
+    padding: 2rem 1.5rem;
+  }
 }
 
 .miembros-empty-icon {
-  width: 4rem;
-  height: 4rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: v.$admin-accent-muted;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1rem;
   color: v.$admin-accent;
+  background: v.$admin-accent-muted;
   border-radius: 50%;
-  margin-bottom: 1.25rem;
 
   svg {
     width: 2rem;
@@ -581,427 +1189,68 @@ $bp-tablet: 768px;
 }
 
 .miembros-empty-title {
-  font-size: 1.125rem;
-  font-weight: 600;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
   color: v.$admin-text;
-  margin: 0 0 0.5rem;
 }
 
 .miembros-empty-desc {
-  font-size: 0.9375rem;
-  color: v.$admin-text-muted;
+  max-width: 22rem;
   margin: 0;
-  max-width: 320px;
+  font-size: 0.9375rem;
   line-height: 1.5;
+  color: v.$admin-text-muted;
 }
 
-.miembros-empty--filtered {
-  padding: 2rem;
-
-  .miembros-empty-icon {
-    display: none;
-  }
-
-  .miembros-empty-title {
-    margin-bottom: 0.25rem;
-  }
-}
-
-// ─── Listado ───────────────────────────────────────────────────────
-.miembros-list {
+// ─── Carga inicial ────────────────────────────────────────────────────
+.miembros-loading {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-}
-
-.miembros-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  background: v.$admin-bg-elevated;
-  border: 1px solid v.$admin-border;
-  border-radius: v.$admin-radius;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-
-  &:hover {
-    border-color: v.$admin-border-strong;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-  }
-
-  @media (max-width: $bp-mobile) {
-    padding: 0.875rem 1rem;
-    gap: 0;
-  }
-}
-
-// Fila principal: identidad | instrumentos | antigüedad | acciones
-.miembros-card-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-
-  &--primary {
-    gap: 1rem;
-  }
-
-  &--secondary {
-    padding-top: 0.5rem;
-    border-top: 1px solid v.$admin-border;
-    gap: 0.75rem 1.25rem;
-  }
-}
-
-@media (max-width: $bp-tablet) {
-  .miembros-card-row--primary {
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .miembros-card-instruments {
-    flex-basis: 100%;
-    order: 3;
-  }
-
-  .miembros-card-tenure {
-    order: 2;
-  }
-
-  .miembros-card-actions {
-    margin-left: auto;
-    order: 4;
-  }
-}
-
-// Mobile: layout limpio y organizado
-@media (max-width: $bp-mobile) {
-  .miembros-card-row--primary {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto auto;
-    gap: 0.5rem 0.75rem;
-    align-items: start;
-  }
-
-  .miembros-card-identity {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    grid-column: 1;
-    grid-row: 1;
-    min-width: 0;
-  }
-
-  .miembros-card-avatar {
-    width: 2.5rem;
-    height: 2.5rem;
-    font-size: 0.8125rem;
-    flex-shrink: 0;
-  }
-
-  .miembros-card-identity-text {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .miembros-card-name {
-    font-size: 1rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .miembros-card-badges {
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  .miembros-card-instruments {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    padding-top: 0.25rem;
-  }
-
-  .miembros-card-tenure {
-    grid-column: 1;
-    grid-row: 3;
-    padding-top: 0;
-  }
-
-  .miembros-card-actions {
-    grid-column: 2;
-    grid-row: 1 / 4;
-    margin-left: 0;
-    padding-top: 0;
-    align-self: start;
-    justify-self: end;
-  }
-
-  .miembros-action-btn {
-    width: 2.5rem;
-    height: 2.5rem;
-
-    svg {
-      width: 1.25rem;
-      height: 1.25rem;
-    }
-  }
-
-  .miembros-instrument-tag {
-    font-size: 0.75rem;
-    padding: 0.3rem 0.5rem;
-  }
-
-  .miembros-card-row--secondary {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.375rem;
-    padding-top: 0.75rem;
-    margin-top: 0.25rem;
-  }
-
-  .miembros-card-detail {
-    font-size: 0.8125rem;
-    padding: 0.2rem 0;
-    word-break: break-word;
-  }
-
-  .miembros-card-detail-icon {
-    flex-shrink: 0;
-  }
-
-  .miembros-card-detail-sep {
-    display: none;
-  }
-}
-
-.miembros-card-identity {
-  display: flex;
-  align-items: center;
   gap: 0.75rem;
-  min-width: 0;
-  flex: 0 0 auto;
 }
 
-.miembros-card-avatar {
-  width: 2.5rem;
-  height: 2.5rem;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, v.$admin-accent-muted 0%, rgba(2, 132, 199, 0.08) 100%);
-  color: v.$admin-accent;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  border-radius: v.$admin-radius-sm;
-}
-
-.miembros-card-identity-text {
-  min-width: 0;
-}
-
-.miembros-card-name {
-  font-size: 1rem;
-  font-weight: 600;
-  color: v.$admin-text;
-  margin: 0 0 0.15rem;
-}
-
-// Instrumentos en línea
-.miembros-card-instruments {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  flex-wrap: wrap;
-  flex: 1;
-  min-width: 0;
-}
-
-// Antigüedad a la derecha
-.miembros-card-tenure {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.miembros-card-tenure-text {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: v.$admin-text-muted;
-  white-space: nowrap;
-}
-.miembros-card-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  align-items: center;
-}
-
-.miembros-role {
-  display: inline-block;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 0.25rem 0.5rem;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-
-  &--admin {
-    background: v.$admin-accent-muted;
-    color: v.$admin-accent;
-  }
-
-  &--owner {
-    background: rgba(99, 102, 241, 0.15);
-    color: #6366f1;
-  }
-
-  &--member {
-    background: v.$admin-bg-surface;
-    color: v.$admin-text-muted;
-  }
-}
-
-.miembros-status {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-
-  &--active {
-    background: rgba(16, 185, 129, 0.12);
-    color: #10b981;
-  }
-
-  &--inactive {
-    background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
-  }
-
-  &--on_leave {
-    background: rgba(245, 158, 11, 0.12);
-    color: #f59e0b;
-  }
-}
-
-.miembros-status-date {
-  font-weight: 400;
-  opacity: 0.9;
-}
-
-.miembros-card-detail {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8125rem;
-  color: v.$admin-text-muted;
-}
-
-.miembros-card-detail-sep {
-  color: v.$admin-text-subtle;
-  font-weight: 300;
-  user-select: none;
-}
-
-.miembros-card-detail-icon {
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-  color: v.$admin-text-subtle;
-}
-
-.miembros-card-detail-label {
-  color: v.$admin-text-subtle;
-  font-size: 0.8125rem;
-}
-
-.miembros-card-payment-badge {
-  font-weight: 600;
-  color: v.$admin-accent;
-}
-
-.miembros-instruments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
-
-.miembros-instrument-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 500;
+.miembros-loading-tabs,
+.miembros-loading-toolbar,
+.miembros-loading-member {
   background: v.$admin-bg-surface;
-  border: 1px solid v.$admin-border;
   border-radius: v.$admin-radius-sm;
-  color: v.$admin-text-muted;
-
-  .miembros-instrument-tag-icon {
-    width: 0.75rem;
-    height: 0.75rem;
-    flex-shrink: 0;
-    color: v.$admin-accent;
-  }
-
-  &.is-primary {
-    background: v.$admin-accent-muted;
-    border-color: rgba(2, 132, 199, 0.25);
-    color: v.$admin-accent;
-
-    .miembros-instrument-tag-icon {
-      color: v.$admin-accent;
-    }
-  }
+  animation: miembros-pulse 1.5s ease-in-out infinite;
 }
 
-.miembros-card-actions {
-  display: flex;
-  gap: 0.25rem;
-  margin-left: auto;
-  flex-shrink: 0;
+.miembros-loading-tabs {
+  height: $tap;
+  max-width: 32rem;
+  border-radius: v.$admin-radius-pill;
 }
 
-.miembros-action-btn {
+.miembros-loading-toolbar {
+  height: 4.25rem;
+  border-radius: v.$admin-radius;
+}
+
+.miembros-loading-list {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: none;
-  border-radius: v.$admin-radius-sm;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  color: v.$admin-text-muted;
+  flex-direction: column;
+  gap: 0.375rem;
+}
 
-  svg {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
+.miembros-loading-member {
+  height: 5rem;
+}
 
-  &:hover {
-    transform: scale(1.05);
-  }
+@keyframes miembros-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
 
-  &--edit {
-    &:hover {
-      background: v.$admin-accent-muted;
-      color: v.$admin-accent;
-    }
-  }
-
-  &--delete {
-    &:hover {
-      background: v.$admin-error-muted;
-      color: v.$admin-error;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .miembros-page *,
+  .miembros-page *::before,
+  .miembros-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,50 +1,69 @@
-// FlowBand - Paleta de colores global
-// Tema claro: orden, accesibilidad, tonos grises suaves
-// Usar en TODA la app: @use 'styles/colors' as c;
+// FlowBand — Paleta global
+// Identidad: negro azulado de escenario, verde "afinado" (la luz del afinador
+// cuando la nota está en su sitio) y azul noche como apoyo, sobre grises
+// neutros muy claros. Todos los pares texto/fondo cumplen WCAG AA.
+// Usar en toda la app: @use 'styles/colors' as c;
 
-// ─── Primarios / Acento (azul profesional, confianza, accesibilidad) ───
-$color-primary: #0284c7;
-$color-primary-hover: #0ea5e9;
-$color-primary-muted: rgba(2, 132, 199, 0.12);
-$color-primary-subtle: rgba(2, 132, 199, 0.06);
+// ─── Marca ────────────────────────────────────────────────────────────
+$color-primary: #0e7a5a;            // verde afinado (5.3:1 sobre blanco)
+$color-primary-hover: #0b6549;
+$color-primary-strong: #084c37;
+$color-primary-muted: rgba(14, 122, 90, 0.12);
+$color-primary-subtle: rgba(14, 122, 90, 0.06);
+$color-primary-soft: #e4f2ec;       // equivalente opaco de primary-muted
 
-// ─── Fondos (grises suaves, no negro) ─────────────────────────────────
-$color-bg: #f1f5f9;
+$color-highlight: #5fe3b0;          // menta: acento sobre superficies oscuras
+$color-highlight-strong: #2fcf95;
+
+$color-navy: #17385c;               // azul noche: acento secundario
+$color-navy-soft: #e6edf5;
+
+$color-ink: #0c1418;                // negro azulado: barra lateral y cabeceras
+$color-ink-soft: #152127;
+$color-ink-line: rgba(255, 255, 255, 0.08);
+
+// Ámbar reservado para avisos y "pendiente"
+$color-brass: #d9962b;
+$color-brass-strong: #94570a;
+$color-brass-soft: #fbf1dd;
+
+// ─── Fondos ───────────────────────────────────────────────────────────
+$color-bg: #f3f5f4;
 $color-bg-elevated: #ffffff;
-$color-bg-surface: #f8fafc;
-$color-bg-surface-hover: #e2e8f0;
-$color-bg-overlay: rgba(15, 23, 42, 0.4);
+$color-bg-surface: #f8faf9;
+$color-bg-surface-hover: #ebefed;
+$color-bg-overlay: rgba(12, 20, 24, 0.6);
 
-// ─── Texto (contraste accesible) ───────────────────────────────────────
-$color-text: #0f172a;
-$color-text-muted: #64748b;
-$color-text-subtle: #94a3b8;
-$color-text-inverse: #f8fafc;
+// ─── Texto ────────────────────────────────────────────────────────────
+$color-text: #101a1e;
+$color-text-muted: #56636a;         // 5.7:1 sobre el fondo
+$color-text-subtle: #7d898e;
+$color-text-inverse: #f8faf9;
 
 // ─── Bordes ───────────────────────────────────────────────────────────
-$color-border: #e2e8f0;
-$color-border-strong: #cbd5e1;
-$color-border-focus: rgba(2, 132, 199, 0.5);
+$color-border: #e1e6e3;
+$color-border-strong: #cad2ce;
+$color-border-focus: rgba(14, 122, 90, 0.45);
 
 // ─── Estados semánticos ───────────────────────────────────────────────
-$color-success: #059669;
-$color-success-muted: rgba(5, 150, 105, 0.12);
-$color-warning: #d97706;
-$color-warning-muted: rgba(217, 119, 6, 0.12);
-$color-error: #dc2626;
-$color-error-muted: rgba(220, 38, 38, 0.12);
-$color-info: #0284c7;
-$color-info-muted: rgba(2, 132, 199, 0.12);
+$color-success: #0e7a5a;
+$color-success-muted: rgba(14, 122, 90, 0.12);
+$color-warning: #94570a;
+$color-warning-muted: rgba(217, 150, 43, 0.18);
+$color-error: #c2364a;
+$color-error-muted: rgba(194, 54, 74, 0.1);
+$color-info: #17385c;
+$color-info-muted: rgba(23, 56, 92, 0.1);
 
-// ─── Neutros (grises slate) ───────────────────────────────────────────
-$color-neutral-50: #f8fafc;
-$color-neutral-100: #f1f5f9;
-$color-neutral-200: #e2e8f0;
-$color-neutral-300: #cbd5e1;
-$color-neutral-400: #94a3b8;
-$color-neutral-500: #64748b;
-$color-neutral-600: #475569;
-$color-neutral-700: #334155;
-$color-neutral-800: #1e293b;
-$color-neutral-900: #0f172a;
-$color-neutral-950: #020617;
+// ─── Neutros (grises fríos con un punto verde) ────────────────────────
+$color-neutral-50: #f8faf9;
+$color-neutral-100: #f3f5f4;
+$color-neutral-200: #e1e6e3;
+$color-neutral-300: #cad2ce;
+$color-neutral-400: #7d898e;
+$color-neutral-500: #56636a;
+$color-neutral-600: #3f4b51;
+$color-neutral-700: #2a353a;
+$color-neutral-800: #152127;
+$color-neutral-900: #0c1418;
+$color-neutral-950: #060b0d;

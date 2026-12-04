@@ -24,7 +24,7 @@
 
 .event-payment-modal {
   width: 100%;
-  max-width: 440px;
+  max-width: 500px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -80,8 +80,8 @@
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  background: rgba(34, 197, 94, 0.15);
-  color: #16a34a;
+  background: rgba(14, 122, 90, 0.15);
+  color: v.$admin-success;
   border-radius: v.$admin-radius-sm;
   flex-shrink: 0;
 
@@ -127,7 +127,7 @@
 .event-payment-modal-error {
   padding: 0.75rem 1rem;
   background: v.$admin-error-muted;
-  border: 1px solid rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(194, 54, 74, 0.2);
   border-radius: v.$admin-radius-sm;
   color: v.$admin-error;
   font-size: 0.875rem;
@@ -362,14 +362,14 @@
     &.event-payment-modal-status-btn--paid {
       background: v.$admin-success-muted;
       color: v.$admin-success;
-      border-right-color: rgba(5, 150, 105, 0.4);
-      box-shadow: inset 0 0 0 2px rgba(5, 150, 105, 0.3);
+      border-right-color: rgba(14, 122, 90, 0.4);
+      box-shadow: inset 0 0 0 2px rgba(14, 122, 90, 0.3);
     }
 
     &.event-payment-modal-status-btn--pending {
-      background: rgba(245, 158, 11, 0.22);
-      color: #b45309;
-      box-shadow: inset 0 0 0 2px rgba(217, 119, 6, 0.35);
+      background: rgba(217, 150, 43, 0.22);
+      color: v.$admin-brass-strong;
+      box-shadow: inset 0 0 0 2px rgba(217, 150, 43, 0.35);
     }
   }
 }
@@ -447,7 +447,7 @@
 
   &--primary {
     background: v.$admin-accent;
-    color: white;
+    color: #fff;
     border: none;
 
     &:hover:not(:disabled) {
@@ -469,5 +469,158 @@
       background: v.$admin-bg-surface-hover;
       color: v.$admin-text;
     }
+  }
+}
+
+// ─── Coches ────────────────────────────────────────────────────────────────
+.event-payment-modal-cars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-surface;
+
+  legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.35rem;
+    color: v.$admin-text;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+}
+
+.event-payment-modal-cars-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.event-payment-modal-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-elevated;
+  font-size: 0.95rem;
+
+  &:focus {
+    border-color: v.$admin-accent;
+    box-shadow: v.$admin-focus-ring;
+    outline: none;
+  }
+}
+
+.event-payment-modal-drivers-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: v.$admin-text-muted;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.event-payment-modal-drivers-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.event-payment-modal-driver {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid v.$admin-border-strong;
+  border-radius: v.$admin-radius-pill;
+  background: v.$admin-bg-elevated;
+  color: v.$admin-text-muted;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background v.$admin-transition, color v.$admin-transition, border-color v.$admin-transition;
+
+  &:hover {
+    border-color: v.$admin-accent;
+    color: v.$admin-text;
+  }
+
+  &.is-active {
+    border-color: v.$admin-accent;
+    background: v.$admin-accent;
+    color: #fff;
+  }
+}
+
+// ─── Resumen: beneficio y desglose ─────────────────────────────────────────
+.event-payment-modal-summary-row--profit {
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed v.$admin-border-strong;
+  color: v.$admin-accent-strong;
+  font-weight: 700;
+}
+
+.event-payment-modal-breakdown {
+  margin-top: 0.75rem;
+  border-top: 1px solid v.$admin-border;
+  padding-top: 0.6rem;
+
+  summary {
+    color: v.$admin-accent;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    max-height: 14rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    background: v.$admin-bg-elevated;
+    font-size: 0.85rem;
+  }
+}
+
+.event-payment-modal-breakdown-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  small {
+    color: v.$admin-text-muted;
+    font-size: 0.72rem;
+  }
+}
+
+.event-payment-modal-warning {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  background: v.$admin-warning-muted;
+  color: v.$admin-brass-strong;
+  font-size: 0.8rem;
+  line-height: 1.4;
+
+  &--info {
+    margin: 0;
+    background: v.$admin-navy-soft;
+    color: v.$admin-navy;
   }
 }

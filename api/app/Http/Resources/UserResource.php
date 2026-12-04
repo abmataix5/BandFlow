@@ -17,15 +17,13 @@ class UserResource extends JsonResource
             'email'        => $this->email,
             'phone'        => $this->phone,
             'is_admin'     => $this->isAdmin(),
-            'associations' => $this->whenLoaded('associations', function () {
-                return $this->associations->map(fn ($a) => [
-                    'id'   => $a->id,
-                    'name' => $a->name,
-                    'slug' => $a->slug,
-                    'logo' => $a->logo ? '/storage/'.$a->logo : null,
-                    'role' => $a->pivot->role,
-                ]);
-            }),
+            'associations' => $this->whenLoaded('associations', fn () => $this->associations->map(fn ($association) => [
+                'id'   => $association->id,
+                'name' => $association->name,
+                'slug' => $association->slug,
+                'logo' => $association->logo_url,
+                'role' => $association->pivot->role,
+            ])),
         ];
     }
 }

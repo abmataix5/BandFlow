@@ -10,13 +10,13 @@ use Illuminate\Http\JsonResponse;
 class InstrumentController extends Controller
 {
     /**
-     * Listar todos los instrumentos disponibles.
+     * Catálogo global de tipos de instrumento.
      */
     public function index(): JsonResponse
     {
         $instruments = Instrument::orderBy('family')->orderBy('name')->get();
 
-        return response()->json([
+        return $this->success([
             'instruments' => InstrumentResource::collection($instruments),
         ]);
     }

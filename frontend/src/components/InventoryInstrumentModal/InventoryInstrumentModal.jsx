@@ -1,6 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HiMusicNote, HiX, HiPlus, HiTrash, HiPhotograph, HiPaperClip, HiDownload } from 'react-icons/hi'
+import {
+  IconClose,
+  IconDownload,
+  IconNote,
+  IconPaperclip,
+  IconPhoto,
+  IconPlus,
+  IconTrash,
+} from '../icons'
 import { getStorageUrl } from '../../utils/storageUrl'
 import './InventoryInstrumentModal.scss'
 
@@ -23,8 +31,30 @@ export default function InventoryInstrumentModal({
   loading, error,
 }) {
   const { t } = useTranslation()
-  const [form, setForm] = useState(EMPTY_FORM)
-  const [assignType, setAssignType] = useState('none')
+  // El modal se monta al abrirse: el formulario parte del instrumento recibido
+  // y no se reinicia si este cambia (p. ej. al borrar un adjunto), para no
+  // perder lo que se esté editando.
+  const [form, setForm] = useState(() =>
+    instrument
+      ? {
+          name: instrument.name || '',
+          instrument_type_id: instrument.instrument_type_id || '',
+          brand: instrument.brand || '',
+          number: instrument.number || '',
+          serial_number: instrument.serial_number || '',
+          description: instrument.description || '',
+          purchase_year: instrument.purchase_year || '',
+          assigned_member_id: instrument.assigned_member_id || '',
+          assigned_custom_name: instrument.assigned_custom_name || '',
+          custom_attributes: instrument.custom_attributes || [],
+        }
+      : EMPTY_FORM,
+  )
+  const [assignType, setAssignType] = useState(() => {
+    if (instrument?.assigned_member_id) return 'member'
+    if (instrument?.assigned_custom_name) return 'custom'
+    return 'none'
+  })
 
   // Pending files (not yet uploaded)
   const [pendingPhotos, setPendingPhotos] = useState([]) // { file, preview }
@@ -32,32 +62,6 @@ export default function InventoryInstrumentModal({
 
   const photoInputRef = useRef(null)
   const docInputRef = useRef(null)
-
-  useEffect(() => {
-    if (instrument) {
-      setForm({
-        name: instrument.name || '',
-        instrument_type_id: instrument.instrument_type_id || '',
-        brand: instrument.brand || '',
-        number: instrument.number || '',
-        serial_number: instrument.serial_number || '',
-        description: instrument.description || '',
-        purchase_year: instrument.purchase_year || '',
-        assigned_member_id: instrument.assigned_member_id || '',
-        assigned_custom_name: instrument.assigned_custom_name || '',
-        custom_attributes: instrument.custom_attributes || [],
-      })
-      if (instrument.assigned_member_id) setAssignType('member')
-      else if (instrument.assigned_custom_name) setAssignType('custom')
-      else setAssignType('none')
-    } else {
-      setForm(EMPTY_FORM)
-      setAssignType('none')
-    }
-    // Reset pending files when switching instrument
-    setPendingPhotos([])
-    setPendingDocs([])
-  }, [instrument])
 
   // Cleanup preview object URLs on unmount
   useEffect(() => {
@@ -126,7 +130,7 @@ export default function InventoryInstrumentModal({
       <div className="invm-modal">
         <div className="invm-header">
           <div className="invm-header-title">
-            <div className="invm-header-icon"><HiMusicNote aria-hidden /></div>
+            <div className="invm-header-icon"><IconNote aria-hidden /></div>
             <div>
               <h2 className="invm-title">
                 {instrument ? t('inventoryPage.editInstrument') : t('inventoryPage.addInstrument')}
@@ -134,7 +138,7 @@ export default function InventoryInstrumentModal({
             </div>
           </div>
           <button type="button" className="invm-close" onClick={onClose} aria-label={t('common.close')}>
-            <HiX />
+            <IconClose />
           </button>
         </div>
 
@@ -222,7 +226,7 @@ export default function InventoryInstrumentModal({
                 <img src={getStorageUrl(f.url)} alt={f.original_name} className="invm-file-thumb-img" />
                 {onDeleteFile && (
                   <button type="button" className="invm-file-thumb-del" onClick={() => onDeleteFile(f.id)} title={t('inventoryPage.deleteFile')}>
-                    <HiTrash />
+                    <IconTrash />
                   </button>
                 )}
                 <span className="invm-file-thumb-label">{t('inventoryPage.uploaded')}</span>
@@ -233,14 +237,14 @@ export default function InventoryInstrumentModal({
               <div key={idx} className="invm-file-thumb invm-file-thumb--pending">
                 <img src={p.preview} alt={p.file.name} className="invm-file-thumb-img" />
                 <button type="button" className="invm-file-thumb-del" onClick={() => removePendingPhoto(idx)}>
-                  <HiX />
+                  <IconClose />
                 </button>
                 <span className="invm-file-thumb-label invm-file-thumb-label--pending">{t('inventoryPage.pending')}</span>
               </div>
             ))}
             {/* Add photo button */}
             <button type="button" className="invm-file-add" onClick={() => photoInputRef.current?.click()} disabled={loading}>
-              <HiPhotograph aria-hidden />
+              <IconPhoto aria-hidden />
               <span>{t('inventoryPage.addPhoto')}</span>
             </button>
             <input ref={photoInputRef} type="file" accept="image/*" multiple hidden onChange={handlePhotoInput} />
@@ -251,27 +255,27 @@ export default function InventoryInstrumentModal({
           <div className="invm-docs-list">
             {existingDocs.map((f) => (
               <div key={f.id} className="invm-doc-row">
-                <HiPaperClip aria-hidden />
+                <IconPaperclip aria-hidden />
                 <a href={getStorageUrl(f.url)} target="_blank" rel="noopener noreferrer" className="invm-doc-name">{f.original_name}</a>
-                <HiDownload className="invm-doc-dl" aria-hidden />
+                <IconDownload className="invm-doc-dl" aria-hidden />
                 {onDeleteFile && (
                   <button type="button" className="invm-doc-del" onClick={() => onDeleteFile(f.id)} title={t('inventoryPage.deleteFile')}>
-                    <HiTrash />
+                    <IconTrash />
                   </button>
                 )}
               </div>
             ))}
             {pendingDocs.map((d, idx) => (
               <div key={idx} className="invm-doc-row invm-doc-row--pending">
-                <HiPaperClip aria-hidden />
+                <IconPaperclip aria-hidden />
                 <span className="invm-doc-name">{d.file.name}</span>
                 <button type="button" className="invm-doc-del" onClick={() => removePendingDoc(idx)}>
-                  <HiX />
+                  <IconClose />
                 </button>
               </div>
             ))}
             <button type="button" className="invm-file-add invm-file-add--doc" onClick={() => docInputRef.current?.click()} disabled={loading}>
-              <HiPaperClip aria-hidden />
+              <IconPaperclip aria-hidden />
               <span>{t('inventoryPage.addDoc')}</span>
             </button>
             <input ref={docInputRef} type="file" multiple hidden onChange={handleDocInput} />
@@ -283,11 +287,11 @@ export default function InventoryInstrumentModal({
             <div key={i} className="invm-attr-row">
               <input className="invm-input invm-input--attr-label" type="text" placeholder={t('inventoryPage.attrLabel')} value={attr.label} onChange={(e) => updateAttr(i, 'label', e.target.value)} />
               <input className="invm-input invm-input--attr-value" type="text" placeholder={t('inventoryPage.attrValue')} value={attr.value} onChange={(e) => updateAttr(i, 'value', e.target.value)} />
-              <button type="button" className="invm-attr-remove" onClick={() => removeAttr(i)}><HiTrash /></button>
+              <button type="button" className="invm-attr-remove" onClick={() => removeAttr(i)}><IconTrash /></button>
             </div>
           ))}
           <button type="button" className="invm-add-attr-btn" onClick={addAttr}>
-            <HiPlus /><span>{t('inventoryPage.addAttr')}</span>
+            <IconPlus /><span>{t('inventoryPage.addAttr')}</span>
           </button>
 
           <div className="invm-footer">

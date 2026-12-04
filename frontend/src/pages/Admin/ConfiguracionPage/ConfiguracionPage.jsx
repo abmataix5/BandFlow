@@ -3,32 +3,33 @@ import { useTranslation } from 'react-i18next'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { getStorageUrl } from '../../../utils/storageUrl'
 import {
-  HiPhotograph,
-  HiOfficeBuilding,
-  HiTag,
-  HiCode,
-  HiCollection,
-  HiCalendar,
-  HiDocumentText,
-  HiPhone,
-  HiMail,
-  HiGlobe,
-  HiLocationMarker,
-  HiHome,
-  HiMap,
-  HiHashtag,
-  HiFlag,
-  HiIdentification,
-  HiShare,
-  HiKey,
-} from 'react-icons/hi'
+  IconBuilding,
+  IconCalendar,
+  IconCode,
+  IconDocument,
+  IconFlag,
+  IconGlobe,
+  IconHash,
+  IconHome,
+  IconIdCard,
+  IconKey,
+  IconMail,
+  IconMap,
+  IconPhone,
+  IconPhoto,
+  IconPin,
+  IconShare,
+  IconStack,
+  IconTag,
+} from '../../../components/icons'
 import EditableField from '../../../components/EditableField/EditableField'
+import PublicPageSettings from './PublicPageSettings'
 import './ConfiguracionPage.scss'
 
 const slugify = (s) =>
   (s || '')
     .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9\-]/gi, '')
+    .replace(/[^a-z0-9-]/gi, '')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
     .toLowerCase()
@@ -113,7 +114,6 @@ export default function ConfiguracionPage() {
   }
 
   const currentLogoUrl = currentAssociation?.logo ? getStorageUrl(currentAssociation.logo) : null
-  const showLogoPreview = logoPreview || (currentLogoUrl && !logo)
   const displayLogo = logoPreview || currentLogoUrl
 
   return (
@@ -130,7 +130,7 @@ export default function ConfiguracionPage() {
                 <img src={displayLogo} alt={currentAssociation.name} />
               ) : (
                 <div className="configuracion-profile-logo-fallback">
-                  <HiOfficeBuilding />
+                  <IconBuilding />
                 </div>
               )}
               <button
@@ -139,7 +139,7 @@ export default function ConfiguracionPage() {
                 onClick={() => fileInputRef.current?.click()}
                 title={t('association.change')}
               >
-                <HiPhotograph />
+                <IconPhoto />
               </button>
               <input
                 ref={fileInputRef}
@@ -157,7 +157,7 @@ export default function ConfiguracionPage() {
               )}
               {currentAssociation.city && currentAssociation.country && (
                 <span className="configuracion-profile-location">
-                  <HiLocationMarker />
+                  <IconPin />
                   {currentAssociation.city}, {currentAssociation.country}
                 </span>
               )}
@@ -189,7 +189,7 @@ export default function ConfiguracionPage() {
             <section className="configuracion-section">
               <div className="configuracion-section-header">
                 <div className="configuracion-section-icon configuracion-section-icon--identity">
-                  <HiIdentification />
+                  <IconIdCard />
                 </div>
                 <h3 className="configuracion-section-title">{t('association.sectionIdentity')}</h3>
               </div>
@@ -197,7 +197,7 @@ export default function ConfiguracionPage() {
                 <EditableField
                   label={t('association.name')}
                   value={currentAssociation.name}
-                  icon={HiTag}
+                  icon={IconTag}
                   onSave={(v) => saveField('name', v)}
                   placeholder={t('placeholders.associationName')}
                   required
@@ -205,7 +205,7 @@ export default function ConfiguracionPage() {
                 <EditableField
                   label={t('association.code')}
                   value={currentAssociation.slug}
-                  icon={HiCode}
+                  icon={IconCode}
                   onSave={(v) => saveField('slug', slugify(v) || v)}
                   placeholder={t('placeholders.associationSlug')}
                   hint={t('association.codeHint')}
@@ -213,14 +213,14 @@ export default function ConfiguracionPage() {
                 <EditableField
                   label={t('association.type')}
                   value={currentAssociation.type}
-                  icon={HiCollection}
+                  icon={IconStack}
                   onSave={(v) => saveField('type', v)}
                   placeholder={t('placeholders.type')}
                 />
                 <EditableField
                   label={t('association.yearBorn')}
                   value={currentAssociation.year_born ? String(currentAssociation.year_born) : ''}
-                  icon={HiCalendar}
+                  icon={IconCalendar}
                   onSave={(v) => saveField('year_born', v?.trim() ? parseInt(v, 10) : null)}
                   placeholder={t('placeholders.yearBorn')}
                   type="number"
@@ -228,7 +228,7 @@ export default function ConfiguracionPage() {
                 <EditableField
                   label={t('association.description')}
                   value={currentAssociation.description}
-                  icon={HiDocumentText}
+                  icon={IconDocument}
                   onSave={(v) => saveField('description', v)}
                   placeholder={t('placeholders.description')}
                   multiline
@@ -239,7 +239,7 @@ export default function ConfiguracionPage() {
             <section className="configuracion-section">
               <div className="configuracion-section-header">
                 <div className="configuracion-section-icon configuracion-section-icon--contact">
-                  <HiPhone />
+                  <IconPhone />
                 </div>
                 <h3 className="configuracion-section-title">{t('association.sectionContact')}</h3>
               </div>
@@ -247,7 +247,7 @@ export default function ConfiguracionPage() {
                 <EditableField
                   label={t('auth.phone')}
                   value={currentAssociation.phone}
-                  icon={HiPhone}
+                  icon={IconPhone}
                   onSave={(v) => saveField('phone', v)}
                   placeholder={t('placeholders.phone')}
                   type="tel"
@@ -255,7 +255,7 @@ export default function ConfiguracionPage() {
                 <EditableField
                   label={t('association.contactEmail')}
                   value={currentAssociation.email}
-                  icon={HiMail}
+                  icon={IconMail}
                   onSave={(v) => saveField('email', v)}
                   placeholder={t('placeholders.email')}
                   type="email"
@@ -263,7 +263,7 @@ export default function ConfiguracionPage() {
                 <EditableField
                   label={t('association.location')}
                   value={currentAssociation.location}
-                  icon={HiGlobe}
+                  icon={IconGlobe}
                   onSave={(v) => saveField('location', v)}
                   placeholder={t('placeholders.location')}
                 />
@@ -273,7 +273,7 @@ export default function ConfiguracionPage() {
             <section className="configuracion-section">
               <div className="configuracion-section-header">
                 <div className="configuracion-section-icon configuracion-section-icon--address">
-                  <HiHome />
+                  <IconHome />
                 </div>
                 <h3 className="configuracion-section-title">{t('association.sectionAddress')}</h3>
               </div>
@@ -281,42 +281,42 @@ export default function ConfiguracionPage() {
                 <EditableField
                   label={t('association.addressLine1')}
                   value={currentAssociation.address_line_1}
-                  icon={HiHome}
+                  icon={IconHome}
                   onSave={(v) => saveField('address_line_1', v)}
                   placeholder={t('placeholders.addressLine1')}
                 />
                 <EditableField
                   label={t('association.addressLine2')}
                   value={currentAssociation.address_line_2}
-                  icon={HiMap}
+                  icon={IconMap}
                   onSave={(v) => saveField('address_line_2', v)}
                   placeholder={t('placeholders.addressLine2')}
                 />
                 <EditableField
                   label={t('association.city')}
                   value={currentAssociation.city}
-                  icon={HiLocationMarker}
+                  icon={IconPin}
                   onSave={(v) => saveField('city', v)}
                   placeholder={t('placeholders.city')}
                 />
                 <EditableField
                   label={t('association.state')}
                   value={currentAssociation.state}
-                  icon={HiFlag}
+                  icon={IconFlag}
                   onSave={(v) => saveField('state', v)}
                   placeholder={t('placeholders.state')}
                 />
                 <EditableField
                   label={t('association.postalCode')}
                   value={currentAssociation.postal_code}
-                  icon={HiHashtag}
+                  icon={IconHash}
                   onSave={(v) => saveField('postal_code', v)}
                   placeholder={t('placeholders.postalCode')}
                 />
                 <EditableField
                   label={t('association.country')}
                   value={currentAssociation.country}
-                  icon={HiGlobe}
+                  icon={IconGlobe}
                   onSave={(v) => saveField('country', v)}
                   placeholder={t('placeholders.country')}
                 />
@@ -330,7 +330,7 @@ export default function ConfiguracionPage() {
             <div className="configuracion-invite">
               <div className="configuracion-invite-left">
                 <div className="configuracion-section-icon configuracion-section-icon--invite">
-                  <HiShare />
+                  <IconShare />
                 </div>
                 <div>
                   <h2>{t('association.inviteCode')}</h2>
@@ -338,11 +338,14 @@ export default function ConfiguracionPage() {
                 </div>
               </div>
               <div className="configuracion-invite-code">
-                <HiKey />
+                <IconKey />
                 <code>{slug}</code>
               </div>
             </div>
           )}
+
+          {/* Página pública de actos */}
+          {isAdmin && <PublicPageSettings key={currentAssociation.id} />}
         </>
       )}
     </div>

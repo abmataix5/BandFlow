@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { HiArrowLeft } from 'react-icons/hi'
+import { IconArrowLeft } from '../../../components/icons'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
+import { useBackNavigation } from '../../../hooks/useBackNavigation'
 import { fetchEvent, updateEvent } from '../../../services/events/eventService'
 import { fetchMembers } from '../../../services/associations/associationService'
 import './AsignarMusicosPage.scss'
@@ -72,12 +73,13 @@ function getFullName(m) {
 
 export default function AsignarMusicosPage() {
   const { eventId } = useParams()
-  const navigate = useNavigate()
   const { t } = useTranslation()
   const { currentAssociation } = useAssociation()
   const { token } = useAuth()
 
   const [event, setEvent] = useState(null)
+  // Sin historial (enlace directo o recarga) se vuelve a la sección del tipo de evento.
+  const goBack = useBackNavigation(event?.tipo === 'calle' ? '/admin/eventos/calle' : '/admin/eventos/conciertos-ensayos')
   const [allMembers, setAllMembers] = useState([])
   const [assignedIds, setAssignedIds] = useState(new Set())
   const [loading, setLoading] = useState(true)
@@ -111,7 +113,9 @@ export default function AsignarMusicosPage() {
     setSaving(true)
     setError('')
     try {
-      const members = Array.from(ids).map((id) => ({ id, estado: 'pendiente' }))
+      // Solo los ids: el servidor conserva la respuesta de quien ya estaba convocado
+      // y deja como «pendiente» a los nuevos.
+      const members = Array.from(ids).map((id) => ({ id }))
       await updateEvent(token, currentAssociation.slug, event.id, { members })
     } catch (err) {
       setError(err.message)
@@ -166,11 +170,20 @@ export default function AsignarMusicosPage() {
   const half = Math.ceil(sortedMembers.length / 2)
   const leftMembers = sortedMembers.slice(0, half)
   const rightMembers = sortedMembers.slice(half)
+  // Respuesta de cada convocado (para ver de un vistazo quién no puede ir).
+  const responses = Object.fromEntries((event?.members || []).map((m) => [m.id, m]))
 
   const renderTableBody = (members) =>
     members.map((m) => (
-      <tr key={m.id} className={assignedIds.has(m.id) ? 'is-selected' : ''}>
-        <td>{getFullName(m)}</td>
+      <tr key={m.id} className={`${assignedIds.has(m.id) ? 'is-selected' : ''} ${responses[m.id]?.estado === 'rechazado' ? 'is-declined' : ''}`}>
+        <td>
+          {getFullName(m)}
+          {responses[m.id]?.estado === 'rechazado' && (
+            <span className="asignar-musicos-declined" title={responses[m.id].motivo || undefined}>
+              {t('eventsPage.rollCallDeclined')}{responses[m.id].motivo ? `: ${responses[m.id].motivo}` : ''}
+            </span>
+          )}
+        </td>
         <td className={`asignar-musicos-instrument asignar-musicos-instrument--${getPrimaryInstrumentSlug(m)}`}>
           {getPrimaryInstrument(m)}
         </td>
@@ -199,8 +212,8 @@ export default function AsignarMusicosPage() {
     return (
       <div className="asignar-musicos-page">
         <div className="asignar-musicos-error">{error}</div>
-        <button type="button" className="asignar-musicos-back" onClick={() => navigate('/admin/eventos')}>
-          <HiArrowLeft /> {t('eventsPage.backToEvents')}
+        <button type="button" className="asignar-musicos-back" onClick={goBack}>
+          <IconArrowLeft /> {t('eventsPage.backToEvents')}
         </button>
       </div>
     )
@@ -212,10 +225,10 @@ export default function AsignarMusicosPage() {
         <button
           type="button"
           className="asignar-musicos-back"
-          onClick={() => navigate('/admin/eventos')}
+          onClick={goBack}
           aria-label={t('eventsPage.backToEvents')}
         >
-          <HiArrowLeft aria-hidden />
+          <IconArrowLeft aria-hidden />
           <span>{t('eventsPage.backToEvents')}</span>
         </button>
         <h1 className="asignar-musicos-title">

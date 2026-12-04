@@ -1,0 +1,72 @@
+// FlowBand — Mixins compartidos
+// Mismas reglas que las primitivas .fb-btn de global.scss, para los botones
+// que viven dentro de los estilos de cada página.
+@use 'admin-vars' as v;
+
+@mixin btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.625rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: v.$admin-radius-sm;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background v.$admin-transition,
+    border-color v.$admin-transition,
+    color v.$admin-transition,
+    box-shadow v.$admin-transition,
+    transform v.$admin-transition;
+
+  svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+@mixin btn-primary {
+  @include btn-base;
+  background: v.$admin-accent;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(12, 20, 24, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  &:hover:not(:disabled) {
+    background: v.$admin-accent-hover;
+    box-shadow: v.$admin-shadow-accent;
+  }
+}
+
+@mixin btn-secondary {
+  @include btn-base;
+  background: v.$admin-bg-elevated;
+  border-color: v.$admin-border-strong;
+  color: v.$admin-text;
+
+  &:hover:not(:disabled) {
+    background: v.$admin-surface;
+    border-color: v.$admin-text-subtle;
+  }
+}
+
+@mixin btn-sm {
+  min-height: 2.125rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.825rem;
+}

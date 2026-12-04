@@ -2,24 +2,41 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Association;
+use App\Models\AssociationUser;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Association
+ */
 class AssociationResource extends JsonResource
 {
+    private ?string $role = null;
+
     /**
-     * El rol del usuario sobre esta asociación se pasa como additional data.
-     * Uso: (new AssociationResource($assoc))->additional(['role' => 'admin'])
+     * Fija el rol del usuario cuando aún no hay pivot cargado (p. ej. al crear).
      */
+    public function withRole(string $role): static
+    {
+        $this->role = $role;
+
+        return $this;
+    }
+
     public function toArray(Request $request): array
     {
-        $role = $this->additional['role'] ?? 'member';
+        $role = $this->role
+            ?? ($request->user() ? $this->resource->roleFor($request->user()) : null)
+            ?? AssociationUser::ROLE_MEMBER;
 
-        $data = [
+        return [
             'id'             => $this->id,
             'name'           => $this->name,
             'slug'           => $this->slug,
-            'logo'           => $this->logo ? '/storage/'.$this->logo : null,
+            'public_slug'    => $this->public_slug,
+            'public_events'  => (bool) $this->public_events,
+            'logo'           => $this->logo_url,
             'type'           => $this->type,
             'description'    => $this->description,
             'year_born'      => $this->year_born,
@@ -33,12 +50,11 @@ class AssociationResource extends JsonResource
             'phone'          => $this->phone,
             'email'          => $this->email,
             'role'           => $role,
+            // El código de invitación solo lo ven quienes gestionan la asociación.
+            'invite_code'    => $this->when(
+                in_array($role, AssociationUser::MANAGER_ROLES, true) && $this->invite_code,
+                $this->invite_code,
+            ),
         ];
-
-        if (in_array($role, ['admin', 'owner']) && $this->invite_code) {
-            $data['invite_code'] = $this->invite_code;
-        }
-
-        return $data;
     }
 }

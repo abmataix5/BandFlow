@@ -6,18 +6,18 @@
 
   svg {
     display: block;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+    filter: drop-shadow(0 1px 2px rgba(12, 20, 24, 0.15));
   }
 
   &--bronze svg {
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+    filter: drop-shadow(0 1px 2px rgba(12, 20, 24, 0.2));
   }
 
   &--gold svg {
-    filter: drop-shadow(0 1px 3px rgba(218, 165, 32, 0.3));
+    filter: drop-shadow(0 1px 3px rgba(217, 150, 43, 0.3));
   }
 
   &--platinum svg {
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12));
+    filter: drop-shadow(0 1px 2px rgba(12, 20, 24, 0.12));
   }
 }

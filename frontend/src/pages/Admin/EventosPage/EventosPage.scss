@@ -1,4 +1,5 @@
 @use '../../../styles/admin-vars' as v;
+@use '../../../styles/mixins' as m;
 
 $bp-tablet: 768px;
 $bp-mobile: 480px;
@@ -13,7 +14,7 @@ $bp-mobile: 480px;
 .eventos-error {
   padding: 1rem 1.25rem;
   background: v.$admin-error-muted;
-  border: 1px solid rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(194, 54, 74, 0.2);
   border-radius: v.$admin-radius-sm;
   color: v.$admin-error;
   font-size: 0.875rem;
@@ -23,7 +24,7 @@ $bp-mobile: 480px;
 .eventos-success {
   padding: 1rem 1.25rem;
   background: v.$admin-success-muted;
-  border: 1px solid rgba(5, 150, 105, 0.2);
+  border: 1px solid rgba(14, 122, 90, 0.2);
   border-radius: v.$admin-radius-sm;
   color: v.$admin-success;
   font-size: 0.875rem;
@@ -98,8 +99,8 @@ $bp-mobile: 480px;
 
   &.is-active {
     background: v.$admin-accent;
-    color: white;
-    box-shadow: 0 1px 3px rgba(2, 132, 199, 0.3);
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(14, 122, 90, 0.3);
 
     &:hover {
       background: v.$admin-accent-hover;
@@ -145,34 +146,10 @@ $bp-mobile: 480px;
 }
 
 .eventos-add-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: white;
-  background: linear-gradient(135deg, v.$admin-accent 0%, #0ea5e9 100%);
-  border: none;
-  border-radius: v.$admin-radius-sm;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+  @include m.btn-primary;
 
   @media (max-width: $bp-mobile) {
     width: 100%;
-    padding: 0.75rem;
-  }
-
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
-  }
-
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
   }
 
   &--empty {
@@ -224,11 +201,11 @@ $bp-mobile: 480px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, v.$admin-accent-muted 0%, rgba(2, 132, 199, 0.08) 100%);
+  background: v.$admin-accent-soft;
   color: v.$admin-accent;
   border-radius: 50%;
   margin-bottom: 1.5rem;
-  border: 2px solid rgba(2, 132, 199, 0.2);
+  border: 2px solid rgba(14, 122, 90, 0.2);
 
   svg {
     width: 2.5rem;
@@ -255,353 +232,472 @@ $bp-mobile: 480px;
 .eventos-list {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .eventos-month-group {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-}
-
-.eventos-month-title {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: v.$admin-text;
-  text-transform: capitalize;
-  margin: 0 0 0.5rem;
-  padding: 0.75rem 1rem;
-  background: linear-gradient(90deg, v.$admin-accent-muted 0%, transparent 100%);
-  border-left: 4px solid v.$admin-accent;
-  border-radius: 0 v.$admin-radius-sm v.$admin-radius-sm 0;
-  letter-spacing: 0.02em;
-}
-
-.eventos-month-events {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-// ─── Tarjetas de evento ───────────────────────────────────────────────────
-.eventos-card {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.5rem 1.75rem;
-  background: v.$admin-bg-elevated;
-  border: 1px solid v.$admin-border;
-  border-radius: v.$admin-radius;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-
-  @media (max-width: $bp-mobile) {
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1.25rem 1rem;
-  }
-
-  &:hover {
-    border-color: v.$admin-border-strong;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-  }
-}
-
-.eventos-card-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.eventos-card-header {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.eventos-card-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: v.$admin-text;
-  margin: 0;
-  line-height: 1.3;
-}
-
-.eventos-card-tipo {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  padding: 0.35rem 0.65rem;
-  background: v.$admin-accent-muted;
-  color: v.$admin-accent;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.eventos-card-payment-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.35rem 0.65rem;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-
-  svg {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-  }
-
-  &--paid {
-    background: v.$admin-success-muted;
-    color: v.$admin-success;
-    border: 1px solid rgba(22, 163, 74, 0.3);
-  }
-
-  &--pending {
-    background: rgba(245, 158, 11, 0.25);
-    color: #b45309;
-    border: 1px solid rgba(245, 158, 11, 0.4);
-  }
-}
-
-.eventos-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 0.5rem;
-}
-
-.eventos-card-tag {
-  display: inline-block;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  padding: 0.2rem 0.45rem;
-  background: v.$admin-bg-surface;
-  border: 1px solid v.$admin-border;
-  border-radius: 4px;
-  color: v.$admin-text-muted;
-}
-
-.eventos-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  font-size: 0.875rem;
-  color: v.$admin-text-muted;
-  margin-bottom: 0.75rem;
-
-  span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  svg {
-    width: 1.0625rem;
-    height: 1.0625rem;
-    flex-shrink: 0;
-    opacity: 0.8;
-  }
-}
-
-.eventos-card-details {
-  display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.eventos-card-payment {
+.eventos-month-title {
+  position: sticky;
+  top: v.$admin-header-height;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid v.$admin-border;
-  font-size: 0.8125rem;
-}
-
-.eventos-card-payment-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: v.$admin-text-muted;
-
-  svg {
-    width: 1rem;
-    height: 1rem;
-    color: v.$admin-text-subtle;
-  }
-
-  &--amount {
-    font-weight: 600;
-    color: v.$admin-text;
-  }
-
-  &--method {
-    padding: 0.2rem 0.5rem;
-    background: v.$admin-bg-surface;
-    border-radius: 6px;
-    font-size: 0.75rem;
-  }
-
-  &--collected {
-    font-size: 0.75rem;
-    color: v.$admin-text-subtle;
-  }
-
-  &--transport {
-    color: v.$admin-text-muted;
-    font-size: 0.8125rem;
-  }
-}
-
-.eventos-card-payment-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8125rem;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  font-family: v.$admin-font-display;
+  font-size: 1.0625rem;
   font-weight: 700;
-  padding: 0.35rem 0.65rem;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-
-  svg {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-  }
-
-  &--paid {
-    background: v.$admin-success-muted;
-    color: v.$admin-success;
-    border: 1px solid rgba(22, 163, 74, 0.3);
-  }
-
-  &--pending {
-    background: rgba(245, 158, 11, 0.25);
-    color: #b45309;
-    border: 1px solid rgba(245, 158, 11, 0.4);
-  }
-}
-
-.eventos-card-payment-empty {
-  font-size: 0.8125rem;
-  color: v.$admin-text-subtle;
-  font-style: italic;
-}
-
-.eventos-card-detail {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.3rem 0.6rem;
-  border-radius: 6px;
-  text-transform: uppercase;
   letter-spacing: 0.02em;
+  text-transform: capitalize;
+  color: v.$admin-text;
+  background: v.$admin-bg;
+}
 
-  svg {
-    width: 0.875rem;
-    height: 0.875rem;
-    flex-shrink: 0;
+.eventos-month-count {
+  padding: 0 0.45rem;
+  font-family: v.$admin-font;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: v.$admin-text-muted;
+  background: v.$admin-bg-surface;
+  border-radius: v.$admin-radius-pill;
+}
+
+.eventos-month-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+// ─── Tarjeta de acto ──────────────────────────────────────────────────────
+.ev-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+  box-shadow: v.$admin-shadow;
+  transition: transform v.$admin-transition, box-shadow v.$admin-transition, border-color v.$admin-transition;
+
+  &:hover,
+  &:focus-within {
+    border-color: v.$admin-border-strong;
+    box-shadow: v.$admin-shadow-lg;
+    transform: translateY(-2px);
   }
 
-  &--musicos {
-    background: rgba(59, 130, 246, 0.12);
-    color: #2563eb;
+  &.is-next {
+    border-color: v.$admin-accent;
+    box-shadow: 0 0 0 1px v.$admin-accent, v.$admin-shadow-lg;
   }
 
-  &--transporte {
-    background: rgba(34, 197, 94, 0.12);
-    color: #15803d;
-  }
-
-  &--uniforme {
-    background: rgba(168, 85, 247, 0.12);
-    color: #7c3aed;
+  &.is-past {
+    background: v.$admin-bg-surface;
   }
 }
 
-.eventos-card-actions {
-  display: flex;
-  gap: 0.25rem;
-  flex-shrink: 0;
+// Cabecera: bloque de fecha + título; fondo suave para separar del cuerpo
+.ev-card-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.875rem;
+  align-items: start;
+  padding: 1rem 0.75rem 0.875rem 1rem;
+  background: linear-gradient(180deg, v.$admin-bg-surface, transparent);
 
-  @media (max-width: $bp-mobile) {
-    width: 100%;
-    justify-content: flex-end;
-    padding-top: 0.5rem;
-    border-top: 1px solid v.$admin-border;
+  .is-next & {
+    background: linear-gradient(180deg, v.$admin-accent-soft, transparent);
   }
 }
 
-.eventos-action-btn {
+.ev-date {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  border: none;
+  width: 3.5rem;
+  padding: 0.4rem 0.25rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: v.$admin-text;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
   border-radius: v.$admin-radius-sm;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(12, 20, 24, 0.05);
+
+  .is-next & {
+    color: #fff;
+    background: v.$admin-accent;
+    border-color: v.$admin-accent;
+
+    .ev-date-weekday,
+    .ev-date-month {
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+}
+
+.ev-date-weekday,
+.ev-date-month {
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: v.$admin-text-muted;
+}
+
+.ev-date-day {
+  margin: 0.15rem 0;
+  font-family: v.$admin-font-display;
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+
+.ev-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ev-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.ev-chip {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: v.$admin-text-muted;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-pill;
+
+  &--next {
+    color: #fff;
+    background: v.$admin-accent;
+    border-color: v.$admin-accent;
+  }
+
+  &--soon {
+    color: v.$admin-accent-strong;
+    background: v.$admin-accent-soft;
+    border-color: rgba(14, 122, 90, 0.2);
+  }
+}
+
+.ev-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: v.$admin-font-display;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: v.$admin-text;
+}
+
+.ev-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: v.$admin-text;
 
   svg {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    color: v.$admin-text-subtle;
   }
 
-  &:hover {
-    transform: scale(1.05);
+  .is-warning {
+    color: v.$admin-brass-strong;
   }
+}
 
-  &--assign {
-    &:hover {
-      background: v.$admin-success-muted;
-      color: v.$admin-success;
-    }
+.ev-sr-date {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.ev-head-actions {
+  display: flex;
+  gap: 0.125rem;
+  margin-top: -0.25rem;
+  opacity: 0.7;
+  transition: opacity v.$admin-transition;
+
+  .ev-card:hover &,
+  .ev-card:focus-within & {
+    opacity: 1;
   }
+}
 
-  &--payment {
-    &:hover {
-      background: rgba(34, 197, 94, 0.15);
-      color: #16a34a;
-    }
-  }
+// Datos clave en rejilla de 2×2
+.ev-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem 0.75rem;
+  margin: 0;
+  padding: 0.25rem 1rem 0.75rem;
+}
 
-  &--rollcall {
-    &:hover {
-      background: rgba(59, 130, 246, 0.15);
-      color: #2563eb;
-    }
-  }
+.ev-fact {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
 
-  &--edit {
-    &:hover {
-      background: v.$admin-accent-muted;
+  dt {
+    display: flex;
+    flex-shrink: 0;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
       color: v.$admin-accent;
     }
   }
 
-  &--delete {
+  dd {
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: v.$admin-text;
+  }
+}
+
+.ev-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  padding: 0 1rem 0.75rem;
+  font-size: 0.75rem;
+  color: v.$admin-text-muted;
+}
+
+.ev-tag {
+  font-weight: 700;
+  color: v.$admin-navy;
+}
+
+.ev-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0 1rem 0.875rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.ev-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: v.$admin-text-muted;
+  background: v.$admin-bg-surface;
+  border-radius: v.$admin-radius-pill;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  &.is-ok {
+    color: v.$admin-success;
+    background: v.$admin-success-muted;
+  }
+
+  &.is-warning {
+    color: v.$admin-brass-strong;
+    background: v.$admin-brass-soft;
+  }
+
+  &.is-muted {
+    color: v.$admin-text-subtle;
+  }
+
+  &.is-danger {
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: v.$admin-error;
+    background: v.$admin-error-muted;
+    border: none;
+    cursor: pointer;
+
     &:hover {
-      background: v.$admin-error-muted;
-      color: v.$admin-error;
+      background: rgba(194, 54, 74, 0.2);
     }
   }
+}
+
+// Pie siempre abajo: las tarjetas de una fila quedan alineadas
+.ev-card-foot {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid v.$admin-border;
+}
+
+.ev-progress {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+
+  span {
+    display: block;
+    height: 100%;
+    background: v.$admin-success;
+  }
+}
+
+.ev-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: v.$admin-text;
+  background: v.$admin-bg-elevated;
+  border: 1px solid v.$admin-border-strong;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+  transition: background v.$admin-transition, border-color v.$admin-transition, color v.$admin-transition;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &:hover {
+    color: v.$admin-accent;
+    border-color: v.$admin-accent;
+    background: v.$admin-accent-muted;
+  }
+
+  &--primary {
+    flex: 1;
+    color: #fff;
+    background: v.$admin-accent;
+    border-color: v.$admin-accent;
+
+    &:hover {
+      color: #fff;
+      background: v.$admin-accent-hover;
+    }
+  }
+
+  &--square {
+    width: 2.5rem;
+    padding: 0;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+
+    &--square {
+      width: 2.75rem;
+    }
+  }
+}
+
+.ev-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: v.$admin-text-muted;
+  background: transparent;
+  border: none;
+  border-radius: v.$admin-radius-sm;
+  cursor: pointer;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &:hover {
+    color: v.$admin-accent;
+    background: v.$admin-accent-muted;
+  }
+
+  &--danger:hover {
+    color: v.$admin-error;
+    background: v.$admin-error-muted;
+  }
+
+  @media (pointer: coarse) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-card {
+    transition: none;
+
+    &:hover,
+    &:focus-within {
+      transform: none;
+    }
+  }
+}
+
+.eventos-page :is(button, a):focus-visible {
+  outline: 2px solid v.$admin-accent;
+  outline-offset: 2px;
 }
 
 // ─── Paginación ────────────────────────────────────────────────────────────
@@ -640,6 +736,11 @@ $bp-mobile: 480px;
   }
 }
 
+.eventos-pagination-btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
 .eventos-pagination-info {
   font-size: 0.875rem;
   font-weight: 500;
@@ -653,7 +754,7 @@ $bp-mobile: 480px;
   border-radius: v.$admin-radius;
   padding: 1.5rem;
   overflow-x: auto;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 1px 3px rgba(12, 20, 24, 0.06);
 
   @media (max-width: $bp-mobile) {
     padding: 1rem;
@@ -721,7 +822,7 @@ $bp-mobile: 480px;
 
   &.is-active {
     background: v.$admin-accent;
-    color: white;
+    color: #fff;
   }
 }
 
@@ -783,7 +884,7 @@ $bp-mobile: 480px;
 
 .eventos-calendar-weekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
@@ -800,7 +901,7 @@ $bp-mobile: 480px;
 
 .eventos-calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.5rem;
   min-width: 320px;
 
@@ -841,18 +942,18 @@ $bp-mobile: 480px;
   }
 
   &--other {
-    background: rgba(248, 250, 252, 0.5);
+    background: rgba(243, 245, 244, 0.5);
     opacity: 0.6;
   }
 
   &--today {
-    background: linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(2, 132, 199, 0.04) 100%);
-    border-color: rgba(2, 132, 199, 0.25);
-    box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.1);
+    background: linear-gradient(135deg, rgba(14, 122, 90, 0.08) 0%, rgba(14, 122, 90, 0.04) 100%);
+    border-color: rgba(14, 122, 90, 0.25);
+    box-shadow: inset 0 0 0 1px rgba(14, 122, 90, 0.1);
 
     .eventos-calendar-day-num {
       background: v.$admin-accent;
-      color: white;
+      color: #fff;
       font-weight: 700;
     }
   }
@@ -880,54 +981,47 @@ $bp-mobile: 480px;
   overflow-y: auto;
 }
 
-.eventos-calendar-day .eventos-card {
-  padding: 0.6rem 0.75rem;
-  border-radius: 8px;
+.eventos-calendar-day,
+.eventos-calendar-day-events {
+  min-width: 0;
+}
+
+.ev-cal-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.2rem 0.35rem;
+  font: inherit;
+  font-size: 0.6875rem;
+  text-align: left;
+  color: v.$admin-accent-strong;
+  background: v.$admin-accent-soft;
+  border: none;
   border-left: 3px solid v.$admin-accent;
+  border-radius: 4px;
+  cursor: pointer;
 
-  @media (max-width: $bp-mobile) {
-    padding: 0.5rem 0.6rem;
+  &:hover:not(:disabled) {
+    background: v.$admin-accent-muted;
+  }
+
+  &:disabled {
+    cursor: default;
   }
 }
 
-.eventos-calendar-day .eventos-card-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.2;
+.ev-cal-time {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.eventos-calendar-day .eventos-card-meta {
-  margin-bottom: 0;
-  font-size: 0.6875rem;
-  gap: 0.5rem;
-}
-
-.eventos-calendar-day .eventos-card-meta span {
-  display: none;
-}
-
-.eventos-calendar-day .eventos-card-meta .eventos-card-date {
-  display: inline-flex !important;
-  font-size: 0.6875rem;
-}
-
-.eventos-calendar-day .eventos-card-details,
-.eventos-calendar-day .eventos-card-members,
-.eventos-calendar-day .eventos-card-payment-badge {
-  display: none;
-}
-
-.eventos-card-actions--inline {
-  margin-top: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.eventos-calendar-day .eventos-card-actions--inline .eventos-action-btn {
-  width: 1.75rem;
-  height: 1.75rem;
-
-  svg {
-    width: 0.9375rem;
-    height: 0.9375rem;
-  }
+.ev-cal-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: v.$admin-text;
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { resetPassword } from '../../services/auth'
+import Logo from '../../components/Logo'
 import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
 import './ResetPasswordPage.scss'
 
@@ -60,7 +61,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="reset-password-page">
       <div className="reset-password-header">
-        <Link to="/" className="reset-password-logo">FlowBand</Link>
+        <Link to="/" className="reset-password-logo" aria-label="FlowBand"><Logo size={36} /></Link>
         <LanguageSelector />
       </div>
       <div className="reset-password-card">

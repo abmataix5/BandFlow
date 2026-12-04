@@ -3,48 +3,37 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Resources\UserResource;
-use App\Http\Traits\ApiResponse;
 use App\Models\User;
 use App\Services\AuthService;
-use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AuthController extends Controller
 {
-    use ApiResponse;
-
     public function __construct(private AuthService $authService) {}
 
     public function register(RegisterRequest $request): JsonResponse
     {
         $result = $this->authService->register($request->validated());
-        $user   = $result['user']->load('associations');
 
-        return $this->created([
-            'user'       => new UserResource($user),
-            'token'      => $result['token'],
-            'token_type' => 'Bearer',
-        ]);
+        return $this->created($this->sessionPayload($result['user'], $result['token']));
     }
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $result = $this->authService->login($request->email, $request->password);
-        $user   = $result['user']->load('associations');
+        $result = $this->authService->login(
+            $request->validated('email'),
+            $request->validated('password'),
+            $request->ip(),
+        );
 
-        return $this->success([
-            'user'       => new UserResource($user),
-            'token'      => $result['token'],
-            'token_type' => 'Bearer',
-        ]);
+        return $this->success($this->sessionPayload($result['user'], $result['token']));
     }
 
     public function logout(Request $request): JsonResponse
@@ -56,39 +45,76 @@ class AuthController extends Controller
 
     public function user(Request $request): JsonResponse
     {
-        $user = $request->user()->load('associations');
+        return $this->success([
+            'user' => new UserResource($request->user()->load('associations')),
+        ]);
+    }
 
-        return $this->success(['user' => new UserResource($user)]);
+    /**
+     * Solicitar el enlace para restablecer la contraseña.
+     * La respuesta es idéntica exista o no la cuenta (no se revelan emails registrados).
+     */
+    /** El propio usuario edita su nombre y teléfono. */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'first_name' => ['sometimes', 'required', 'string', 'max:100'],
+            'last_name'  => ['sometimes', 'nullable', 'string', 'max:150'],
+            'phone'      => ['sometimes', 'nullable', 'string', 'max:30'],
+        ]);
+
+        $request->user()->update($validated);
+
+        return $this->user($request);
+    }
+
+    /** Cambiar la contraseña conociendo la actual. */
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password'         => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults(), 'different:current_password'],
+        ]);
+
+        $request->user()->update(['password' => \Illuminate\Support\Facades\Hash::make($request->input('password'))]);
+
+        return $this->success(message: __('Contraseña actualizada.'));
+    }
+
+    public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
+    {
+        $status = $this->authService->sendResetLink($request->validated('email'));
+
+        if ($status === Password::RESET_THROTTLED) {
+            return $this->error(__($status), 429);
+        }
+
+        return $this->success(message: __('passwords.sent'));
     }
 
     /**
      * Restablecer contraseña con token (desde enlace de email).
      */
-    public function resetPassword(Request $request): JsonResponse
+    public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
-        $request->validate([
-            'token'    => ['required', 'string'],
-            'email'    => ['required', 'string', 'email'],
-            'password' => ['required', 'confirmed', PasswordRule::defaults()],
-        ]);
-
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (User $user, string $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                ])->setRememberToken(Str::random(60));
-
-                $user->save();
-
-                event(new PasswordReset($user));
-            }
-        );
+        $status = $this->authService->resetPassword($request->validated());
 
         if ($status !== Password::PASSWORD_RESET) {
             return $this->error(__($status), 422);
         }
 
         return $this->success(message: __('passwords.reset'));
+    }
+
+    /**
+     * @return array{user: UserResource, token: string, token_type: string}
+     */
+    private function sessionPayload(User $user, string $token): array
+    {
+        return [
+            'user'       => new UserResource($user->load('associations')),
+            'token'      => $token,
+            'token_type' => 'Bearer',
+        ];
     }
 }

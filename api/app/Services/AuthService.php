@@ -3,30 +3,41 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\PersonName;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
+    private const TOKEN_NAME = 'auth-token';
+
+    /**
+     * @return array{user: User, token: string}
+     */
     public function register(array $data): array
     {
-        $parts = preg_split('/\s+/', trim($data['name'] ?? ''), 2);
+        [$firstName, $lastName] = PersonName::split($data['name'] ?? '', 'User');
+
         $user = User::create([
-            'first_name' => $parts[0] ?? 'User',
-            'last_name'  => $parts[1] ?? '',
-            'email'      => $data['email'],
+            'first_name' => $firstName,
+            'last_name'  => $lastName,
+            'email'      => Str::lower($data['email']),
             'phone'      => $data['phone'] ?? null,
-            'password'   => Hash::make($data['password']),
+            'password'   => $data['password'], // el cast "hashed" del modelo lo cifra
         ]);
 
-        $token = $user->createToken('auth-token')->plainTextToken;
-
-        return ['user' => $user, 'token' => $token];
+        return ['user' => $user, 'token' => $this->issueToken($user)];
     }
 
-    public function login(string $email, string $password): array
+    /**
+     * @return array{user: User, token: string}
+     */
+    public function login(string $email, string $password, ?string $ip = null): array
     {
-        $user = User::where('email', $email)->first();
+        $user = User::where('email', Str::lower($email))->first();
 
         if (! $user || ! Hash::check($password, $user->password)) {
             throw ValidationException::withMessages([
@@ -34,13 +45,50 @@ class AuthService
             ]);
         }
 
-        $token = $user->createToken('auth-token')->plainTextToken;
+        if (! $user->is_active) {
+            throw ValidationException::withMessages([
+                'email' => [__('Esta cuenta está desactivada.')],
+            ]);
+        }
 
-        return ['user' => $user, 'token' => $token];
+        $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $ip])->saveQuietly();
+
+        return ['user' => $user, 'token' => $this->issueToken($user)];
     }
 
     public function logout(User $user): void
     {
         $user->currentAccessToken()->delete();
+    }
+
+    /**
+     * Envía el enlace de restablecimiento. Devuelve el estado del broker.
+     */
+    public function sendResetLink(string $email): string
+    {
+        return Password::sendResetLink(['email' => Str::lower($email)]);
+    }
+
+    /**
+     * Restablece la contraseña con el token recibido por email.
+     * Devuelve el estado del broker (Password::PASSWORD_RESET si todo fue bien).
+     */
+    public function resetPassword(array $credentials): string
+    {
+        return Password::reset($credentials, function (User $user, string $password) {
+            $user->forceFill(['password' => $password])
+                ->setRememberToken(Str::random(60));
+            $user->save();
+
+            // Una contraseña nueva invalida las sesiones abiertas.
+            $user->tokens()->delete();
+
+            event(new PasswordReset($user));
+        });
+    }
+
+    private function issueToken(User $user): string
+    {
+        return $user->createToken(self::TOKEN_NAME)->plainTextToken;
     }
 }

@@ -1,60 +1,25 @@
 @use '../../styles/admin-vars' as v;
 
-$breakpoint-sidebar: 1024px;
-$breakpoint-mobile: 640px;
-
 .admin-layout {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   background: v.$admin-bg;
   font-family: v.$admin-font;
-  position: relative;
-}
-
-.admin-menu-btn {
-  display: none;
-  position: fixed;
-  top: 1rem;
-  left: 1rem;
-  z-index: 150;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  background: v.$admin-surface;
-  border: 1px solid v.$admin-border-strong;
-  border-radius: v.$admin-radius-sm;
-  color: v.$admin-text;
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: v.$admin-surface-hover;
-    border-color: v.$admin-text-muted;
-  }
-
-  @media (max-width: #{$breakpoint-sidebar - 1px}) {
-    display: flex;
-  }
 }
 
 .admin-overlay {
-  display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(2px);
   z-index: 150;
+  background: v.$admin-bg-overlay;
+  backdrop-filter: blur(3px);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.25s ease, visibility 0.25s ease;
 
-  @media (max-width: #{$breakpoint-sidebar - 1px}) {
-    display: block;
-
-    &.admin-overlay--visible {
+  @media (max-width: #{v.$bp-lg - 1px}) {
+    &--visible {
       opacity: 1;
       visibility: visible;
     }
@@ -66,211 +31,102 @@ $breakpoint-mobile: 640px;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  width: 100%;
 }
 
+// ─── Cabecera ──────────────────────────────────────────────────────────────
 .admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  padding: 0.875rem 1.5rem;
-  padding-left: 1.5rem;
+  gap: 1rem;
+  min-height: v.$admin-header-height;
+  padding: 0.75rem 2rem;
+  background: rgba(243, 245, 244, 0.86);
+  backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid v.$admin-border;
-  background: transparent;
 
-  @media (max-width: #{$breakpoint-sidebar - 1px}) {
-    padding-left: 4rem;
-    padding: 0.75rem 1.25rem;
-    padding-left: 4rem;
-  }
-
-  @media (max-width: $breakpoint-mobile) {
+  @media (max-width: #{v.$bp-lg - 1px}) {
     padding: 0.625rem 1rem;
-    padding-left: 3.5rem;
   }
 }
 
-.admin-header-left {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+.admin-menu-btn {
+  display: none;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.625rem;
+  height: 2.625rem;
+  padding: 0;
+  border: 1px solid v.$admin-border-strong;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-elevated;
+  color: v.$admin-text;
+  font-size: 1.3rem;
+  transition: background v.$admin-transition;
+
+  &:hover {
+    background: v.$admin-surface-hover;
+  }
+
+  @media (max-width: #{v.$bp-lg - 1px}) {
+    display: grid;
+  }
+}
+
+.admin-page-title {
   flex: 1;
   min-width: 0;
 }
 
-.admin-page-title {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
 .admin-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: v.$admin-text;
   margin: 0;
-  letter-spacing: -0.02em;
+  overflow: hidden;
+  color: v.$admin-text;
+  font-family: v.$admin-font-display;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
   white-space: nowrap;
 
-  @media (max-width: $breakpoint-mobile) {
-    font-size: 0.9375rem;
+  @media (max-width: #{v.$bp-sm - 1px}) {
+    font-size: 1.25rem;
   }
 }
 
 .admin-desc {
-  font-size: 0.8125rem;
-  color: v.$admin-text-muted;
-  margin: 0;
-  white-space: nowrap;
+  margin: 0.1rem 0 0;
   overflow: hidden;
+  color: v.$admin-text-muted;
+  font-size: 0.825rem;
   text-overflow: ellipsis;
-  max-width: 40ch;
+  white-space: nowrap;
 
-  @media (max-width: $breakpoint-mobile) {
+  @media (max-width: #{v.$bp-sm - 1px}) {
     display: none;
   }
 }
 
-.admin-association-select {
-  position: relative;
-}
-
-.admin-association-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  background: v.$admin-bg;
-  border: 1px solid v.$admin-border;
-  border-radius: v.$admin-radius-sm;
-  color: v.$admin-text-muted;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: v.$admin-surface-hover;
-    color: v.$admin-text;
-    border-color: v.$admin-border-strong;
-  }
-}
-
-.admin-association-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-}
-
-.admin-association-list {
-  position: absolute;
-  top: calc(100% + 0.35rem);
-  left: 0;
-  min-width: 200px;
-  z-index: 2;
-  margin: 0;
-  padding: 0.35rem;
-  list-style: none;
-  background: v.$admin-surface;
-  border: 1px solid v.$admin-border-strong;
-  border-radius: v.$admin-radius-sm;
-  box-shadow: v.$admin-shadow-lg;
-}
-
-.admin-association-item {
-  display: block;
-  width: 100%;
-  padding: 0.5rem 0.875rem;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  color: v.$admin-text-muted;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
-
-  &:hover {
-    background: v.$admin-accent-muted;
-    color: v.$admin-text;
-  }
-
-  &--active {
-    background: v.$admin-accent-muted;
-    color: v.$admin-accent;
-    font-weight: 500;
-  }
-}
-
-.admin-header-divider {
-  width: 1px;
-  height: 1.75rem;
-  background: v.$admin-border;
-  flex-shrink: 0;
-
-  @media (max-width: $breakpoint-mobile) {
-    display: none;
-  }
-}
-
-.admin-user {
+.admin-header-actions {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-shrink: 0;
 }
 
-.admin-email {
-  font-size: 0.8125rem;
-  color: v.$admin-text-muted;
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  @media (max-width: $breakpoint-mobile) {
-    display: none;
-  }
-}
-
-.admin-logout {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  background: transparent;
-  border: none;
-  border-radius: v.$admin-radius-sm;
-  color: v.$admin-text-muted;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  svg {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
-
-  &:hover {
-    color: v.$admin-text;
-    background: v.$admin-surface-hover;
-  }
-}
-
+// ─── Contenido ─────────────────────────────────────────────────────────────
 .admin-content {
   flex: 1;
-  padding: 1.75rem;
-  overflow: auto;
-  background: v.$admin-bg;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 1.75rem 2rem 3rem;
 
-  @media (max-width: #{$breakpoint-sidebar - 1px}) {
-    padding: 1.25rem;
-  }
-
-  @media (max-width: $breakpoint-mobile) {
-    padding: 1rem 0.75rem;
+  @media (max-width: #{v.$bp-lg - 1px}) {
+    padding: 1.25rem 1rem 2.5rem;
   }
 }

@@ -1,11 +1,22 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { HiLogin, HiUserAdd, HiUserGroup, HiArrowLeft, HiArrowRight, HiCheck, HiBadgeCheck, HiShieldCheck, HiPhotograph } from 'react-icons/hi'
+import {
+  IconArrowLeft,
+  IconBadgeCheck,
+  IconCalendar,
+  IconLogin,
+  IconPhoto,
+  IconShield,
+  IconTrumpet,
+  IconUserAdd,
+  IconUsers,
+} from '../../components/icons'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAssociation } from '../../contexts/AssociationContext'
 import { createJoinRequest, fetchAssociationPublic } from '../../services/associations/associationService'
 import LanguageSelector from '../../components/LanguageSelector/LanguageSelector'
+import Logo from '../../components/Logo'
 import authHero from '../../assets/auth.jpeg'
 import './AuthPage.scss'
 
@@ -17,41 +28,29 @@ const AUTH_CHOICE = {
   registerJoin: 'register-join',
 }
 
-const TESTIMONIALS = [
-  {
-    quote: 'Por fin una herramienta que entiende cómo trabajamos. Todo centralizado y sin papeleos.',
-    author: 'Director de banda municipal',
-  },
-  {
-    quote: 'Las solicitudes de entrada se gestionan en minutos. Antes perdíamos horas con emails y hojas de cálculo.',
-    author: 'Presidenta de asociación musical',
-  },
-  {
-    quote: 'Sencillo, intuitivo y gratis para empezar. Exactamente lo que necesitaba nuestra orquesta.',
-    author: 'Administrador de orquesta sinfónica',
-  },
-  {
-    quote: 'Controlamos miembros, eventos y cuentas desde un solo sitio. La junta está encantada.',
-    author: 'Secretario de banda de música',
-  },
-]
+// La portada enlaza a /auth?modo=… para abrir directamente el formulario.
+const CHOICE_BY_MODE = {
+  login: AUTH_CHOICE.login,
+  crear: AUTH_CHOICE.registerCreate,
+  unirme: AUTH_CHOICE.registerJoin,
+}
 
 const getChoices = (t) => [
   {
     id: AUTH_CHOICE.login,
-    icon: HiLogin,
+    icon: IconLogin,
     title: t('auth.login'),
     subtitle: t('auth.loginSubtitle'),
   },
   {
     id: AUTH_CHOICE.registerCreate,
-    icon: HiUserAdd,
+    icon: IconUserAdd,
     title: t('association.createAssociation'),
     subtitle: t('auth.createAssociationSubtitle'),
   },
   {
     id: AUTH_CHOICE.registerJoin,
-    icon: HiUserGroup,
+    icon: IconUsers,
     title: t('auth.joinAssociation'),
     subtitle: t('auth.joinAssociationSubtitle'),
   },
@@ -76,9 +75,10 @@ export default function AuthPage() {
     }
   })()
   const logoInputRef = useRef(null)
-  const [step, setStep] = useState(() => (joinFromUrl ? STEP.form : STEP.choice))
+  const initialChoice = joinFromUrl ? AUTH_CHOICE.registerJoin : CHOICE_BY_MODE[searchParams.get('modo')] || null
+  const [step, setStep] = useState(() => (initialChoice ? STEP.form : STEP.choice))
   const [formStep, setFormStep] = useState(FORM_STEP.user)
-  const [authChoice, setAuthChoice] = useState(() => (joinFromUrl ? AUTH_CHOICE.registerJoin : null))
+  const [authChoice, setAuthChoice] = useState(initialChoice)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [associationSlug, setAssociationSlug] = useState('')
@@ -152,7 +152,7 @@ export default function AuthPage() {
   }
 
   const slugify = (s) =>
-    s.replace(/\s+/g, '-').replace(/[^a-z0-9\-]/gi, '').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase()
+    s.replace(/\s+/g, '-').replace(/[^a-z0-9-]/gi, '').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase()
 
   const handleAssociationNameChange = (e) => {
     const v = e.target.value
@@ -217,7 +217,7 @@ export default function AuthPage() {
         if ((authChoice === AUTH_CHOICE.registerJoin || joinFromUrl) && (associationSlug.trim() || joinFromUrl) && data.token) {
           const slugToJoin = joinFromUrl || associationSlug.trim()
           await createJoinRequest(data.token, slugToJoin)
-          navigate('/', { state: { message: t('home.joinSuccess') }, replace: true })
+          navigate('/mi-banda', { state: { message: t('home.joinSuccess') }, replace: true })
           return
         }
 
@@ -249,113 +249,61 @@ export default function AuthPage() {
   const isUserStep = formStep === FORM_STEP.user
   const isAssociationStep = formStep === FORM_STEP.association
 
-  const [testimonialIndex, setTestimonialIndex] = useState(0)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTestimonialIndex((i) => (i + 1) % TESTIMONIALS.length)
-    }, 5000)
-    return () => clearInterval(interval)
-  }, [])
-
   return (
     <div className={`auth-page${joinFromUrl ? ' auth-page--join' : ''}`}>
       <div className="auth-language-selector">
         <LanguageSelector />
       </div>
-      {!joinFromUrl && <div className="auth-panel auth-panel--brand">
-        <div className="auth-brand-hero" aria-hidden>
-          <img src={authHero} alt="" />
-        </div>
-        <div className="auth-brand">
-          <div className="auth-brand-content">
+      {!joinFromUrl && (
+        <aside className="auth-panel auth-panel--brand">
+          <div className="auth-brand-hero" aria-hidden>
+            <img src={authHero} alt="" />
+          </div>
+          <div className="auth-brand">
+            <Link to="/" className="auth-brand-home" aria-label="FlowBand">
+              <Logo size={44} tone="light" />
+            </Link>
+
             <div className="auth-brand-text">
-              <div className="auth-brand-logo">FlowBand</div>
+              <p className="auth-brand-eyebrow">{t('auth.brandEyebrow')}</p>
               <h2 className="auth-brand-headline">
-                Todo lo que tu banda necesita, en un solo lugar
+                {t('auth.brandHeadline')} <em>{t('auth.brandHeadlineAccent')}</em>
               </h2>
-              <p className="auth-brand-tagline">
-                La plataforma pensada para bandas, orquestas y asociaciones musicales. Gestiona miembros, eventos y finanzas sin complicaciones.
-              </p>
+              <p className="auth-brand-tagline">{t('auth.brandTagline')}</p>
 
               <ul className="auth-brand-benefits">
                 <li>
-                  <HiCheck className="auth-brand-benefit-icon" aria-hidden />
-                  <span>Gestiona miembros y solicitudes de entrada en segundos</span>
+                  <span className="auth-brand-benefit-icon" aria-hidden><IconUsers /></span>
+                  <span>{t('auth.brandBenefitMembers')}</span>
                 </li>
                 <li>
-                  <HiCheck className="auth-brand-benefit-icon" aria-hidden />
-                  <span>Organiza eventos, actuaciones y ensayos</span>
+                  <span className="auth-brand-benefit-icon" aria-hidden><IconCalendar /></span>
+                  <span>{t('auth.brandBenefitEvents')}</span>
                 </li>
                 <li>
-                  <HiCheck className="auth-brand-benefit-icon" aria-hidden />
-                  <span>Controla finanzas e inventario de forma sencilla</span>
+                  <span className="auth-brand-benefit-icon" aria-hidden><IconTrumpet /></span>
+                  <span>{t('auth.brandBenefitInventory')}</span>
                 </li>
               </ul>
-
-              <div className="auth-brand-trust">
-                <span className="auth-brand-trust-item">
-                  <HiBadgeCheck aria-hidden />
-                  Gratis para empezar
-                </span>
-                <span className="auth-brand-trust-item">
-                  <HiShieldCheck aria-hidden />
-                  Tus datos seguros
-                </span>
-              </div>
             </div>
 
-            <div className="auth-brand-carousel">
-            <button
-              type="button"
-              className="auth-brand-carousel-arrow auth-brand-carousel-arrow--prev"
-              onClick={() => setTestimonialIndex((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)}
-              aria-label="Testimonio anterior"
-            >
-              <HiArrowLeft aria-hidden />
-            </button>
-            <button
-              type="button"
-              className="auth-brand-carousel-arrow auth-brand-carousel-arrow--next"
-              onClick={() => setTestimonialIndex((i) => (i + 1) % TESTIMONIALS.length)}
-              aria-label="Testimonio siguiente"
-            >
-              <HiArrowRight aria-hidden />
-            </button>
-            <div className="auth-brand-carousel-track">
-              {TESTIMONIALS.map((t, i) => (
-                <blockquote
-                  key={i}
-                  className={`auth-brand-quote ${i === testimonialIndex ? 'auth-brand-quote--active' : ''}`}
-                  aria-hidden={i !== testimonialIndex}
-                >
-                  <p>«{t.quote}»</p>
-                  <cite>— {t.author}</cite>
-                </blockquote>
-              ))}
-            </div>
-            <div className="auth-brand-carousel-dots" role="tablist" aria-label="Testimonios">
-              {TESTIMONIALS.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === testimonialIndex}
-                  aria-label={`Ver testimonio ${i + 1}`}
-                  className={`auth-brand-carousel-dot ${i === testimonialIndex ? 'auth-brand-carousel-dot--active' : ''}`}
-                  onClick={() => setTestimonialIndex(i)}
-                />
-              ))}
+            <div className="auth-brand-trust">
+              <span className="auth-brand-trust-item">
+                <IconBadgeCheck aria-hidden />
+                {t('auth.brandTrustFree')}
+              </span>
+              <span className="auth-brand-trust-item">
+                <IconShield aria-hidden />
+                {t('auth.brandTrustSafe')}
+              </span>
             </div>
           </div>
-          </div>
-        </div>
-        <div className="auth-brand-decoration" aria-hidden="true" />
-      </div>}
+        </aside>
+      )}
 
       <div className="auth-panel auth-panel--form">
-        <div className="auth-mobile-hero" aria-hidden>
-          <img src={authHero} alt="" />
+        <div className="auth-mobile-logo">
+          <Link to="/" aria-label="FlowBand"><Logo size={38} /></Link>
         </div>
         <div className="auth-card">
           {successMessage && (
@@ -370,7 +318,7 @@ export default function AuthPage() {
                   <img src={joinAssociation.logo_url} alt="" className="auth-join-badge-logo" />
                 ) : (
                   <span className="auth-join-badge-icon-wrap">
-                    <HiUserGroup className="auth-join-badge-icon" aria-hidden />
+                    <IconUsers className="auth-join-badge-icon" aria-hidden />
                   </span>
                 )}
               </div>
@@ -382,6 +330,15 @@ export default function AuthPage() {
           )}
 
           <div className="auth-header">
+            <h1 className="auth-title">
+              {joinFromUrl
+                ? t('auth.joinAssociation')
+                : step === STEP.choice
+                  ? t('auth.welcome')
+                  : isLogin
+                    ? t('auth.login')
+                    : t('auth.register')}
+            </h1>
             <p className="auth-subtitle">
               {joinFromUrl
                 ? t('auth.joinFromLinkTitle', 'Crea tu cuenta para unirte a la asociación')
@@ -556,7 +513,7 @@ export default function AuthPage() {
                         </div>
                       ) : (
                         <label htmlFor="auth-logo" className="auth-logo-placeholder">
-                          <HiPhotograph />
+                          <IconPhoto />
                           <span>Subir logo</span>
                         </label>
                       )}
@@ -627,7 +584,7 @@ export default function AuthPage() {
               )}
 
               <button type="button" className="auth-back auth-back--bottom" onClick={handleBack}>
-                <HiArrowLeft aria-hidden />
+                <IconArrowLeft aria-hidden />
                 {joinFromUrl ? t('auth.backToAuth', 'Ver otras opciones') : t('auth.back', 'Volver')}
               </button>
             </form>

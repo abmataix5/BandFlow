@@ -64,7 +64,7 @@ return new class extends Migration
         });
 
         foreach (DB::table('users')->get() as $user) {
-            $name = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''));
+            $name = trim(($user->first_name ?? '').' '.($user->last_name ?? ''));
             DB::table('users')->where('id', $user->id)->update(['name' => $name ?: 'User']);
         }
 

@@ -5,80 +5,82 @@
 }
 
 .notifications-bell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: none;
-  background: transparent;
-  border-radius: v.$admin-radius-sm;
-  color: v.$admin-text-muted;
-  cursor: pointer;
   position: relative;
-  transition: all 0.2s ease;
+  display: grid;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  padding: 0;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius-sm;
+  background: v.$admin-bg-elevated;
+  color: v.$admin-text-muted;
+  font-size: 1.25rem;
+  transition: background v.$admin-transition, color v.$admin-transition, border-color v.$admin-transition;
 
-  &:hover {
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: v.$admin-border-strong;
+    background: v.$admin-surface;
     color: v.$admin-text;
-    background: v.$admin-surface-hover;
-  }
-
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
   }
 }
 
 .notifications-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 1.125rem;
-  height: 1.125rem;
-  padding: 0 0.25rem;
-  background: v.$admin-error;
-  color: white;
-  font-size: 0.625rem;
+  top: -0.35rem;
+  right: -0.35rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.3rem;
+  border: 2px solid v.$admin-bg;
+  border-radius: v.$admin-radius-pill;
+  background: v.$admin-accent;
+  color: #fff;
+  font-size: 0.65rem;
   font-weight: 700;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  line-height: 1;
 }
 
 .notifications-dropdown {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
-  min-width: 300px;
-  max-width: 380px;
-  background: v.$admin-surface;
-  border: 1px solid v.$admin-border-strong;
-  border-radius: v.$admin-radius-sm;
-  box-shadow: v.$admin-shadow-lg;
-  z-index: 100;
+  z-index: 300;
+  width: min(22rem, calc(100vw - 2rem));
   overflow: hidden;
+  border: 1px solid v.$admin-border;
+  border-radius: v.$admin-radius;
+  background: v.$admin-bg-elevated;
+  box-shadow: v.$admin-shadow-lg;
+  animation: notifications-in 0.16s v.$admin-ease;
+}
+
+@keyframes notifications-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 .notifications-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.875rem 1.25rem;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
   border-bottom: 1px solid v.$admin-border;
-
-  span {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: v.$admin-text;
-  }
+  color: v.$admin-text;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .notifications-all {
-  font-size: 0.75rem;
-  font-weight: 500;
   color: v.$admin-accent;
+  font-size: 0.8rem;
+  font-weight: 600;
   text-decoration: none;
 
   &:hover {
@@ -87,50 +89,116 @@
 }
 
 .notifications-empty {
-  padding: 1.75rem 1.25rem;
-  font-size: 0.875rem;
-  color: v.$admin-text-muted;
-  text-align: center;
   margin: 0;
+  padding: 2rem 1rem;
+  color: v.$admin-text-muted;
+  font-size: 0.875rem;
+  text-align: center;
 }
 
 .notifications-list {
-  list-style: none;
+  max-height: 20rem;
   margin: 0;
-  padding: 0;
-  max-height: 300px;
+  padding: 0.35rem;
   overflow-y: auto;
-}
-
-.notifications-item {
-  border-bottom: 1px solid v.$admin-border;
-
-  &:last-child {
-    border-bottom: none;
-  }
+  list-style: none;
 }
 
 .notifications-item-link {
-  display: block;
-  padding: 0.875rem 1.25rem;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.625rem;
+  border-radius: v.$admin-radius-sm;
+  color: v.$admin-text;
+  font-size: 0.85rem;
+  line-height: 1.4;
   text-decoration: none;
-  color: v.$admin-text-muted;
-  font-size: 0.8125rem;
-  transition: background 0.2s ease;
+  transition: background v.$admin-transition;
 
   &:hover {
     background: v.$admin-surface-hover;
   }
+}
 
-  strong {
-    color: v.$admin-text;
-    font-weight: 600;
-  }
+.notifications-item-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 50%;
+  background: v.$admin-accent-muted;
+  color: v.$admin-accent;
+  font-size: 1.05rem;
+}
+
+.notifications-item-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .notifications-item-time {
-  display: block;
-  font-size: 0.6875rem;
-  opacity: 0.7;
-  margin-top: 0.25rem;
+  color: v.$admin-text-subtle;
+  font-size: 0.75rem;
+}
+
+// ─── Avisos de bajas ──────────────────────────────────────────────────────
+.notifications-badge--alert {
+  background: #c2364a;
+}
+
+.notifications-item--notice .notifications-item-link {
+  cursor: default;
+}
+
+.notifications-item-icon--alert {
+  color: #c2364a;
+  background: rgba(194, 54, 74, 0.12);
+}
+
+.notifications-item-quote {
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: #3d4b47;
+}
+
+.notifications-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+}
+
+.notifications-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: #0e7a5a;
+  border: 1px solid #0e7a5a;
+  border-radius: 8px;
+  cursor: pointer;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  &--ghost {
+    color: #3d4b47;
+    background: transparent;
+    border-color: #d3dbd8;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
 }

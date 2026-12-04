@@ -1,3 +1,5 @@
+import { getTenureTier } from '../../utils/tenure'
+
 /**
  * Medalla de antigüedad según años en la asociación:
  * 0-10: Bronce | 10-25: Plata | 25-50: Oro | 50+: Platino
@@ -7,15 +9,6 @@ const MEDAL_COLORS = {
   silver: { fill: '#c0c0c0', stroke: '#a0a0a0' },
   gold: { fill: '#ffd700', stroke: '#daa520' },
   platinum: { fill: '#e5e4e2', stroke: '#b8b8b8' },
-}
-
-export function getTenureTier(years, months) {
-  const totalYears = (years ?? 0) + (months ?? 0) / 12
-  if (totalYears >= 50) return 'platinum'
-  if (totalYears >= 25) return 'gold'
-  if (totalYears >= 10) return 'silver'
-  if (totalYears >= 0 || (years != null || months != null)) return 'bronze'
-  return null
 }
 
 export default function TenureMedal({ years, months, size = 28, title }) {

@@ -1,8 +1,9 @@
-// FlowBand Admin - Design Tokens
-// Usa la paleta global de colores
+// FlowBand — Design tokens (SCSS)
+// Los mismos valores están disponibles en tiempo de ejecución como custom
+// properties (--fb-*) definidas en styles/global.scss.
 @use 'colors' as c;
 
-// Colores (referencia a _colors.scss)
+// Colores
 $admin-bg: c.$color-bg;
 $admin-bg-elevated: c.$color-bg-elevated;
 $admin-bg-overlay: c.$color-bg-overlay;
@@ -17,16 +18,50 @@ $admin-text-muted: c.$color-text-muted;
 $admin-text-subtle: c.$color-text-subtle;
 $admin-accent: c.$color-primary;
 $admin-accent-hover: c.$color-primary-hover;
+$admin-accent-strong: c.$color-primary-strong;
 $admin-accent-muted: c.$color-primary-muted;
+$admin-accent-soft: c.$color-primary-soft;
+$admin-highlight: c.$color-highlight;
+$admin-highlight-strong: c.$color-highlight-strong;
+$admin-navy: c.$color-navy;
+$admin-navy-soft: c.$color-navy-soft;
+$admin-brass: c.$color-brass;
+$admin-brass-strong: c.$color-brass-strong;
+$admin-brass-soft: c.$color-brass-soft;
+$admin-ink: c.$color-ink;
+$admin-ink-soft: c.$color-ink-soft;
 $admin-success: c.$color-success;
 $admin-success-muted: c.$color-success-muted;
 $admin-warning: c.$color-warning;
+$admin-warning-muted: c.$color-warning-muted;
 $admin-error: c.$color-error;
 $admin-error-muted: c.$color-error-muted;
 
-// Tokens específicos del admin (no colores)
-$admin-radius: 12px;
-$admin-radius-sm: 8px;
-$admin-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-$admin-shadow-lg: 0 4px 12px rgba(15, 23, 42, 0.1);
-$admin-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+// Forma
+$admin-radius: 16px;
+$admin-radius-sm: 10px;
+$admin-radius-pill: 999px;
+
+// Sombras (tintadas con el negro azulado de marca, nunca negro puro)
+$admin-shadow: 0 1px 2px rgba(12, 20, 24, 0.04), 0 2px 8px rgba(12, 20, 24, 0.04);
+$admin-shadow-lg: 0 4px 10px rgba(12, 20, 24, 0.05), 0 16px 36px rgba(12, 20, 24, 0.1);
+$admin-shadow-accent: 0 6px 16px rgba(14, 122, 90, 0.28);
+$admin-focus-ring: 0 0 0 3px rgba(14, 122, 90, 0.22);
+
+// Tipografía
+$admin-font: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$admin-font-display: 'Barlow Semi Condensed', 'Arial Narrow', 'Manrope', sans-serif;
+$admin-font-mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+// Movimiento
+$admin-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+$admin-transition: 0.18s $admin-ease;
+
+// Layout
+$admin-sidebar-width: 256px;
+$admin-header-height: 68px;
+
+// Breakpoints
+$bp-sm: 640px;
+$bp-md: 768px;
+$bp-lg: 1024px;

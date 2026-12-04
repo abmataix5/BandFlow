@@ -1,9 +1,12 @@
 import { useState, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAssociation } from '../../../contexts/AssociationContext'
-import { HiPhotograph } from 'react-icons/hi'
+import { IconPhoto } from '../../../components/icons'
+import Logo from '../../../components/Logo'
 import './OnboardingPage.scss'
 
 export default function OnboardingPage() {
+  const { t } = useTranslation()
   const { createAssociation } = useAssociation()
   const fileInputRef = useRef(null)
   const [name, setName] = useState('')
@@ -30,7 +33,7 @@ export default function OnboardingPage() {
         logo: logo || undefined,
       })
     } catch (err) {
-      setError(err.message || 'No se pudo crear la asociación. Inténtalo de nuevo.')
+      setError(err.message || t('onboarding.createError'))
     } finally {
       setLoading(false)
     }
@@ -39,10 +42,10 @@ export default function OnboardingPage() {
   const handleNameChange = (e) => {
     const v = e.target.value
     setName(v)
-    if (!slug || slug === name.replace(/\s+/g, '-').replace(/[^a-z0-9\-]/gi, '').toLowerCase()) {
+    if (!slug || slug === name.replace(/\s+/g, '-').replace(/[^a-z0-9-]/gi, '').toLowerCase()) {
       const s = v
         .replace(/\s+/g, '-')
-        .replace(/[^a-z0-9\-]/gi, '')
+        .replace(/[^a-z0-9-]/gi, '')
         .replace(/-+/g, '-')
         .replace(/^-|-$/g, '')
         .toLowerCase()
@@ -54,7 +57,7 @@ export default function OnboardingPage() {
     const file = e.target.files?.[0]
     if (file) {
       if (!file.type.startsWith('image/')) {
-        setError('El logo debe ser una imagen (JPG, PNG, etc.)')
+        setError(t('association.logoMustBeImage'))
         return
       }
       setLogo(file)
@@ -75,17 +78,18 @@ export default function OnboardingPage() {
 
   return (
     <div className="onboarding-page">
+      <Logo size={40} className="onboarding-logo" />
       <div className="onboarding-card">
         <div className="onboarding-header">
-          <h1>Crear tu asociación</h1>
-          <p>Completa los datos de tu asociación para empezar a gestionar miembros, eventos y finanzas.</p>
+          <h1>{t('onboarding.title')}</h1>
+          <p>{t('onboarding.desc')}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="onboarding-form">
           {error && <div className="onboarding-error">{error}</div>}
 
           <div className="onboarding-field onboarding-field--logo">
-            <label>Logo (opcional)</label>
+            <label htmlFor="logo">{t('onboarding.logoOptional')}</label>
             <div className="onboarding-logo-upload">
               <input
                 ref={fileInputRef}
@@ -97,58 +101,58 @@ export default function OnboardingPage() {
               />
               {logoPreview ? (
                 <div className="onboarding-logo-preview">
-                  <img src={logoPreview} alt="Vista previa del logo" />
+                  <img src={logoPreview} alt={t('onboarding.logoPreview')} />
                   <button type="button" className="onboarding-logo-remove" onClick={removeLogo}>
-                    Quitar
+                    {t('association.remove')}
                   </button>
                 </div>
               ) : (
                 <label htmlFor="logo" className="onboarding-logo-placeholder">
-                  <HiPhotograph />
-                  <span>Subir logo</span>
+                  <IconPhoto />
+                  <span>{t('association.uploadLogo')}</span>
                 </label>
               )}
             </div>
           </div>
 
           <div className="onboarding-field">
-            <label htmlFor="name">Nombre de la asociación</label>
+            <label htmlFor="name">{t('onboarding.name')}</label>
             <input
               id="name"
               type="text"
               value={name}
               onChange={handleNameChange}
-              placeholder="Ej: Banda Municipal de Valencia"
+              placeholder={t('onboarding.namePlaceholder')}
               required
               autoFocus
             />
           </div>
 
           <div className="onboarding-field">
-            <label htmlFor="slug">Código de la asociación</label>
+            <label htmlFor="slug">{t('onboarding.code')}</label>
             <input
               id="slug"
               type="text"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              placeholder="ej: banda-municipal-valencia"
+              placeholder={t('home.joinPlaceholder')}
             />
-            <span className="onboarding-hint">Solo minúsculas, números y guiones. Compártelo para que otros puedan unirse.</span>
+            <span className="onboarding-hint">{t('association.codeHint')}</span>
           </div>
 
           <div className="onboarding-field">
-            <label htmlFor="location">Ubicación</label>
+            <label htmlFor="location">{t('association.location')}</label>
             <input
               id="location"
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Ej: Valencia, España"
+              placeholder={t('onboarding.locationPlaceholder')}
             />
           </div>
 
           <div className="onboarding-field">
-            <label htmlFor="phone">Teléfono</label>
+            <label htmlFor="phone">{t('auth.phone')}</label>
             <input
               id="phone"
               type="tel"
@@ -159,18 +163,18 @@ export default function OnboardingPage() {
           </div>
 
           <div className="onboarding-field">
-            <label htmlFor="email">Email de contacto</label>
+            <label htmlFor="email">{t('association.contactEmail')}</label>
             <input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="contacto@asociacion.com"
+              placeholder={t('onboarding.emailPlaceholder')}
             />
           </div>
 
           <button type="submit" className="onboarding-submit" disabled={loading || !name.trim()}>
-            {loading ? 'Creando...' : 'Crear asociación'}
+            {loading ? t('association.creating') : t('association.createAssociation')}
           </button>
         </form>
       </div>

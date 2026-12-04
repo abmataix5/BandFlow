@@ -240,7 +240,7 @@
 .member-edit-modal-error {
   padding: 0.75rem 1rem;
   background: v.$admin-error-muted;
-  border: 1px solid rgba(220, 38, 38, 0.25);
+  border: 1px solid rgba(194, 54, 74, 0.25);
   border-radius: v.$admin-radius-sm;
   color: v.$admin-error;
   font-size: 0.875rem;
@@ -435,7 +435,7 @@
     }
 
     &.is-primary {
-      color: #f59e0b;
+      color: v.$admin-brass-strong;
     }
 
     svg {
@@ -576,7 +576,7 @@
   z-index: 300 !important;
 
   .react-datepicker {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     border: 1px solid v.$admin-border;
     border-radius: v.$admin-radius;
     box-shadow: v.$admin-shadow-lg;
@@ -701,7 +701,7 @@
   &--primary {
     background: v.$admin-accent;
     border: none;
-    color: white;
+    color: #fff;
 
     &:hover:not(:disabled) {
       background: v.$admin-accent-hover;
@@ -712,4 +712,12 @@
       cursor: not-allowed;
     }
   }
+}
+
+.member-edit-modal-role-hint {
+  display: block;
+  margin-top: 0.35rem;
+  color: v.$admin-text-muted;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }

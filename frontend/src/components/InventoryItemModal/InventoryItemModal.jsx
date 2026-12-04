@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HiCube, HiX, HiPlus, HiTrash } from 'react-icons/hi'
+import { IconBox, IconClose, IconPlus, IconTrash } from '../icons'
 import './InventoryItemModal.scss'
 
 const EMPTY_FORM = {
@@ -16,7 +16,21 @@ const EMPTY_FORM = {
 
 export default function InventoryItemModal({ item, category, categories = [], onClose, onSave, loading, error }) {
   const { t } = useTranslation()
-  const [form, setForm] = useState(EMPTY_FORM)
+  // El modal se monta al abrirse: el formulario parte del ítem recibido.
+  const [form, setForm] = useState(() =>
+    item
+      ? {
+          name: item.name || '',
+          brand: item.brand || '',
+          description: item.description || '',
+          quantity: item.quantity ?? 1,
+          serial_number: item.serial_number || '',
+          purchase_year: item.purchase_year || '',
+          category_id: item.category_id ?? category?.id ?? '',
+          custom_attributes: item.custom_attributes || [],
+        }
+      : { ...EMPTY_FORM, category_id: category?.id ?? '' },
+  )
 
   // Flat list of all categories + subcategories for the selector
   const flatCategories = useMemo(() => {
@@ -29,23 +43,6 @@ export default function InventoryItemModal({ item, category, categories = [], on
     }
     return flat
   }, [categories])
-
-  useEffect(() => {
-    if (item) {
-      setForm({
-        name: item.name || '',
-        brand: item.brand || '',
-        description: item.description || '',
-        quantity: item.quantity ?? 1,
-        serial_number: item.serial_number || '',
-        purchase_year: item.purchase_year || '',
-        category_id: item.category_id ?? category?.id ?? '',
-        custom_attributes: item.custom_attributes || [],
-      })
-    } else {
-      setForm({ ...EMPTY_FORM, category_id: category?.id ?? '' })
-    }
-  }, [item, category?.id])
 
   const set = (field, value) => setForm((prev) => ({ ...prev, [field]: value }))
 
@@ -83,7 +80,7 @@ export default function InventoryItemModal({ item, category, categories = [], on
             <div className="invim-header-icon">
               {category?.icon
                 ? <span className="invim-header-emoji" aria-hidden>{category.icon}</span>
-                : <HiCube aria-hidden />
+                : <IconBox aria-hidden />
               }
             </div>
             <div>
@@ -94,7 +91,7 @@ export default function InventoryItemModal({ item, category, categories = [], on
             </div>
           </div>
           <button type="button" className="invim-close" onClick={onClose} aria-label={t('common.close')}>
-            <HiX />
+            <IconClose />
           </button>
         </div>
 
@@ -171,12 +168,12 @@ export default function InventoryItemModal({ item, category, categories = [], on
               <input className="invim-input invim-input--attr-label" type="text" placeholder={t('inventoryPage.attrLabel')} value={attr.label} onChange={(e) => updateAttr(i, 'label', e.target.value)} />
               <input className="invim-input invim-input--attr-value" type="text" placeholder={t('inventoryPage.attrValue')} value={attr.value} onChange={(e) => updateAttr(i, 'value', e.target.value)} />
               <button type="button" className="invim-attr-remove" onClick={() => removeAttr(i)}>
-                <HiTrash />
+                <IconTrash />
               </button>
             </div>
           ))}
           <button type="button" className="invim-add-attr-btn" onClick={addAttr}>
-            <HiPlus />
+            <IconPlus />
             <span>{t('inventoryPage.addAttr')}</span>
           </button>
 

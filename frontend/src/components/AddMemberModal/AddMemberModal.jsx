@@ -1,8 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HiX, HiClipboardCopy, HiCheck, HiLink, HiUserAdd } from 'react-icons/hi'
+import {
+  IconCheck,
+  IconClose,
+  IconCopy,
+  IconLink,
+  IconUserAdd,
+} from '../icons'
 import { createMember } from '../../services/associations/associationService'
 import MemberEditModal from '../MemberEditModal/MemberEditModal'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 import './AddMemberModal.scss'
 
 const TAB = { link: 'link', manual: 'manual' }
@@ -13,6 +20,8 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
   const [copied, setCopied] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, Boolean(association))
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -82,21 +91,23 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
 
   return (
     <div
+      ref={dialogRef}
       className="add-member-modal-overlay"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={t('membersPage.addManually', 'Crear manualmente')}
+      aria-label={t('membersPage.addMember')}
     >
       <div className="add-member-modal" onClick={(e) => e.stopPropagation()}>
         <div className="add-member-modal-header">
+          <h2 className="add-member-modal-title">{t('membersPage.addMember')}</h2>
           <button
             type="button"
             className="add-member-modal-close"
             onClick={onClose}
             aria-label={t('common.close')}
           >
-            <HiX />
+            <IconClose />
           </button>
         </div>
         <div className="add-member-modal-body">
@@ -106,7 +117,7 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
               className={`add-member-modal-tab ${tab === TAB.manual ? 'is-active' : ''}`}
               onClick={() => setTab(TAB.manual)}
             >
-              <HiUserAdd aria-hidden />
+              <IconUserAdd aria-hidden />
               {t('membersPage.addManually', 'Crear manualmente')}
             </button>
             <button
@@ -114,7 +125,7 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
               className={`add-member-modal-tab ${tab === TAB.link ? 'is-active' : ''}`}
               onClick={() => setTab(TAB.link)}
             >
-              <HiLink aria-hidden />
+              <IconLink aria-hidden />
               {t('membersPage.addByLink', 'Por enlace')}
             </button>
           </div>
@@ -130,7 +141,7 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
                   onClick={handleCopy}
                   aria-label={t('common.copy')}
                 >
-                  {copied ? <HiCheck /> : <HiClipboardCopy />}
+                  {copied ? <IconCheck /> : <IconCopy />}
                   <span>{copied ? t('common.copied') : t('common.copy')}</span>
                 </button>
               </div>
@@ -150,7 +161,7 @@ export default function AddMemberModal({ association, onClose, token, onSuccess 
                     onClick={handleCopyLink}
                     aria-label={t('common.copy')}
                   >
-                    {copied ? <HiCheck /> : <HiClipboardCopy />}
+                    {copied ? <IconCheck /> : <IconCopy />}
                   </button>
                 </div>
               </div>

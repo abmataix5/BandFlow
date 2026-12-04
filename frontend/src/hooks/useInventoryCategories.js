@@ -1,4 +1,6 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { useFlashMessage } from './useFlashMessage'
+import { useUrlState } from './useUrlState'
 import {
   fetchInventoryCategories,
   createInventoryCategory,
@@ -12,11 +14,15 @@ import {
   deleteInventoryItemFile,
 } from '../services/inventory/inventoryService'
 
+// Categoría abierta en la URL: se conserva al volver atrás o recargar.
+const URL_DEFAULTS = { categoria: '' }
+
 export function useInventoryCategories(association, token, t) {
+  const slug = association?.slug ?? null
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [successMsg, setSuccessMsg] = useState('')
+  const [successMsg, flash] = useFlashMessage()
 
   // Category modal
   const [editingCategory, setEditingCategory] = useState(null)
@@ -26,7 +32,8 @@ export function useInventoryCategories(association, token, t) {
   const [categoryModalError, setCategoryModalError] = useState('')
 
   // Expanded category (to show its items)
-  const [expandedCategoryId, setExpandedCategoryId] = useState(null)
+  const [url, updateUrl] = useUrlState(URL_DEFAULTS)
+  const expandedCategoryId = url.categoria ? Number(url.categoria) : null
   const [categoryItems, setCategoryItems] = useState({})
   const [categoryPagination, setCategoryPagination] = useState({})
   const [itemsLoading, setItemsLoading] = useState({})
@@ -39,28 +46,24 @@ export function useInventoryCategories(association, token, t) {
   const [itemModalLoading, setItemModalLoading] = useState(false)
   const [itemModalError, setItemModalError] = useState('')
 
-  const flash = (msg) => {
-    setSuccessMsg(msg)
-    setTimeout(() => setSuccessMsg(''), 3000)
-  }
 
   const loadCategories = useCallback(() => {
-    if (!association || !token) return
+    if (!slug || !token) return
     setLoading(true)
     setError('')
-    fetchInventoryCategories(token, association.slug)
+    fetchInventoryCategories(token, slug)
       .then(setCategories)
       .catch((err) => { setError(err.message); setCategories([]) })
       .finally(() => setLoading(false))
-  }, [association?.id, association?.slug, token])
+  }, [slug, token])
 
   useEffect(() => { loadCategories() }, [loadCategories])
 
   const loadCategoryItems = useCallback(async (categoryId, page = 1) => {
-    if (!association || !token) return
+    if (!slug || !token) return
     setItemsLoading((prev) => ({ ...prev, [categoryId]: true }))
     try {
-      const { items, pagination } = await fetchInventoryItems(token, association.slug, categoryId, {
+      const { items, pagination } = await fetchInventoryItems(token, slug, categoryId, {
         per_page: itemsPerPage,
         page,
       })
@@ -71,27 +74,26 @@ export function useInventoryCategories(association, token, t) {
     } finally {
       setItemsLoading((prev) => ({ ...prev, [categoryId]: false }))
     }
-  }, [association?.id, association?.slug, token])
+  }, [slug, token])
 
   const toggleCategory = (categoryId) => {
-    if (expandedCategoryId === categoryId) {
-      setExpandedCategoryId(null)
-    } else {
-      setExpandedCategoryId(categoryId)
-      if (!categoryItems[categoryId]) {
-        loadCategoryItems(categoryId)
-      }
-      // When selecting a root category, also pre-load items for all its children
-      const rootCat = categories.find((c) => c.id === categoryId && !c.parent_id)
-      if (rootCat) {
-        for (const sub of (rootCat.children || [])) {
-          if (!categoryItems[sub.id]) {
-            loadCategoryItems(sub.id)
-          }
-        }
+    updateUrl({ categoria: expandedCategoryId === categoryId ? '' : categoryId })
+  }
+
+  // Carga los artículos de la categoría abierta (y de sus subcategorías si es
+  // raíz). También cubre volver atrás o recargar con una categoría en la URL.
+  const requestedRef = useRef(new Set())
+  useEffect(() => {
+    if (!expandedCategoryId || categories.length === 0) return
+    const root = categories.find((c) => c.id === expandedCategoryId && !c.parent_id)
+    const ids = [expandedCategoryId, ...(root?.children || []).map((sub) => sub.id)]
+    for (const id of ids) {
+      if (!requestedRef.current.has(id)) {
+        requestedRef.current.add(id)
+        loadCategoryItems(id)
       }
     }
-  }
+  }, [expandedCategoryId, categories, loadCategoryItems])
 
   // ─── Category CRUD ────────────────────────────────────────────────────────
 
@@ -117,12 +119,12 @@ export function useInventoryCategories(association, token, t) {
   }
 
   const handleSaveCategory = async (formData) => {
-    if (!token || !association) return
+    if (!token || !slug) return
     setCategoryModalLoading(true)
     setCategoryModalError('')
     try {
       if (editingCategory) {
-        const updated = await updateInventoryCategory(token, association.slug, editingCategory.id, formData)
+        const updated = await updateInventoryCategory(token, slug, editingCategory.id, formData)
         setCategories((prev) => prev.map((c) => {
           if (c.id === updated.id) return { ...c, ...updated }
           return {
@@ -133,7 +135,7 @@ export function useInventoryCategories(association, token, t) {
         flash(t('inventoryPage.updateSuccess'))
       } else {
         const payload = { ...formData, parent_id: categoryModalParent?.id ?? null }
-        const created = await createInventoryCategory(token, association.slug, payload)
+        const created = await createInventoryCategory(token, slug, payload)
         if (categoryModalParent) {
           setCategories((prev) => prev.map((c) => {
             if (c.id !== categoryModalParent.id) return c
@@ -153,10 +155,10 @@ export function useInventoryCategories(association, token, t) {
   }
 
   const handleDeleteCategory = async (category) => {
-    if (!token || !association || !window.confirm(t('inventoryPage.deleteCategoryConfirm', { name: category.name }))) return
+    if (!token || !slug || !window.confirm(t('inventoryPage.deleteCategoryConfirm', { name: category.name }))) return
     setError('')
     try {
-      await deleteInventoryCategory(token, association.slug, category.id)
+      await deleteInventoryCategory(token, slug, category.id)
       setCategories((prev) => {
         const filtered = prev.filter((c) => c.id !== category.id)
         return filtered.map((c) => ({
@@ -219,12 +221,12 @@ export function useInventoryCategories(association, token, t) {
   }
 
   const handleSaveItem = async (formData) => {
-    if (!token || !association || !itemModalCategory) return
+    if (!token || !slug || !itemModalCategory) return
     setItemModalLoading(true)
     setItemModalError('')
     try {
       if (editingItem) {
-        const updated = await updateInventoryItem(token, association.slug, editingItem.id, formData)
+        const updated = await updateInventoryItem(token, slug, editingItem.id, formData)
         const oldCategoryId = itemModalCategory.id
         const newCategoryId = updated.category_id ?? oldCategoryId
 
@@ -244,7 +246,7 @@ export function useInventoryCategories(association, token, t) {
           adjustCount(oldCategoryId, -1)
           adjustCount(newCategoryId, +1)
           // Switch the visible panel to the new category
-          setExpandedCategoryId(newCategoryId)
+          updateUrl({ categoria: newCategoryId })
         } else {
           setCategoryItems((prev) => ({
             ...prev,
@@ -253,7 +255,7 @@ export function useInventoryCategories(association, token, t) {
         }
         flash(t('inventoryPage.updateSuccess'))
       } else {
-        const created = await createInventoryItem(token, association.slug, itemModalCategory.id, formData)
+        await createInventoryItem(token, slug, itemModalCategory.id, formData)
         adjustCount(itemModalCategory.id, +1)
         loadCategoryItems(itemModalCategory.id, 1)
         flash(t('inventoryPage.createSuccess'))
@@ -267,10 +269,10 @@ export function useInventoryCategories(association, token, t) {
   }
 
   const handleDeleteItem = async (item, category) => {
-    if (!token || !association || !window.confirm(t('inventoryPage.deleteItemConfirm', { name: item.name }))) return
+    if (!token || !slug || !window.confirm(t('inventoryPage.deleteItemConfirm', { name: item.name }))) return
     setError('')
     try {
-      await deleteInventoryItem(token, association.slug, item.id)
+      await deleteInventoryItem(token, slug, item.id)
       setCategoryItems((prev) => ({
         ...prev,
         [category.id]: (prev[category.id] || []).filter((i) => i.id !== item.id),
@@ -283,9 +285,9 @@ export function useInventoryCategories(association, token, t) {
   }
 
   const handleUploadItemFile = async (item, category, file, type) => {
-    if (!token || !association) return
+    if (!token || !slug) return
     try {
-      const uploaded = await uploadInventoryItemFile(token, association.slug, item.id, file, type)
+      const uploaded = await uploadInventoryItemFile(token, slug, item.id, file, type)
       setCategoryItems((prev) => ({
         ...prev,
         [category.id]: (prev[category.id] || []).map((i) => {
@@ -299,9 +301,9 @@ export function useInventoryCategories(association, token, t) {
   }
 
   const handleDeleteItemFile = async (item, category, fileId) => {
-    if (!token || !association) return
+    if (!token || !slug) return
     try {
-      await deleteInventoryItemFile(token, association.slug, item.id, fileId)
+      await deleteInventoryItemFile(token, slug, item.id, fileId)
       setCategoryItems((prev) => ({
         ...prev,
         [category.id]: (prev[category.id] || []).map((i) => {

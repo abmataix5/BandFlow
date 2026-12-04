@@ -1,365 +1,376 @@
 @use '../../styles/admin-vars' as v;
 
-$sidebar-width: 260px;
-$sidebar-width-collapsed: 72px;
-$sidebar-width-mobile: 280px;
-$breakpoint-sidebar: 1024px;
-$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-$ease-out-smooth: cubic-bezier(0.33, 1, 0.68, 1);
+$sidebar-text: rgba(255, 255, 255, 0.68);
+$sidebar-text-strong: #fff;
+$sidebar-line: rgba(255, 255, 255, 0.08);
 
 .sidebar {
-  width: $sidebar-width-collapsed;
-  min-width: $sidebar-width-collapsed;
-  flex-shrink: 0;
-  min-height: 100vh;
-  background: v.$admin-bg-elevated;
-  border-right: 1px solid v.$admin-border;
-  display: flex;
-  flex-direction: column;
-  font-family: v.$admin-font;
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 100;
-  overflow: hidden;
-  box-shadow: 4px 0 24px rgba(15, 23, 42, 0);
-  transition:
-    width 0.28s $ease-out-expo,
-    min-width 0.28s $ease-out-expo,
-    box-shadow 0.3s $ease-out-smooth;
-
-  &:hover,
-  &.sidebar--open {
-    width: $sidebar-width;
-    min-width: $sidebar-width;
-    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.08);
-  }
-
-  @media (max-width: #{$breakpoint-sidebar - 1px}) {
-    width: $sidebar-width-mobile;
-    min-width: unset;
-    overflow: visible;
-    transition: none;
-
-    &:hover {
-      width: $sidebar-width-mobile;
-      min-width: unset;
-    }
-
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    z-index: 200;
-    transform: translateX(-100%);
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
-    box-shadow: none;
-
-    &.sidebar--open {
-      transform: translateX(0);
-      box-shadow: v.$admin-shadow-lg;
-    }
-  }
-}
-
-.sidebar-header {
-  padding: 1rem 0.75rem;
-  border-bottom: 1px solid v.$admin-border;
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  transition: padding 0.25s $ease-out-smooth;
+  flex-shrink: 0;
+  width: v.$admin-sidebar-width;
+  height: 100vh;
+  height: 100dvh;
+  padding: 1.25rem 0.875rem 0.875rem;
+  color: $sidebar-text;
+  background:
+    radial-gradient(120% 55% at 0% 0%, rgba(14, 122, 90, 0.34) 0%, transparent 62%),
+    v.$admin-ink;
+  overflow: hidden;
 
-  .sidebar:hover &,
-  .sidebar.sidebar--open & {
-    padding: 1.5rem 1.25rem;
+  // Pentagrama que fluye: el motivo de la marca, muy sutil, al pie de la barra.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4.5rem;
+    height: 7rem;
+    pointer-events: none;
+    opacity: 0.5;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 112' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.5'%3E%3Cpath d='M-8 30c44-26 88-26 132 0s88 26 140 0'/%3E%3Cpath d='M-8 44c44-26 88-26 132 0s88 26 140 0'/%3E%3Cpath d='M-8 58c44-26 88-26 132 0s88 26 140 0'/%3E%3Cpath d='M-8 72c44-26 88-26 132 0s88 26 140 0'/%3E%3Cpath d='M-8 86c44-26 88-26 132 0s88 26 140 0'/%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: #{v.$bp-lg - 1px}) {
+    position: fixed;
+    left: 0;
+    z-index: 200;
+    width: min(#{v.$admin-sidebar-width + 24px}, 86vw);
+    transform: translateX(-100%);
+    transition: transform 0.28s v.$admin-ease;
+
+    &--open {
+      transform: translateX(0);
+      box-shadow: 16px 0 48px rgba(12, 20, 24, 0.35);
+    }
   }
 }
 
-.sidebar-logo {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: v.$admin-text;
-  letter-spacing: -0.03em;
-  text-decoration: none;
+.sidebar-brand {
+  padding: 0 0.5rem 1.1rem;
+
+  a {
+    display: inline-flex;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+}
+
+// ─── Asociación actual / selector ──────────────────────────────────────────
+.sidebar-association {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.sidebar-association-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  transition: color 0.2s ease, opacity 0.2s ease;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid $sidebar-line;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  text-align: left;
+  transition: background v.$admin-transition, border-color v.$admin-transition;
 
   &:hover {
-    color: v.$admin-accent;
-    opacity: 0.9;
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.14);
   }
+
+  &[data-static] {
+    cursor: default;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: $sidebar-line;
+    }
+  }
+}
+
+.sidebar-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(135deg, v.$admin-highlight 0%, v.$admin-highlight-strong 100%);
+  color: v.$admin-ink;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &--md {
+    width: 2.375rem;
+    height: 2.375rem;
+  }
+
+  &--sm {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 8px;
+    font-size: 0.65rem;
+  }
+}
+
+.sidebar-association-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 
 .sidebar-association-name {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: v.$admin-text-muted;
-  text-align: center;
-  line-height: 1.3;
-  max-width: 100%;
   overflow: hidden;
+  color: $sidebar-text-strong;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(-4px);
-  max-height: 0;
-  overflow: hidden;
-  transition:
-    opacity 0.22s $ease-out-smooth 0.06s,
-    max-height 0.25s $ease-out-smooth,
-    transform 0.2s $ease-out-smooth;
+}
 
-  .sidebar:hover &,
-  .sidebar.sidebar--open & {
-    opacity: 1;
-    max-height: 2.5rem;
-    transform: translateY(0);
-    transition-delay: 0.08s, 0s, 0s;
+.sidebar-association-role {
+  color: v.$admin-highlight;
+  font-family: v.$admin-font-display;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sidebar-association-chevron {
+  flex-shrink: 0;
+  font-size: 1rem;
+  opacity: 0.6;
+}
+
+.sidebar-association-list {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: v.$admin-ink-soft;
+  box-shadow: 0 16px 40px rgba(12, 20, 24, 0.4);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: $sidebar-text;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: left;
+
+    span:nth-child(2) {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: $sidebar-text-strong;
+    }
+
+    > .fb-icon {
+      color: v.$admin-highlight;
+    }
+  }
+
+  [aria-selected='true'] button {
+    color: $sidebar-text-strong;
   }
 }
 
-.sidebar-logo-img {
-  max-height: 2.5rem;
-  max-width: 140px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 6px;
-}
-
-.sidebar-logo-text {
-  display: block;
-
-  &--short {
-    display: none;
-  }
-
-  &--full {
-    display: block;
-  }
-
-  .sidebar:not(:hover):not(.sidebar--open) &--short {
-    display: block;
-    font-size: 1.25rem;
-  }
-
-  .sidebar:not(:hover):not(.sidebar--open) &--full {
-    display: none;
-  }
-
-  .sidebar:hover &--short,
-  .sidebar.sidebar--open &--short {
-    display: none;
-  }
-}
-
+// ─── Navegación ────────────────────────────────────────────────────────────
 .sidebar-nav {
   flex: 1;
-  padding: 1rem 0.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: 1.1rem;
+  min-height: 0;
+  margin: 0 -0.25rem;
+  padding: 0.25rem;
   overflow-y: auto;
-  transition: padding 0.25s $ease-out-smooth;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
 
-  .sidebar:hover &,
-  .sidebar.sidebar--open & {
-    padding: 1rem 0.75rem;
-  }
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-section-title {
+  margin: 0 0 0.3rem;
+  padding: 0 0.75rem;
+  color: rgba(255, 255, 255, 0.42);
+  font-family: v.$admin-font-display;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .sidebar-link {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.75rem;
-  padding: 0.625rem;
-  color: v.$admin-text-muted;
-  text-decoration: none;
-  font-size: 0.9375rem;
+  padding: 0.575rem 0.75rem;
+  border-radius: 11px;
+  color: $sidebar-text;
+  font-size: 0.9rem;
   font-weight: 500;
-  border-radius: v.$admin-radius-sm;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    justify-content 0.22s $ease-out-smooth,
-    padding 0.25s $ease-out-smooth;
-
-  .sidebar:hover &,
-  .sidebar.sidebar--open & {
-    justify-content: flex-start;
-    padding: 0.625rem 1rem;
-  }
+  text-decoration: none;
+  transition: background v.$admin-transition, color v.$admin-transition;
 
   &:hover {
-    background: v.$admin-accent-muted;
-    color: v.$admin-text;
+    background: rgba(255, 255, 255, 0.07);
+    color: $sidebar-text-strong;
+  }
+
+  &:focus-visible {
+    outline-color: v.$admin-highlight;
   }
 
   &--active {
-    background: v.$admin-accent-muted;
-    color: v.$admin-accent;
+    background: rgba(255, 255, 255, 0.11);
+    color: $sidebar-text-strong;
     font-weight: 600;
-  }
 
-  span {
-    opacity: 0;
-    width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    transform: translateX(-8px);
-    transition:
-      opacity 0.2s $ease-out-smooth 0.05s,
-      width 0.25s $ease-out-smooth 0.03s,
-      transform 0.2s $ease-out-smooth;
+    // Marca de latón: la "nota" que señala dónde estás.
+    &::before {
+      content: '';
+      position: absolute;
+      left: -0.25rem;
+      top: 50%;
+      width: 4px;
+      height: 1.25rem;
+      border-radius: 0 4px 4px 0;
+      background: v.$admin-highlight;
+      transform: translateY(-50%);
+    }
 
-    .sidebar:hover &,
-    .sidebar.sidebar--open & {
-      opacity: 1;
-      width: auto;
-      transform: translateX(0);
-      transition-delay: 0.1s, 0.08s, 0.06s;
+    .sidebar-link-icon {
+      color: v.$admin-highlight;
     }
   }
 }
 
 .sidebar-link-icon {
-  width: 1.5rem;
-  height: 1.5rem;
   flex-shrink: 0;
-  opacity: 0.85;
+  font-size: 1.25rem;
 }
 
-.sidebar-link--active .sidebar-link-icon {
-  opacity: 1;
-}
-
-// ─── Grupo con submenu ────────────────────────────────────────────────────
-.sidebar-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.sidebar-group-btn {
+// ─── Usuario ───────────────────────────────────────────────────────────────
+.sidebar-user {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.625rem;
-  color: v.$admin-text-muted;
-  background: transparent;
-  border: none;
-  border-radius: v.$admin-radius-sm;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  font-family: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.2s ease, color 0.2s ease;
-
-  .sidebar:hover &,
-  .sidebar.sidebar--open & {
-    justify-content: flex-start;
-    padding: 0.625rem 1rem;
-  }
-
-  &:hover {
-    background: v.$admin-accent-muted;
-    color: v.$admin-text;
-  }
-
-  &--active {
-    background: v.$admin-accent-muted;
-    color: v.$admin-accent;
-    font-weight: 600;
-  }
-
-  &--open .sidebar-group-chevron {
-    transform: rotate(180deg);
-  }
-
-  span {
-    opacity: 0;
-    width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    transform: translateX(-8px);
-    transition:
-      opacity 0.2s $ease-out-smooth 0.05s,
-      width 0.25s $ease-out-smooth 0.03s,
-      transform 0.2s $ease-out-smooth;
-
-    .sidebar:hover &,
-    .sidebar.sidebar--open & {
-      opacity: 1;
-      width: auto;
-      transform: translateX(0);
-      transition-delay: 0.1s, 0.08s, 0.06s;
-    }
-  }
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.4rem 0.1rem;
+  border-top: 1px solid $sidebar-line;
 }
 
-.sidebar-group-chevron {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-left: auto;
-  opacity: 0.7;
-  transition: transform 0.2s ease;
-
-  .sidebar:not(:hover):not(.sidebar--open) & {
-    display: none;
-  }
+.sidebar-user-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: rgba(95, 227, 176, 0.16);
+  color: v.$admin-highlight;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
-.sidebar-submenu {
+.sidebar-user-text {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  max-height: 0;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.sidebar-user-name,
+.sidebar-user-email {
   overflow: hidden;
-  transition: max-height 0.25s $ease-out-smooth;
-
-  &--open {
-    max-height: 8rem;
-  }
-
-  .sidebar:not(:hover):not(.sidebar--open) & {
-    display: none;
-  }
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.sidebar-sublink {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem 0.5rem 2.25rem;
-  color: v.$admin-text-muted;
-  text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 500;
-  border-radius: v.$admin-radius-sm;
-  transition: background 0.2s ease, color 0.2s ease;
+.sidebar-user-name {
+  color: $sidebar-text-strong;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sidebar-user-email {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.725rem;
+}
+
+.sidebar-logout {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: $sidebar-text;
+  font-size: 1.15rem;
+  transition: background v.$admin-transition, color v.$admin-transition;
 
   &:hover {
-    background: v.$admin-bg-surface-hover;
-    color: v.$admin-text;
-  }
-
-  &--active {
-    background: v.$admin-accent-muted;
-    color: v.$admin-accent;
-    font-weight: 600;
+    background: rgba(194, 54, 74, 0.2);
+    color: #ff9aa9;
   }
 }
 
-.sidebar-sublink-icon {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex-shrink: 0;
-  opacity: 0.85;
+// El nombre del usuario lleva a su área de músico.
+a.sidebar-user-text {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+
+  &:hover .sidebar-user-email {
+    color: v.$admin-highlight;
+  }
 }

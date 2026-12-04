@@ -1,27 +1,33 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { format, parseISO, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isToday, addMonths, subMonths, addWeeks, subWeeks } from 'date-fns'
+import { format, parseISO, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, isSameMonth, isToday, addMonths, subMonths, addWeeks, subWeeks, differenceInCalendarDays, isPast } from 'date-fns'
 import { es, enUS, ca } from 'date-fns/locale'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
-  HiCalendar,
-  HiLocationMarker,
-  HiUserGroup,
-  HiPencil,
-  HiTrash,
-  HiPlus,
-  HiUserAdd,
-  HiViewList,
-  HiClipboardList,
-  HiCurrencyEuro,
-  HiChevronLeft,
-  HiChevronRight,
-} from 'react-icons/hi'
-import { MdDirectionsBus, MdDirectionsCar } from 'react-icons/md'
-import { GiTShirt } from 'react-icons/gi'
+  IconBus,
+  IconCalendar,
+  IconCar,
+  IconChevronLeft,
+  IconChevronRight,
+  IconCheckCircle,
+  IconClipboard,
+  IconClock,
+  IconClose,
+  IconEdit,
+  IconEuro,
+  IconList,
+  IconPin,
+  IconPlus,
+  IconShirt,
+  IconTrash,
+  IconUserAdd,
+  IconUsers,
+} from '../../../components/icons'
 import { useAssociation } from '../../../contexts/AssociationContext'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useEvents } from '../../../hooks/useEvents'
+import { fromHere } from '../../../hooks/useBackNavigation'
+import { useScrollRestoration } from '../../../hooks/useScrollRestoration'
 import EventModal from '../../../components/EventModal/EventModal'
 import EventPaymentModal from '../../../components/EventPaymentModal/EventPaymentModal'
 import './EventosPage.scss'
@@ -50,9 +56,176 @@ const TAG_LABELS = {
   todo_el_dia: 'tagTodoElDia',
 }
 
+/** Las importaciones sin hora quedan a las 00:00: se muestra como "por confirmar". */
+function isTimeUnknown(date) {
+  return format(date, 'HH:mm') === '00:00'
+}
+
+function formatMoney(value) {
+  return `${Number(value).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
+}
+
+function EventCard({ event, isCalle, isAdmin, isNext, dateLocale, labels, onRollCall, onAssign, onPayment, onEdit, onDelete }) {
+  const { t } = useTranslation()
+  const date = parseISO(event.fecha_hora)
+  const days = differenceInCalendarDays(date, new Date())
+  const past = isPast(date) && days < 0
+  const members = event.members || []
+  const total = members.length || event.numero_musicos || 0
+  const marked = members.filter((m) => m.asistio !== null && m.asistio !== undefined)
+  const present = marked.filter((m) => m.asistio).length
+  const drivers = members.filter((m) => m.conductor).length || event.num_coches || 0
+  const firstLine = (event.descripcion || '').split('\n').find((l) => l.trim() && !/^hora per confirmar$/i.test(l.trim()))
+  const timeUnknown = isTimeUnknown(date)
+  const declined = members.filter((m) => m.estado === 'rechazado').length
+  const unanswered = members.filter((m) => m.estado === 'pendiente').length
+
+  let relative = null
+  if (days === 0) relative = t('eventsPage.relToday')
+  else if (days === 1) relative = t('eventsPage.relTomorrow')
+  else if (days > 1 && days <= 7) relative = t('eventsPage.relInDays', { count: days })
+
+  // Progreso de la lista para la barra del pie (solo si ya se ha empezado a pasar).
+  const rollCallPct = members.length ? Math.round((marked.length / members.length) * 100) : 0
+
+  return (
+    <article className={`ev-card ${isNext ? 'is-next' : ''} ${past ? 'is-past' : ''}`}>
+      <header className="ev-card-head">
+        <div className="ev-date" aria-hidden>
+          <span className="ev-date-weekday">{format(date, 'EEE', { locale: dateLocale })}</span>
+          <span className="ev-date-day">{format(date, 'd')}</span>
+          <span className="ev-date-month">{format(date, 'MMM', { locale: dateLocale })}</span>
+        </div>
+        <div className="ev-head-text">
+          <div className="ev-chips">
+            {isNext && <span className="ev-chip ev-chip--next">{t('eventsPage.nextEvent')}</span>}
+            {relative && <span className="ev-chip ev-chip--soon">{relative}</span>}
+            {(!isCalle || event.tipo === 'personalizado') && <span className="ev-chip">{labels.tipo(event)}</span>}
+          </div>
+          <h3 className="ev-title">{event.nombre}</h3>
+          <p className="ev-time">
+            <IconClock aria-hidden />
+            <span className="ev-sr-date">{format(date, "EEEE d 'de' MMMM yyyy", { locale: dateLocale })} · </span>
+            {timeUnknown ? <span className="is-warning">{t('eventsPage.timeTbc')}</span> : format(date, 'HH:mm')}
+          </p>
+        </div>
+        {isAdmin && (
+          <div className="ev-head-actions">
+            <button type="button" className="ev-icon-btn" onClick={onEdit} title={t('eventsPage.edit')} aria-label={`${t('eventsPage.edit')}: ${event.nombre}`}>
+              <IconEdit aria-hidden />
+            </button>
+            <button type="button" className="ev-icon-btn ev-icon-btn--danger" onClick={onDelete} title={t('eventsPage.delete')} aria-label={`${t('eventsPage.delete')}: ${event.nombre}`}>
+              <IconTrash aria-hidden />
+            </button>
+          </div>
+        )}
+      </header>
+
+      <dl className="ev-facts">
+        <div className="ev-fact">
+          <dt><IconPin aria-hidden /><span className="ev-sr-date">{t('eventsPage.lugar')}</span></dt>
+          <dd>{event.lugar || '—'}</dd>
+        </div>
+        <div className="ev-fact">
+          <dt><IconUsers aria-hidden /><span className="ev-sr-date">{t('eventsPage.numeroMusicos')}</span></dt>
+          <dd>{t('eventsPage.musiciansCount', { count: total })}</dd>
+        </div>
+        <div className="ev-fact">
+          <dt><IconShirt aria-hidden /><span className="ev-sr-date">{t('eventsPage.uniforme')}</span></dt>
+          <dd>{event.uniforme ? labels.uniforme(event) : '—'}</dd>
+        </div>
+        <div className="ev-fact">
+          <dt>
+            {event.transporte === 'bus' ? <IconBus aria-hidden /> : <IconCar aria-hidden />}
+            <span className="ev-sr-date">{t('eventsPage.transporte')}</span>
+          </dt>
+          <dd>
+            {event.transporte === 'coche' && drivers > 0
+              ? t('eventsPage.carsCount', { count: drivers })
+              : event.transporte
+                ? t(`eventsPage.${TRANSPORTE_LABELS[event.transporte]}`)
+                : '—'}
+          </dd>
+        </div>
+      </dl>
+
+      {(event.tags?.length > 0 || firstLine) && (
+        <p className="ev-extra">
+          {event.tags?.map((tag) => (
+            <span key={tag} className="ev-tag">#{labels.tag(tag)}</span>
+          ))}
+          {firstLine && <span className="ev-note">{firstLine}</span>}
+        </p>
+      )}
+
+      <div className="ev-status">
+        {!past && declined > 0 && (
+          <button type="button" className="ev-status-item is-danger" onClick={onAssign} title={t('eventsPage.declinedHint')}>
+            <IconClose aria-hidden />
+            {t('eventsPage.declinedCount', { count: declined })}
+          </button>
+        )}
+        {!past && unanswered > 0 && (
+          <span className="ev-status-item is-warning">
+            <IconClock aria-hidden />
+            {t('eventsPage.unansweredCount', { count: unanswered })}
+          </span>
+        )}
+        {marked.length > 0 ? (
+          <span className={`ev-status-item ${marked.length === members.length ? 'is-ok' : ''}`}>
+            <IconCheckCircle aria-hidden />
+            {t('eventsPage.rollCallDone', { present, total: members.length })}
+          </span>
+        ) : past && members.length > 0 ? (
+          <span className="ev-status-item is-warning">
+            <IconClipboard aria-hidden />
+            {t('eventsPage.rollCallMissing')}
+          </span>
+        ) : null}
+        {isCalle && (
+          event.importe_cobrado != null ? (
+            <span className={`ev-status-item ${event.pagado ? 'is-ok' : 'is-warning'}`}>
+              <IconEuro aria-hidden />
+              {formatMoney(event.importe_cobrado)} · {event.pagado ? t('eventsPage.paymentPaid') : t('eventsPage.paymentPending')}
+            </span>
+          ) : past ? (
+            <span className="ev-status-item is-muted">
+              <IconEuro aria-hidden />
+              {t('eventsPage.paymentNotRegistered')}
+            </span>
+          ) : null
+        )}
+      </div>
+
+      {isAdmin && (
+        <footer className="ev-card-foot">
+          {marked.length > 0 && (
+            <span className="ev-progress" aria-hidden>
+              <span style={{ width: `${rollCallPct}%` }} />
+            </span>
+          )}
+          <button type="button" className="ev-btn ev-btn--primary" onClick={onRollCall}>
+            <IconClipboard aria-hidden />
+            <span>{t('eventsPage.rollCall')}</span>
+          </button>
+          <button type="button" className="ev-btn ev-btn--square" onClick={onAssign} title={t('eventsPage.assignMusicians')} aria-label={`${t('eventsPage.assignMusicians')}: ${event.nombre}`}>
+            <IconUserAdd aria-hidden />
+          </button>
+          {isCalle && (
+            <button type="button" className="ev-btn ev-btn--square" onClick={onPayment} title={t('eventsPage.paymentButton')} aria-label={`${t('eventsPage.paymentButton')}: ${event.nombre}`}>
+              <IconEuro aria-hidden />
+            </button>
+          )}
+        </footer>
+      )}
+    </article>
+  )
+}
+
 export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
   const { currentAssociation } = useAssociation()
   const { token } = useAuth()
   const dateLocale = LOCALE_MAP[i18n.language] || es
@@ -67,7 +240,6 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
     editingEvent,
     showPaymentModal,
     paymentEvent,
-    page,
     setPage,
     viewMode,
     setViewMode,
@@ -88,17 +260,12 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
     handleDelete,
   } = useEvents(currentAssociation, token, eventType, t)
 
-  const isAdmin = ['admin', 'owner'].includes(currentAssociation?.role)
+  useScrollRestoration(!loading)
 
-  const formatFecha = (str) => {
-    if (!str) return '—'
-    try {
-      const d = parseISO(str)
-      return format(d, "dd MMM yyyy, HH:mm", { locale: dateLocale })
-    } catch {
-      return str
-    }
-  }
+  // Las subpáginas del evento vuelven aquí con la misma vista, filtro y página.
+  const openEventPage = (event, page) => navigate(`/admin/eventos/${event.id}/${page}`, { state: fromHere(location) })
+
+  const isAdmin = ['admin', 'owner'].includes(currentAssociation?.role)
 
   const getTipoLabel = (event) => {
     if (event.tipo === 'personalizado' && event.tipo_personalizado) {
@@ -113,14 +280,6 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
       return event.uniforme_personalizado
     }
     return t(`eventsPage.${UNIFORME_LABELS[event.uniforme] || ''}`)
-  }
-
-  const getFormaPagoLabel = (event) => {
-    if (!event.forma_pago) return null
-    if (event.forma_pago === 'personalizado' && event.forma_pago_personalizado) {
-      return event.forma_pago_personalizado
-    }
-    return t(`eventsPage.paymentMethod${(event.forma_pago || '').charAt(0).toUpperCase() + (event.forma_pago || '').slice(1)}`)
   }
 
   const getTagLabel = (tag) => {
@@ -178,94 +337,28 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
     }
   }, [events, listTab])
 
-  const renderEventCard = (event) => (
-    <article key={event.id} className="eventos-card">
-      <div className="eventos-card-main">
-        <div className="eventos-card-header">
-          <h3 className="eventos-card-title">{event.nombre}</h3>
-          <span className="eventos-card-tipo">{getTipoLabel(event)}</span>
-          {isCalle && event.importe_cobrado != null && (
-            <span className={`eventos-card-payment-badge ${event.pagado ? 'eventos-card-payment-badge--paid' : 'eventos-card-payment-badge--pending'}`}>
-              <HiCurrencyEuro aria-hidden />
-              {event.pagado ? t('eventsPage.paymentPaid') : t('eventsPage.paymentPending')}
-            </span>
-          )}
-        </div>
-        <div className="eventos-card-meta">
-          <span className="eventos-card-date">
-            <HiCalendar aria-hidden />
-            {formatFecha(event.fecha_hora)}
-          </span>
-          {event.lugar && (
-            <span className="eventos-card-lugar">
-              <HiLocationMarker aria-hidden />
-              {event.lugar}
-            </span>
-          )}
-        </div>
-        {event.tags?.length > 0 && (
-          <div className="eventos-card-tags">
-            {event.tags.map((tag) => (
-              <span key={tag} className="eventos-card-tag">
-                #{getTagLabel(tag)}
-              </span>
-            ))}
-          </div>
-        )}
-        {isAdmin && (
-          <div className="eventos-card-actions eventos-card-actions--inline">
-            {isCalle && (
-              <button
-                type="button"
-                className="eventos-action-btn eventos-action-btn--payment"
-                onClick={() => handleOpenPayment(event)}
-                title={t('eventsPage.paymentButton')}
-                aria-label={t('eventsPage.paymentButton')}
-              >
-                <HiCurrencyEuro />
-              </button>
-            )}
-            <button
-              type="button"
-              className="eventos-action-btn eventos-action-btn--assign"
-              onClick={() => navigate(`/admin/eventos/${event.id}/asignar`)}
-              title={t('eventsPage.assignMusicians')}
-              aria-label={t('eventsPage.assignMusicians')}
-            >
-              <HiUserAdd />
-            </button>
-            <button
-              type="button"
-              className="eventos-action-btn eventos-action-btn--rollcall"
-              onClick={() => navigate(`/admin/eventos/${event.id}/pasar-lista`)}
-              title={t('eventsPage.rollCall')}
-              aria-label={t('eventsPage.rollCall')}
-            >
-              <HiClipboardList />
-            </button>
-            <button
-              type="button"
-              className="eventos-action-btn eventos-action-btn--edit"
-              onClick={() => handleEdit(event)}
-              title={t('eventsPage.edit')}
-              aria-label={t('eventsPage.edit')}
-            >
-              <HiPencil />
-            </button>
-            <button
-              type="button"
-              className="eventos-action-btn eventos-action-btn--delete"
-              onClick={() => handleDelete(event)}
-              title={t('eventsPage.delete')}
-              aria-label={t('eventsPage.delete')}
-            >
-              <HiTrash />
-            </button>
-          </div>
-        )}
-      </div>
-    </article>
-  )
+  const labels = { tipo: getTipoLabel, uniforme: getUniformeLabel, tag: getTagLabel }
+
+  // Primer acto que aún no ha pasado: se destaca en la pestaña de activos.
+  const nextEventId = listTab === 'activos' && pagination?.current_page <= 1 ? events[0]?.id : null
+
+  // En el calendario cada acto es una entrada compacta; al pulsarla se pasa lista.
+  const renderCalendarItem = (event) => {
+    const date = parseISO(event.fecha_hora)
+    return (
+      <button
+        key={event.id}
+        type="button"
+        className="ev-cal-item"
+        onClick={() => (isAdmin ? openEventPage(event, 'pasar-lista') : null)}
+        title={`${event.nombre}${event.lugar ? ` · ${event.lugar}` : ''}`}
+        disabled={!isAdmin}
+      >
+        <span className="ev-cal-time">{isTimeUnknown(date) ? '¿?' : format(date, 'HH:mm')}</span>
+        <span className="ev-cal-name">{event.nombre}</span>
+      </button>
+    )
+  }
 
   return (
     <div className="eventos-page">
@@ -281,7 +374,7 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
             title={t('eventsPage.viewList')}
             aria-label={t('eventsPage.viewList')}
           >
-            <HiViewList aria-hidden />
+            <IconList aria-hidden />
             <span>{t('eventsPage.viewList')}</span>
           </button>
           <button
@@ -291,7 +384,7 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
             title={t('eventsPage.viewCalendar')}
             aria-label={t('eventsPage.viewCalendar')}
           >
-            <HiCalendar aria-hidden />
+            <IconCalendar aria-hidden />
             <span>{t('eventsPage.viewCalendar')}</span>
           </button>
         </div>
@@ -300,14 +393,14 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
             <button
               type="button"
               className={`eventos-tab ${listTab === 'activos' ? 'is-active' : ''}`}
-              onClick={() => { setListTab('activos'); setPage(1) }}
+              onClick={() => setListTab('activos')}
             >
               {t('eventsPage.tabActive')}
             </button>
             <button
               type="button"
               className={`eventos-tab ${listTab === 'pasados' ? 'is-active' : ''}`}
-              onClick={() => { setListTab('pasados'); setPage(1) }}
+              onClick={() => setListTab('pasados')}
             >
               {t('eventsPage.tabPast')}
             </button>
@@ -315,7 +408,7 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
         )}
         {isAdmin && (
           <button type="button" className="eventos-add-btn" onClick={handleAdd}>
-            <HiPlus aria-hidden />
+            <IconPlus aria-hidden />
             <span>{t('eventsPage.addEvent')}</span>
           </button>
         )}
@@ -338,7 +431,7 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
                   onClick={() => setCalendarMonth((m) => calendarViewMode === 'week' ? subWeeks(m, 1) : subMonths(m, 1))}
                   aria-label={calendarViewMode === 'week' ? t('eventsPage.prevWeek') : t('eventsPage.prevMonth')}
                 >
-                  <HiChevronLeft aria-hidden />
+                  <IconChevronLeft aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -346,7 +439,7 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
                   onClick={() => setCalendarMonth((m) => calendarViewMode === 'week' ? addWeeks(m, 1) : addMonths(m, 1))}
                   aria-label={calendarViewMode === 'week' ? t('eventsPage.nextWeek') : t('eventsPage.nextMonth')}
                 >
-                  <HiChevronRight aria-hidden />
+                  <IconChevronRight aria-hidden />
                 </button>
               </div>
               <div className="eventos-calendar-view-toggle">
@@ -402,7 +495,7 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
                 >
                   <div className="eventos-calendar-day-num">{format(day, 'd')}</div>
                   <div className="eventos-calendar-day-events">
-                    {dayEvents.map((ev) => renderEventCard(ev))}
+                    {dayEvents.map((ev) => renderCalendarItem(ev))}
                   </div>
                 </div>
               )
@@ -412,13 +505,13 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
       ) : events.length === 0 ? (
         <div className="eventos-empty">
           <div className="eventos-empty-icon">
-            <HiCalendar aria-hidden />
+            <IconCalendar aria-hidden />
           </div>
           <p className="eventos-empty-title">{t('eventsPage.emptyTitle')}</p>
           <p className="eventos-empty-desc">{t('eventsPage.empty')}</p>
           {isAdmin && (
             <button type="button" className="eventos-add-btn eventos-add-btn--empty" onClick={handleAdd}>
-              <HiPlus aria-hidden />
+              <IconPlus aria-hidden />
               <span>{t('eventsPage.addEvent')}</span>
             </button>
           )}
@@ -431,150 +524,26 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
             const monthDate = new Date(parseInt(year, 10), parseInt(month, 10) - 1)
             return (
               <div key={monthKey} className="eventos-month-group">
-                <h3 className="eventos-month-title">
-                  {format(monthDate, 'MMMM yyyy', { locale: dateLocale })}
-                </h3>
+                <h2 className="eventos-month-title">
+                  <span>{format(monthDate, 'MMMM yyyy', { locale: dateLocale })}</span>
+                  <span className="eventos-month-count">{monthEvents.length}</span>
+                </h2>
                 <div className="eventos-month-events">
                   {monthEvents.map((event) => (
-            <article key={event.id} className="eventos-card">
-              <div className="eventos-card-main">
-                <div className="eventos-card-header">
-                  <h3 className="eventos-card-title">{event.nombre}</h3>
-                  <span className="eventos-card-tipo">{getTipoLabel(event)}</span>
-                </div>
-                <div className="eventos-card-meta">
-                  <span className="eventos-card-date">
-                    <HiCalendar aria-hidden />
-                    {formatFecha(event.fecha_hora)}
-                  </span>
-                  {event.lugar && (
-                    <span className="eventos-card-lugar">
-                      <HiLocationMarker aria-hidden />
-                      {event.lugar}
-                    </span>
-                  )}
-                </div>
-                {event.tags?.length > 0 && (
-                  <div className="eventos-card-tags">
-                    {event.tags.map((tag) => (
-                      <span key={tag} className="eventos-card-tag">
-                        #{getTagLabel(tag)}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <div className="eventos-card-details">
-                  {event.numero_musicos != null && (
-                    <span className="eventos-card-detail eventos-card-detail--musicos">
-                      <HiUserGroup aria-hidden />
-                      {event.numero_musicos}
-                    </span>
-                  )}
-                  {event.transporte && (
-                    <span className="eventos-card-detail eventos-card-detail--transporte">
-                      {event.transporte === 'bus' && <MdDirectionsBus aria-hidden />}
-                      {event.transporte === 'coche' && <MdDirectionsCar aria-hidden />}
-                      {t(`eventsPage.${TRANSPORTE_LABELS[event.transporte] || ''}`)}
-                    </span>
-                  )}
-                  {event.uniforme && (
-                    <span className="eventos-card-detail eventos-card-detail--uniforme">
-                      <GiTShirt aria-hidden />
-                      {getUniformeLabel(event)}
-                    </span>
-                  )}
-                </div>
-                {isCalle && (
-                <div className="eventos-card-payment">
-                  {event.importe_cobrado != null ? (
-                    <>
-                      <span className="eventos-card-payment-item eventos-card-payment-item--amount">
-                        <HiCurrencyEuro aria-hidden />
-                        {Number(event.importe_cobrado).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €
-                      </span>
-                      {['bus', 'coche'].includes(event.transporte) && event.coste_transporte != null && Number(event.coste_transporte) > 0 && (
-                        <span className="eventos-card-payment-item eventos-card-payment-item--transport">
-                          − {Number(event.coste_transporte).toLocaleString('es-ES', { minimumFractionDigits: 2 })} € {t('eventsPage.paymentTransportShort')}
-                        </span>
-                      )}
-                      {event.porcentaje_banda != null && (
-                        <span className="eventos-card-payment-item">
-                          {event.porcentaje_banda}% {t('eventsPage.paymentBandShort')}
-                        </span>
-                      )}
-                      <span className={`eventos-card-payment-status ${event.pagado ? 'eventos-card-payment-status--paid' : 'eventos-card-payment-status--pending'}`}>
-                        <HiCurrencyEuro aria-hidden />
-                        {event.pagado ? t('eventsPage.paymentPaid') : t('eventsPage.paymentPending')}
-                      </span>
-                      {getFormaPagoLabel(event) && (
-                        <span className="eventos-card-payment-item eventos-card-payment-item--method">
-                          {getFormaPagoLabel(event)}
-                        </span>
-                      )}
-                      {event.cobrado_por?.name && (
-                        <span className="eventos-card-payment-item eventos-card-payment-item--collected">
-                          {t('eventsPage.paymentCollectedBy')}: {event.cobrado_por.name}
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <span className="eventos-card-payment-empty">{t('eventsPage.paymentNotRegistered')}</span>
-                  )}
-                </div>
-              )}
-              </div>
-              {isAdmin && (
-                <div className="eventos-card-actions">
-                  {isCalle && (
-                    <button
-                      type="button"
-                      className="eventos-action-btn eventos-action-btn--payment"
-                      onClick={() => handleOpenPayment(event)}
-                      title={t('eventsPage.paymentButton')}
-                      aria-label={t('eventsPage.paymentButton')}
-                    >
-                      <HiCurrencyEuro />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="eventos-action-btn eventos-action-btn--assign"
-                    onClick={() => navigate(`/admin/eventos/${event.id}/asignar`)}
-                    title={t('eventsPage.assignMusicians')}
-                    aria-label={t('eventsPage.assignMusicians')}
-                  >
-                    <HiUserAdd />
-                  </button>
-                  <button
-                    type="button"
-                    className="eventos-action-btn eventos-action-btn--rollcall"
-                    onClick={() => navigate(`/admin/eventos/${event.id}/pasar-lista`)}
-                    title={t('eventsPage.rollCall')}
-                    aria-label={t('eventsPage.rollCall')}
-                  >
-                    <HiClipboardList />
-                  </button>
-                  <button
-                    type="button"
-                    className="eventos-action-btn eventos-action-btn--edit"
-                    onClick={() => handleEdit(event)}
-                    title={t('eventsPage.edit')}
-                    aria-label={t('eventsPage.edit')}
-                  >
-                    <HiPencil />
-                  </button>
-                  <button
-                    type="button"
-                    className="eventos-action-btn eventos-action-btn--delete"
-                    onClick={() => handleDelete(event)}
-                    title={t('eventsPage.delete')}
-                    aria-label={t('eventsPage.delete')}
-                  >
-                    <HiTrash />
-                  </button>
-                </div>
-              )}
-            </article>
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      isCalle={isCalle}
+                      isAdmin={isAdmin}
+                      isNext={event.id === nextEventId}
+                      dateLocale={dateLocale}
+                      labels={labels}
+                      onRollCall={() => openEventPage(event, 'pasar-lista')}
+                      onAssign={() => openEventPage(event, 'asignar')}
+                      onPayment={() => handleOpenPayment(event)}
+                      onEdit={() => handleEdit(event)}
+                      onDelete={() => handleDelete(event)}
+                    />
                   ))}
                 </div>
               </div>
@@ -590,19 +559,21 @@ export default function EventosPage({ eventType = 'conciertos-ensayos' }) {
             className="eventos-pagination-btn"
             disabled={pagination.current_page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
+            aria-label={t('membersPage.prevPage')}
           >
-            ←
+            <IconChevronLeft aria-hidden />
           </button>
           <span className="eventos-pagination-info">
-            {pagination.current_page} / {pagination.last_page}
+            {t('membersPage.pageOf', { page: pagination.current_page, pages: pagination.last_page })}
           </span>
           <button
             type="button"
             className="eventos-pagination-btn"
             disabled={pagination.current_page >= pagination.last_page}
             onClick={() => setPage((p) => Math.min(pagination.last_page, p + 1))}
+            aria-label={t('membersPage.nextPage')}
           >
-            →
+            <IconChevronRight aria-hidden />
           </button>
         </div>
       )}

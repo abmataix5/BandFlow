@@ -17,9 +17,7 @@ class InventoryCategoryResource extends JsonResource
             'description' => $this->description,
             'sort_order'  => $this->sort_order,
             'items_count' => $this->whenCounted('items'),
-            'children'    => $this->whenLoaded('children', fn () =>
-                InventoryCategoryResource::collection($this->children)->resolve()
-            ),
+            'children'    => self::collection($this->whenLoaded('children')),
             'created_at'  => $this->created_at?->toIso8601String(),
         ];
     }

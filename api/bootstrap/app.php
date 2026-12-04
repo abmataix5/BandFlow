@@ -1,8 +1,12 @@
 <?php
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,20 +16,28 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
-        ]);
+        // API pura: no existe una pantalla de login a la que redirigir.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, $request) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
-        });
+        // La API siempre responde en JSON, aunque el cliente olvide la cabecera Accept.
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson()
+        );
 
-        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) {
-            return response()->json(['message' => 'Resource not found.'], 404);
-        });
+        $exceptions->render(fn (AuthenticationException $e) => response()->json([
+            'success' => false,
+            'message' => 'Unauthenticated.',
+        ], 401));
 
-        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException $e, $request) {
-            return response()->json(['message' => 'Method not allowed.'], 405);
-        });
+        // También cubre ModelNotFoundException: no se filtran nombres de modelos ni IDs.
+        $exceptions->render(fn (NotFoundHttpException $e) => response()->json([
+            'success' => false,
+            'message' => 'Resource not found.',
+        ], 404));
+
+        $exceptions->render(fn (MethodNotAllowedHttpException $e) => response()->json([
+            'success' => false,
+            'message' => 'Method not allowed.',
+        ], 405));
     })->create();

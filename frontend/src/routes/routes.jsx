@@ -1,106 +1,150 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
+import { canAccessPanel, canManage } from '../utils/roles'
 import { useAuth } from '../contexts/AuthContext'
 import { useAssociation } from '../contexts/AssociationContext'
-import AdminLayout from '../layouts/AdminLayout'
-import {
-  AuthPage,
-  HomePage,
-  JoinPage,
-  ResetPasswordPage,
-  DashboardPage,
-  OnboardingPage,
-  MiembrosPage,
-  EventosPage,
-  AsignarMusicosPage,
-  PasarListaPage,
-  SolicitudesPage,
-  CuentasPage,
-  InventarioPage,
-  ConfiguracionPage,
-} from '../pages'
+import AppLoader from '../components/AppLoader'
 
-function AdminGate({ children }) {
-  const { hasAdminAssociation, loading } = useAssociation()
+// Cada página se descarga solo cuando se visita.
+const AdminLayout = lazy(() => import('../layouts/AdminLayout'))
+const AuthPage = lazy(() => import('../pages/AuthPage/AuthPage'))
+const MiBandaLayout = lazy(() => import('../pages/MiBanda/MiBandaLayout'))
+const MiInicioPage = lazy(() => import('../pages/MiBanda/MiInicioPage'))
+const MisActosPage = lazy(() => import('../pages/MiBanda/MisActosPage'))
+const MiActoPage = lazy(() => import('../pages/MiBanda/MiActoPage'))
+const MisPagasPage = lazy(() => import('../pages/MiBanda/MisPagasPage'))
+const MiPerfilPage = lazy(() => import('../pages/MiBanda/MiPerfilPage'))
+const LandingPage = lazy(() => import('../pages/LandingPage/LandingPage'))
+const JoinPage = lazy(() => import('../pages/JoinPage/JoinPage'))
+const PublicAgendaPage = lazy(() => import('../pages/PublicAgenda/PublicAgendaPage'))
+const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage/ResetPasswordPage'))
+const DashboardPage = lazy(() => import('../pages/Admin/DashboardPage/DashboardPage'))
+const OnboardingPage = lazy(() => import('../pages/Admin/OnboardingPage/OnboardingPage'))
+const MiembrosPage = lazy(() => import('../pages/Admin/MiembrosPage/MiembrosPage'))
+const EventosPage = lazy(() => import('../pages/Admin/EventosPage/EventosPage'))
+const AsignarMusicosPage = lazy(() => import('../pages/Admin/AsignarMusicosPage/AsignarMusicosPage'))
+const PasarListaPage = lazy(() => import('../pages/Admin/PasarListaPage/PasarListaPage'))
+const SolicitudesPage = lazy(() => import('../pages/Admin/SolicitudesPage/SolicitudesPage'))
+const ResumenFinanzasPage = lazy(() => import('../pages/Admin/Finanzas/ResumenPage'))
+const CobrosPage = lazy(() => import('../pages/Admin/Finanzas/CobrosPage'))
+const MovimientosPage = lazy(() => import('../pages/Admin/Finanzas/MovimientosPage'))
+const PagasPage = lazy(() => import('../pages/Admin/Finanzas/PagasPage'))
+const PagaFormPage = lazy(() => import('../pages/Admin/Finanzas/PagaFormPage'))
+const PagaDetailPage = lazy(() => import('../pages/Admin/Finanzas/PagaDetailPage'))
+const InventarioPage = lazy(() => import('../pages/Admin/InventarioPage/InventarioPage'))
+const ConfiguracionPage = lazy(() => import('../pages/Admin/ConfiguracionPage/ConfiguracionPage'))
 
-  if (loading) return <div className="app-loading">Cargando...</div>
+const homeFor = (user, isAdmin) => (!user ? '/' : isAdmin ? '/admin' : '/mi-banda')
+
+/** Solo para visitantes: con sesión iniciada se redirige a su inicio. */
+function GuestOnly() {
+  const { user, isAdmin } = useAuth()
+  return user ? <Navigate to={homeFor(user, isAdmin)} replace /> : <Outlet />
+}
+
+/** Portada pública para visitantes; inicio propio para quien ya tiene sesión. */
+function HomeRoute() {
+  const { user, isAdmin } = useAuth()
+  const location = useLocation()
+
+  // Enlaces de invitación antiguos: /?join=slug
+  const joinSlug = new URLSearchParams(location.search).get('join')
+  if (joinSlug) return <Navigate to={`/join?slug=${encodeURIComponent(joinSlug)}`} replace />
+
+  if (!user) return <LandingPage />
+
+  return <Navigate to={isAdmin ? '/admin' : '/mi-banda'} replace />
+}
+
+/** Área del músico: para cualquiera con sesión, gestione o no. */
+function MemberRoute() {
+  const { user } = useAuth()
+  return user ? <MiBandaLayout /> : <Navigate to="/auth" replace />
+}
+
+/** Panel de administración: sin asociación que gestionar se muestra el onboarding. */
+function AdminRoute() {
+  const { user } = useAuth()
+  const { hasAdminAssociation, adminAssociations, currentAssociation, setCurrentAssociation, loading } = useAssociation()
+  const location = useLocation()
+  const needsSwitch = hasAdminAssociation && !canAccessPanel(currentAssociation)
+
+  // Si se viene del área del músico con una banda en la que solo se toca,
+  // el panel abre la primera que se gestiona.
+  useEffect(() => {
+    if (needsSwitch) setCurrentAssociation(adminAssociations[0])
+  }, [needsSwitch, adminAssociations, setCurrentAssociation])
+
+  if (!user) return <Navigate to="/auth" replace />
+  if (loading || needsSwitch) return <AppLoader />
   if (!hasAdminAssociation) return <OnboardingPage />
 
-  return children
+  // El tesorero solo accede a Tesorería.
+  if (!canManage(currentAssociation) && !location.pathname.startsWith('/admin/finanzas')) {
+    return <Navigate to="/admin/finanzas" replace />
+  }
+
+  return <AdminLayout />
+}
+
+function Fallback() {
+  const { user, isAdmin } = useAuth()
+  return <Navigate to={homeFor(user, isAdmin)} replace />
 }
 
 export function AppRoutes() {
-  const { user, loading, isAdmin } = useAuth()
-  const location = useLocation()
+  const { loading } = useAuth()
 
-  if (loading) return <div className="app-loading">Cargando...</div>
+  if (loading) return <AppLoader />
 
   return (
-    <Routes>
-      {/* Sin sesión → /auth */}
-      <Route
-        path="/auth"
-        element={
-          !user
-            ? <AuthPage />
-            : <Navigate to={isAdmin ? '/admin' : '/'} replace />
-        }
-      />
+    <Suspense fallback={<AppLoader />}>
+      <Routes>
+        <Route element={<GuestOnly />}>
+          <Route path="/auth" element={<AuthPage />} />
+        </Route>
 
-      {/* Unirse a asociación (enlace de invitación) */}
-      <Route path="/join" element={<JoinPage />} />
+        {/* Enlaces públicos: invitación y restablecer contraseña */}
+        <Route path="/join" element={<JoinPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        {/* Agenda pública de actos de una banda (sin sesión, sin datos económicos) */}
+        <Route path="/agenda/:slug" element={<PublicAgendaPage />} />
 
-      {/* Establecer/restablecer contraseña (desde enlace de email) */}
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/" element={<HomeRoute />} />
 
-      {/* Usuario normal */}
-      <Route
-        path="/"
-        element={
-          (() => {
-            const joinParam = new URLSearchParams(location.search).get('join')
-            if (joinParam) {
-              return <Navigate to={`/join?slug=${encodeURIComponent(joinParam)}`} replace />
-            }
-            if (!user) {
-              return <Navigate to={`/auth${location.search || ''}`} replace />
-            }
-            if (isAdmin) {
-              return <Navigate to="/admin" replace />
-            }
-            return <HomePage />
-          })()
-        }
-      />
+        <Route path="/mi-banda" element={<MemberRoute />}>
+          <Route index element={<MiInicioPage />} />
+          <Route path="actos" element={<MisActosPage />} />
+          <Route path="actos/:eventId" element={<MiActoPage />} />
+          <Route path="pagas" element={<MisPagasPage />} />
+          <Route path="perfil" element={<MiPerfilPage />} />
+        </Route>
 
-      {/* Panel admin: cualquier usuario puede acceder; sin asociaciones se muestra onboarding */}
-      <Route
-        path="/admin"
-        element={
-          !user
-            ? <Navigate to="/auth" replace />
-            : (
-                <AdminGate>
-                  <AdminLayout />
-                </AdminGate>
-              )
-        }
-      >
-        <Route index element={<DashboardPage />} />
-        <Route path="miembros" element={<MiembrosPage />} />
-        <Route path="eventos" element={<Navigate to="/admin/eventos/conciertos-ensayos" replace />} />
-        <Route path="eventos/calle" element={<EventosPage eventType="calle" />} />
-        <Route path="eventos/conciertos-ensayos" element={<EventosPage eventType="conciertos-ensayos" />} />
-        <Route path="eventos/:eventId/asignar" element={<AsignarMusicosPage />} />
-        <Route path="eventos/:eventId/pasar-lista" element={<PasarListaPage />} />
-        <Route path="solicitudes" element={<SolicitudesPage />} />
-        <Route path="cuentas" element={<CuentasPage />} />
-        <Route path="inventario" element={<Navigate to="/admin/inventario/instrumentos" replace />} />
-        <Route path="inventario/instrumentos" element={<InventarioPage activeTab="instruments" />} />
-        <Route path="inventario/categorias" element={<InventarioPage activeTab="categories" />} />
-        <Route path="configuracion" element={<ConfiguracionPage />} />
-      </Route>
+        <Route path="/admin" element={<AdminRoute />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="miembros" element={<MiembrosPage />} />
+          <Route path="eventos" element={<Navigate to="/admin/eventos/conciertos-ensayos" replace />} />
+          <Route path="eventos/calle" element={<EventosPage eventType="calle" />} />
+          <Route path="eventos/conciertos-ensayos" element={<EventosPage eventType="conciertos-ensayos" />} />
+          <Route path="eventos/:eventId/asignar" element={<AsignarMusicosPage />} />
+          <Route path="eventos/:eventId/pasar-lista" element={<PasarListaPage />} />
+          <Route path="solicitudes" element={<SolicitudesPage />} />
+          <Route path="finanzas" element={<ResumenFinanzasPage />} />
+          <Route path="finanzas/cobros" element={<CobrosPage />} />
+          <Route path="finanzas/movimientos" element={<MovimientosPage />} />
+          <Route path="finanzas/pagas" element={<PagasPage />} />
+          <Route path="finanzas/pagas/nueva" element={<PagaFormPage />} />
+          <Route path="finanzas/pagas/:payoutId" element={<PagaDetailPage />} />
+          <Route path="finanzas/pagas/:payoutId/editar" element={<PagaFormPage />} />
+          <Route path="cuentas" element={<Navigate to="/admin/finanzas" replace />} />
+          <Route path="inventario" element={<Navigate to="/admin/inventario/instrumentos" replace />} />
+          <Route path="inventario/instrumentos" element={<InventarioPage activeTab="instruments" />} />
+          <Route path="inventario/categorias" element={<InventarioPage activeTab="categories" />} />
+          <Route path="configuracion" element={<ConfiguracionPage />} />
+        </Route>
 
-      <Route path="*" element={<Navigate to={user ? (isAdmin ? '/admin' : '/') : '/auth'} replace />} />
-    </Routes>
+        <Route path="*" element={<Fallback />} />
+      </Routes>
+    </Suspense>
   )
 }
