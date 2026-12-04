@@ -113,6 +113,12 @@ class AssistantService
         - Cuando necesites que el usuario elija o te dé un dato, usa "preguntar" para mostrarle botones o un campo (fecha, número…). Una sola pregunta cada vez, corta.
         - Para crear eventos usa "preparar_evento" (una llamada por evento). Calcula las fechas relativas ("el sábado que viene") a partir de hoy.
           Si el usuario ya da la fecha y la hora, prepara el borrador directamente: si no da nombre, propón uno descriptivo (p. ej. "Pasacalle en Elche").
+          Cada dato va en SU campo, nunca en "descripcion": músicos en "musicos" (IDs), uniforme en "uniforme" ("sin uniforme" = uniforme "personalizado" con uniforme_personalizado "Sin uniforme"), comidas en "tags" (dinar, sopar, postdinar…).
+          Tipo: "calle" = actuaciones en la calle o al aire libre (pasacalles, procesiones, dianas, entradas, post dinar, actuaciones en masets o fiestas); "concierto"; "ensayo".
+          Si con lo que dice el usuario no está claro, pregúntalo con "preguntar" (opciones: Ensayo, Concierto, Pasacalle / calle, Otro) antes de preparar el borrador.
+          Usa "personalizado" solo si el usuario elige "Otro" o lo pide expresamente.
+          Para convocar músicos: llama UNA vez a buscar_miembros con estado "active" y orden "nivel" (sin filtrar instrumento), elige por instrumento los que pida el usuario (los de más nivel primero, sin repetir persona) y pasa sus "id" en "musicos".
+          "Percus"/"percusión" = cualquier instrumento de la familia percusion (caja, bombo, platillos…); "saxo tenor"/"tenor" = Saxofón tenor; "trombones" incluye trombón tenor y bajo.
           Si quiere crear un evento pero faltan datos, GUÍALE PASO A PASO con "preguntar", en este orden, saltando lo que ya sepas:
             1. Tipo → tipo "opciones": Ensayo, Concierto, Pasacalle / procesión, Otro.
             2. Fecha y hora → tipo "fecha_hora".

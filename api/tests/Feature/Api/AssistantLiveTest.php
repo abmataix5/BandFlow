@@ -35,8 +35,9 @@ class AssistantLiveTest extends TestCase
         $admin = $this->userOf($this->createMember($association, AssociationUser::ROLE_OWNER, ['first_name' => 'Abel', 'last_name' => 'Mataix']));
 
         $trumpet = Instrument::firstOrCreate(['name' => 'Trompeta'], ['family' => 'viento-metal']);
-        foreach ([['Laura', 'Pérez'], ['Joan', 'Ferrer'], ['Marta', 'Soler']] as [$first, $last]) {
+        foreach ([['Laura', 'Pérez', 'amateur'], ['Joan', 'Ferrer', 'profesional'], ['Marta', 'Soler', null]] as [$first, $last, $level]) {
             $member = $this->createMember($association, userAttributes: ['first_name' => $first, 'last_name' => $last]);
+            $member->update(['level' => $level]);
             $member->instruments()->attach($trumpet->id, ['is_primary' => true]);
         }
 
@@ -58,6 +59,9 @@ class AssistantLiveTest extends TestCase
 
         $ask('¿Cuál es nuestro próximo acto y dónde es?')->assertJsonPath('drafts', []);
         $ask('¿Cuántos trompetistas tenemos? Dime sus nombres.');
+        $reply = $ask('Hazme una lista de los músicos ordenados por nivel, los mejores primero.')->json('reply');
+        $this->assertLessThan(mb_strpos($reply, 'Laura'), mb_strpos($reply, 'Joan'), 'Joan (profesional) debe ir antes que Laura (amateur).');
+
         $ask('Crea un pasacalle para el sábado 13 de marzo de 2027 a las 11:00 en la plaza del Ayuntamiento de Elche, necesitamos 30 músicos y vamos con uniforme completo.')
             ->assertJsonCount(1, 'drafts')
             ->assertJsonPath('drafts.0.tipo', 'calle')
@@ -107,5 +111,43 @@ class AssistantLiveTest extends TestCase
         }
 
         $this->fail('El flujo guiado no llegó a preparar el borrador.');
+    }
+
+    public function test_real_model_convenes_best_musicians_by_instrument(): void
+    {
+        $association = $this->createAssociation(['name' => 'Banda Unión Musical']);
+        $admin = $this->userOf($this->createMember($association, AssociationUser::ROLE_OWNER, ['first_name' => 'Abel']));
+
+        // Por instrumento: tantos profesionales como se piden + 1 amateur que NO debe salir.
+        $wanted = ['Caja' => 2, 'Bombo' => 1, 'Tuba' => 1, 'Trombón tenor' => 2, 'Trompeta' => 3, 'Saxofón alto' => 2, 'Saxofón tenor' => 1, 'Clarinete' => 2, 'Flautín' => 1];
+        $amateurs = [];
+        $n = 0;
+        foreach ($wanted as $instrumentName => $count) {
+            $instrument = Instrument::firstOrCreate(['name' => $instrumentName], ['family' => 'otros']);
+            foreach ([...array_fill(0, $count, 'profesional'), 'amateur'] as $level) {
+                $member = $this->createMember($association, userAttributes: ['first_name' => 'Musico'.(++$n), 'last_name' => $instrumentName]);
+                $member->update(['level' => $level]);
+                $member->instruments()->attach($instrument->id, ['is_primary' => true]);
+                if ($level === 'amateur') {
+                    $amateurs[] = $member->id;
+                }
+            }
+        }
+
+        $this->actingAs($admin);
+        $start = microtime(true);
+        $response = $this->postJson("/api/associations/{$association->slug}/assistant/chat", ['messages' => [['role' => 'user',
+            'content' => 'Creame una lista de 15 musicos, los de mas nivel, con 3 percus, 1 tuba, 2 trombones, 3 trompetas 2 saxos altos, 1 tenor, 2 clarinetes i 1 flautin, nombre Post Dinar Tom, lugar Maset de marrocs, sin uniforme, hora 16 de la tarde, y fecha el 12 de Diciembre',
+        ]]])->assertOk();
+
+        fwrite(STDERR, sprintf("\n⏱  %.1f s\n💬 %s\n📝 %s\n", microtime(true) - $start, $response->json('reply'), json_encode($response->json('drafts'), JSON_UNESCAPED_UNICODE)));
+
+        $draft = $response->json('drafts.0');
+        $this->assertNotNull($draft, 'Debe preparar el borrador directamente.');
+        $this->assertCount(15, $draft['members']);
+        $this->assertEmpty(array_intersect($amateurs, array_column($draft['members'], 'id')), 'Solo deben convocarse los de más nivel.');
+        $this->assertSame('Sin uniforme', $draft['uniforme_personalizado'] ?? null);
+        $this->assertStringNotContainsString('Musico', $draft['descripcion'] ?? '', 'Los músicos no deben ir en las notas.');
+        $this->assertStringStartsWith(now()->format('Y').'-12-12T16:00', $draft['fecha_hora']);
     }
 }

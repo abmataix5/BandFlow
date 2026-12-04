@@ -72,7 +72,8 @@ export function useEvents(association, token, eventType, t) {
       : listTab === 'activos'
         ? { page, per_page: perPage, filter: 'activos' }
         : { page, per_page: perPage, filter: 'pasados', sort: 'desc' }),
-    ...(isCalle ? { tipo: 'calle' } : { tipos: ['concierto', 'ensayo'] }),
+    // Los "personalizados" se pueden crear desde ambas páginas, así que se ven en las dos.
+    ...(isCalle ? { tipos: ['calle', 'personalizado'] } : { tipos: ['concierto', 'ensayo', 'personalizado'] }),
   }
 
   const query = useQuery(

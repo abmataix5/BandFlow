@@ -29,6 +29,16 @@ function RichText({ text }) {
   ))
 }
 
+/** Agrupa los convocados por instrumento, en el orden en que aparecen. */
+function groupByInstrument(members, fallback) {
+  const groups = new Map()
+  members.forEach((m) => {
+    const key = m.instrumento || fallback
+    groups.set(key, [...(groups.get(key) ?? []), m.nombre])
+  })
+  return [...groups]
+}
+
 function DraftCard({ draft, status, onCreate, onDiscard }) {
   const { t, i18n } = useTranslation()
   const date = new Date(draft.fecha_hora)
@@ -69,6 +79,20 @@ function DraftCard({ draft, status, onCreate, onDiscard }) {
             </div>
           ))}
         </dl>
+      ) : null}
+
+      {draft.members?.length ? (
+        <details className="assistant-draft__members" open={draft.members.length <= 20}>
+          <summary>{t('assistant.draftMembers', { count: draft.members.length })}</summary>
+          <ul>
+            {groupByInstrument(draft.members, t('assistant.noInstrument')).map(([instrument, names]) => (
+              <li key={instrument}>
+                <strong>{instrument}</strong>
+                <span>{names.join(', ')}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
 
       {status.state === 'created' ? (

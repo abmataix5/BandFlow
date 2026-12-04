@@ -171,6 +171,64 @@ class AssistantTest extends TestCase
         $this->assertStringContainsString('Lugares habituales de la asociación: Elche; Alicante.', $system);
     }
 
+    public function test_members_can_be_filtered_and_sorted_by_level(): void
+    {
+        $association = $this->createAssociation();
+        $owner = $this->userOf($this->createMember($association, AssociationUser::ROLE_OWNER, ['first_name' => 'Zoe']));
+        $make = function (string $first, ?string $level, ?string $since = null) use ($association) {
+            $member = $this->createMember($association, userAttributes: ['first_name' => $first, 'last_name' => 'X']);
+            $member->update(['level' => $level, 'membership_since' => $since]);
+
+            return $member;
+        };
+        $ana = $make('Ana', 'amateur', '2010-01-01');
+        $make('Bea', 'profesional', '2020-01-01');
+        $make('Carla', null);
+        $make('Dani', 'amateur_plus', '2005-01-01');
+
+        $tools = new AssistantTools($association, $owner);
+
+        $byLevel = $tools->run('buscar_miembros', ['orden' => 'nivel']);
+        $this->assertSame(['Bea X', 'Dani X', 'Ana X'], array_slice(array_column($byLevel['miembros'], 'nombre'), 0, 3));
+        $this->assertSame('sin_asignar', $byLevel['miembros'][3]['nivel']);
+        $this->assertEquals(['profesional' => 1, 'amateur_plus' => 1, 'amateur' => 1, 'sin_asignar' => 2], $byLevel['por_nivel']);
+
+        $this->assertSame(['Bea X', 'Dani X'], array_column($tools->run('buscar_miembros', ['orden' => 'nivel', 'limite' => 2])['miembros'], 'nombre'));
+        $this->assertSame(['Dani X'], array_column($tools->run('buscar_miembros', ['nivel' => 'amateur_plus'])['miembros'], 'nombre'));
+        $this->assertSame('Dani X', $tools->run('buscar_miembros', ['orden' => 'antiguedad'])['miembros'][0]['nombre']);
+
+        $snare = \App\Models\Instrument::firstOrCreate(['name' => 'Caja'], ['family' => 'percusion']);
+        $ana->instruments()->attach($snare->id);
+        $percussion = $tools->run('buscar_miembros', ['instrumento' => 'Percusión']);
+        $this->assertSame(['Ana X'], array_column($percussion['miembros'], 'nombre'));
+        $this->assertSame('Caja (percusion)', $percussion['miembros'][0]['instrumentos']);
+    }
+
+    public function test_draft_can_convene_members_of_the_association_only(): void
+    {
+        $association = $this->createAssociation();
+        $admin = $this->createMember($association, AssociationUser::ROLE_ADMIN);
+        $laura = $this->createMember($association, userAttributes: ['first_name' => 'Laura', 'last_name' => 'Pérez']);
+        $foreign = $this->createMember($this->createAssociation());
+
+        $tools = new AssistantTools($association, $this->userOf($admin));
+        $event = ['nombre' => 'Post dinar', 'fecha_hora' => '2026-12-12T16:00', 'tipo' => 'personalizado', 'tipo_personalizado' => 'Post dinar'];
+
+        $this->assertStringContainsString((string) $foreign->id, $tools->run('preparar_evento', $event + ['musicos' => [$laura->id, $foreign->id]])['error']);
+
+        $result = $tools->run('preparar_evento', $event + ['musicos' => [$laura->id]]);
+        $this->assertSame([['id' => $laura->id, 'nombre' => 'Laura Pérez', 'instrumento' => null]], $result['borrador']['members']);
+        $this->assertSame(1, $result['borrador']['numero_musicos']);
+        $this->assertSame($laura->id, $tools->run('buscar_miembros', ['texto' => 'laura'])['miembros'][0]['id']);
+
+        // El borrador se puede enviar tal cual al endpoint de creación y convoca a Laura.
+        $this->actingAs($this->userOf($admin))
+            ->postJson("/api/associations/{$association->slug}/events", $tools->drafts()[0])
+            ->assertCreated()
+            ->assertJsonCount(1, 'event.members')
+            ->assertJsonPath('event.members.0.id', $laura->id);
+    }
+
     public function test_invalid_draft_returns_errors_to_the_model(): void
     {
         $association = $this->createAssociation();

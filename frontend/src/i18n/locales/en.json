@@ -1331,6 +1331,9 @@
     "askSend": "Send",
     "askContinue": "Continue",
     "askOrType": "…or type it below in your own words.",
-    "askPlaceholder": "Pick an option or type your answer…"
+    "askPlaceholder": "Pick an option or type your answer…",
+    "draftMembers_one": "{{count}} musician called",
+    "draftMembers_other": "{{count}} musicians called",
+    "noInstrument": "No instrument"
   }
 }

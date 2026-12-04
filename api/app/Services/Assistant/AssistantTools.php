@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -27,7 +28,13 @@ class AssistantTools
 {
     private const MAX_EVENTS = 25;
 
-    private const MAX_MEMBERS = 60;
+    private const MAX_MEMBERS = 250;
+
+    /** Contacto solo en búsquedas concretas, para no enviar la agenda entera. */
+    private const MAX_MEMBERS_WITH_CONTACT = 20;
+
+    /** Orden de los niveles, de mejor a peor. */
+    private const LEVEL_RANK = [Member::LEVEL_PROFESIONAL => 3, Member::LEVEL_AMATEUR_PLUS => 2, Member::LEVEL_AMATEUR => 1];
 
     private const MAX_INVENTORY = 40;
 
@@ -113,10 +120,13 @@ class AssistantTools
             $this->tool('detalle_evento', 'Devuelve el detalle de un evento: datos, músicos convocados y sus respuestas o asistencia.', [
                 'id' => ['type' => 'integer', 'description' => 'ID del evento (obtenido con buscar_eventos)'],
             ], ['id']),
-            $this->tool('buscar_miembros', 'Busca músicos/miembros de la asociación por nombre, instrumento o estado. Sin filtros devuelve todos con un recuento.', [
+            $this->tool('buscar_miembros', 'Busca músicos/miembros de la asociación. Devuelve TODOS los que cumplan los filtros con su nivel (profesional > amateur_plus > amateur; "sin asignar" si no lo tiene), antigüedad, instrumentos y estado, más recuentos por estado y por nivel. Úsala para listas por nivel, por instrumento o por antigüedad.', [
                 'texto'       => ['type' => 'string', 'description' => 'Nombre o apodo (opcional)'],
-                'instrumento' => ['type' => 'string', 'description' => 'Instrumento, p. ej. "trompeta" (opcional)'],
+                'instrumento' => ['type' => 'string', 'description' => 'Instrumento o familia (opcional): "trompeta", "percusion", "viento_metal", "viento_madera"… Para pedir varios instrumentos, mejor no filtrar y elegir del listado completo.'],
                 'estado'      => ['type' => 'string', 'enum' => [Member::STATUS_ACTIVE, Member::STATUS_INACTIVE, Member::STATUS_ON_LEAVE], 'description' => 'active, inactive u on_leave (opcional)'],
+                'nivel'       => ['type' => 'string', 'enum' => [...array_keys(self::LEVEL_RANK), 'sin_asignar'], 'description' => 'Filtrar por nivel (opcional)'],
+                'orden'       => ['type' => 'string', 'enum' => ['nivel', 'antiguedad', 'nombre'], 'description' => 'nivel = mejores primero; antiguedad = más veteranos primero; nombre = alfabético (por defecto)'],
+                'limite'      => ['type' => 'integer', 'description' => 'Máximo de miembros a devolver (opcional, p. ej. 15 para "los 15 mejores")'],
             ]),
             $this->tool('preguntar', 'Muestra al usuario UNA pregunta con botones para elegir o un campo para rellenar (fecha, hora, número, texto). Úsala para guiarle paso a paso. Después de llamarla, no escribas nada más: espera su respuesta.', [
                 'pregunta' => ['type' => 'string', 'description' => 'La pregunta, corta y cercana'],
@@ -139,7 +149,7 @@ class AssistantTools
             $tools[] = $this->tool('avisos_pendientes', 'Avisos sin resolver para la dirección, p. ej. músicos que se han dado de baja de un acto.', []);
             $tools[] = $this->tool(
                 'preparar_evento',
-                'Prepara un BORRADOR de evento nuevo con los datos que da el usuario. No lo guarda: el usuario lo revisará y confirmará en pantalla. Llámala una vez por cada evento que pida crear.',
+                'Prepara un BORRADOR de evento nuevo con los datos que da el usuario, y opcionalmente los músicos convocados. No lo guarda: el usuario lo revisará y confirmará en pantalla. Llámala una vez por cada evento que pida crear.',
                 [
                     'nombre'                 => ['type' => 'string', 'description' => 'Nombre del acto'],
                     'fecha_hora'             => ['type' => 'string', 'description' => 'Fecha y hora local en formato YYYY-MM-DDTHH:MM'],
@@ -151,7 +161,8 @@ class AssistantTools
                     'uniforme'               => ['type' => 'string', 'enum' => Event::UNIFORMES],
                     'uniforme_personalizado' => ['type' => 'string', 'description' => 'Obligatorio si uniforme = personalizado'],
                     'repertorio'             => ['type' => 'string', 'enum' => [Event::REPERTORIO_COMPLETO]],
-                    'descripcion'            => ['type' => 'string', 'description' => 'Notas adicionales (horarios, punto de encuentro, importe acordado…)'],
+                    'descripcion'            => ['type' => 'string', 'description' => 'Solo notas que no tengan campo propio (punto de encuentro, horarios…). NUNCA la lista de músicos, el uniforme ni otros datos con campo propio.'],
+                    'musicos'                => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'IDs de los miembros a convocar (el "id" que devuelve buscar_miembros). Solo miembros activos.'],
                     'tags'                   => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_values(array_diff(Event::tagPresets(), [Event::TAG_PERSONALIZADA]))]],
                 ],
                 ['nombre', 'fecha_hora', 'tipo'],
@@ -289,27 +300,60 @@ class AssistantTools
                         ->orWhere('last_name', 'like', "%{$word}%")));
             }
         }
+        // Por nombre ("trompeta") o por familia ("percusión", "viento metal").
         if ($instrument = $this->text($args['instrumento'] ?? null)) {
-            $query->whereHas('instruments', fn ($q) => $q->where('name', 'like', "%{$instrument}%"));
+            $family = str_replace(' ', '_', Str::lower(Str::ascii($instrument)));
+            $query->whereHas('instruments', fn ($q) => $q
+                ->where('name', 'like', "%{$instrument}%")
+                ->orWhere('family', 'like', "%{$family}%"));
         }
         if (in_array($args['estado'] ?? null, [Member::STATUS_ACTIVE, Member::STATUS_INACTIVE, Member::STATUS_ON_LEAVE], true)) {
             $query->where('members.status', $args['estado']);
         }
 
+        $level = $args['nivel'] ?? null;
+        if ($level === 'sin_asignar') {
+            $query->whereNull('members.level');
+        } elseif (array_key_exists((string) $level, self::LEVEL_RANK)) {
+            $query->where('members.level', $level);
+        }
+
         $members = $query->get();
+        $name = fn (Member $m) => mb_strtolower($this->memberName($m));
+
+        $members = match ($args['orden'] ?? 'nombre') {
+            'nivel'      => $members->sortBy([
+                fn (Member $a, Member $b) => (self::LEVEL_RANK[$b->level] ?? 0) <=> (self::LEVEL_RANK[$a->level] ?? 0),
+                fn (Member $a, Member $b) => $name($a) <=> $name($b),
+            ]),
+            'antiguedad' => $members->sortBy([
+                fn (Member $a, Member $b) => ($a->membership_since?->timestamp ?? PHP_INT_MAX) <=> ($b->membership_since?->timestamp ?? PHP_INT_MAX),
+                fn (Member $a, Member $b) => $name($a) <=> $name($b),
+            ]),
+            default      => $members->sortBy($name),
+        };
+
+        $limit = isset($args['limite']) && is_numeric($args['limite'])
+            ? max(1, min((int) $args['limite'], self::MAX_MEMBERS))
+            : self::MAX_MEMBERS;
+        $shown = $members->take($limit);
+        $withContact = $this->canManage && $shown->count() <= self::MAX_MEMBERS_WITH_CONTACT;
 
         return [
-            'total'     => $members->count(),
+            'total'      => $members->count(),
+            'mostrados'  => $shown->count(),
             'por_estado' => $members->countBy('status')->all(),
-            'miembros'  => $members->take(self::MAX_MEMBERS)->map(fn (Member $m) => array_filter([
-                'nombre'        => $this->memberName($m),
-                'instrumentos'  => $m->instruments->pluck('name')->implode(', '),
-                'estado'        => $m->status,
-                'baja_hasta'    => $m->leave_until?->format('Y-m-d'),
-                'nivel'         => $m->level,
-                'socio_desde'   => $m->membership_since?->format('Y-m-d'),
-                'rol'           => $m->associationUser?->role,
-                ...($this->canManage ? [
+            'por_nivel'  => $members->countBy(fn (Member $m) => $m->level ?? 'sin_asignar')->all(),
+            'miembros'   => $shown->map(fn (Member $m) => array_filter([
+                'id'           => $m->id,
+                'nombre'       => $this->memberName($m),
+                'nivel'        => $m->level ?? 'sin_asignar',
+                'instrumentos' => $m->instruments->map(fn ($i) => $i->family ? "{$i->name} ({$i->family})" : $i->name)->implode(', '),
+                'estado'       => $m->status,
+                'baja_hasta'   => $m->leave_until?->format('Y-m-d'),
+                'socio_desde'  => $m->membership_since?->format('Y-m-d'),
+                'rol'          => $m->associationUser?->role,
+                ...($withContact ? [
                     'telefono' => $m->associationUser?->user?->phone,
                     'email'    => $m->associationUser?->user?->email,
                 ] : []),
@@ -415,12 +459,37 @@ class AssistantTools
             ];
         }
 
-        $this->drafts[] = $validator->validated();
+        $draft = $validator->validated();
+
+        if (! empty($args['musicos'])) {
+            $ids = collect(is_array($args['musicos']) ? $args['musicos'] : [])->map(fn ($id) => (int) $id)->filter()->unique();
+            $members = $this->association->members()
+                ->with(['associationUser.user', 'instruments'])
+                ->whereIn('members.id', $ids)
+                ->get()
+                ->keyBy('id');
+
+            $unknown = $ids->reject(fn ($id) => $members->has($id))->values();
+            if ($unknown->isNotEmpty()) {
+                return ['error' => 'Estos IDs no son miembros de la asociación: '.$unknown->implode(', ').'. Usa los "id" de buscar_miembros.'];
+            }
+
+            // Se guardan en el formato que acepta la creación de eventos (members[].id);
+            // nombre e instrumento son solo para mostrarlos en la tarjeta.
+            $draft['members'] = $ids->map(fn ($id) => [
+                'id'          => $id,
+                'nombre'      => $this->memberName($members[$id]),
+                'instrumento' => $this->primaryInstrument($members[$id]),
+            ])->values()->all();
+            $draft['numero_musicos'] ??= count($draft['members']);
+        }
+
+        $this->drafts[] = $draft;
 
         return [
-            'ok'      => true,
-            'mensaje' => 'Borrador preparado (todavía NO guardado). El usuario ya lo ve en pantalla en una tarjeta: dile que lo revise y pulse "Crear evento".',
-            'borrador' => $validator->validated(),
+            'ok'       => true,
+            'mensaje'  => 'Borrador preparado (todavía NO guardado). El usuario ya lo ve en pantalla en una tarjeta, con los músicos convocados: dile que lo revise y pulse "Crear evento".',
+            'borrador' => $draft,
         ];
     }
 
@@ -467,6 +536,11 @@ class AssistantTools
                 ],
             ],
         ];
+    }
+
+    private function primaryInstrument(Member $member): ?string
+    {
+        return ($member->instruments->firstWhere('pivot.is_primary', true) ?? $member->instruments->first())?->name;
     }
 
     private function memberName(Member $member): string

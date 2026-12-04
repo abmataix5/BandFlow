@@ -599,6 +599,41 @@
     }
   }
 
+  &__members {
+    margin: 0.65rem 0 0;
+    padding-top: 0.6rem;
+    border-top: 1px solid v.$admin-border;
+
+    summary {
+      color: v.$admin-accent-strong;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.3rem;
+      margin: 0.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: 0.5rem;
+    }
+
+    strong {
+      color: v.$admin-text-muted;
+      font-weight: 600;
+    }
+
+    span {
+      color: v.$admin-text;
+    }
+  }
+
   &__muted {
     margin: 0.65rem 0 0;
     color: v.$admin-text-muted;

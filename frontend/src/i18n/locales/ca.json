@@ -1331,6 +1331,9 @@
     "askSend": "Enviar",
     "askContinue": "Continuar",
     "askOrType": "…o escriu-ho baix amb les teues paraules.",
-    "askPlaceholder": "Tria una opció o escriu la teua resposta…"
+    "askPlaceholder": "Tria una opció o escriu la teua resposta…",
+    "draftMembers_one": "{{count}} músic convocat",
+    "draftMembers_other": "{{count}} músics convocats",
+    "noInstrument": "Sense instrument"
   }
 }

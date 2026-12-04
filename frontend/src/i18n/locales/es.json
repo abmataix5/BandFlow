@@ -1331,6 +1331,9 @@
     "askSend": "Enviar",
     "askContinue": "Continuar",
     "askOrType": "…o escríbelo abajo con tus palabras.",
-    "askPlaceholder": "Elige una opción o escribe tu respuesta…"
+    "askPlaceholder": "Elige una opción o escribe tu respuesta…",
+    "draftMembers_one": "{{count}} músico convocado",
+    "draftMembers_other": "{{count}} músicos convocados",
+    "noInstrument": "Sin instrumento"
   }
 }
